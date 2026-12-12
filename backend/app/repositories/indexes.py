@@ -1,0 +1,45 @@
+from pymongo import ASCENDING, DESCENDING, IndexModel
+
+from app.core.db import MongoDatabaseType
+
+
+async def ensure_indexes(db: MongoDatabaseType) -> None:
+    """Create deterministic unique, sparse, and compound indexes across all five collections."""
+    await db["papers"].create_indexes(
+        [
+            IndexModel([("canonical_key", ASCENDING)], unique=True),
+            IndexModel([("identifiers.doi", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("identifiers.arxiv_id", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("identifiers.openalex_id", ASCENDING)], unique=True, sparse=True),
+        ]
+    )
+
+    await db["source_artifacts"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING), ("sha256", ASCENDING)], unique=True),
+            IndexModel([("paper_id", ASCENDING), ("acquired_at", DESCENDING)]),
+        ]
+    )
+
+    await db["document_chunks"].create_indexes(
+        [
+            IndexModel(
+                [("artifact_id", ASCENDING), ("page_number", ASCENDING), ("chunk_index", ASCENDING)]
+            ),
+            IndexModel([("paper_id", ASCENDING), ("kind", ASCENDING)]),
+        ]
+    )
+
+    await db["evidence_records"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING), ("review_history.status", ASCENDING)]),
+            IndexModel([("paper_id", ASCENDING), ("conditions.precision", ASCENDING)]),
+            IndexModel([("extraction_run_id", ASCENDING)]),
+        ]
+    )
+
+    await db["extraction_runs"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )

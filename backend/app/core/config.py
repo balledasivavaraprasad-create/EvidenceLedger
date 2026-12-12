@@ -38,6 +38,13 @@ class Settings(BaseSettings):
     arxiv_min_interval_sec: float = Field(default=3.0, ge=0.0, le=30.0)
     http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
 
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+
     @field_validator("mongodb_db_name")
     @classmethod
     def validate_db_name(cls, value: str) -> str:

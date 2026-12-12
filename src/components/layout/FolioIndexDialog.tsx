@@ -1,0 +1,169 @@
+import { useEffect, useRef } from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import { FOLIO_CHAPTERS, type FolioChapter } from "@/data/chapters";
+import { gsap, useGSAP } from "@/motion/register";
+
+interface FolioIndexDialogProps {
+  open: boolean;
+  activeChapterId: string;
+  onClose: () => void;
+  onSelectChapter: (chapter: FolioChapter) => void;
+}
+
+export function FolioIndexDialog({
+  open,
+  activeChapterId,
+  onClose,
+  onSelectChapter,
+}: FolioIndexDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const itemsWrapRef = useRef<HTMLDivElement>(null);
+  const headerBarRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  useGSAP(
+    () => {
+      if (!open || !itemsWrapRef.current || !headerBarRef.current) return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const rows = itemsWrapRef.current?.querySelectorAll("[data-menu-row]") ?? [];
+        if (headerBarRef.current) {
+          gsap.fromTo(
+            headerBarRef.current,
+            { autoAlpha: 0, y: -12 },
+            { autoAlpha: 1, y: 0, duration: 0.32, ease: "power3.out" },
+          );
+        }
+        if (rows.length > 0) {
+          gsap.fromTo(
+            rows,
+            { autoAlpha: 0, y: 24 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.045,
+              ease: "power3.out",
+              clearProps: "transform",
+            },
+          );
+        }
+      });
+    },
+    { dependencies: [open] },
+  );
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="EvidenceLedger chapter index"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) {
+          onClose();
+        }
+      }}
+      className="menu-takeover z-[var(--z-overlay)] overflow-y-auto text-[#F4F2ED]"
+    >
+      <div className="folio-container flex min-h-dvh flex-col justify-between py-6 sm:py-8">
+        <div
+          ref={headerBarRef}
+          className="flex items-center justify-between border-b border-white/12 pb-5"
+        >
+          <div className="flex items-center gap-3">
+            <span className="inline-block h-2 w-2 rounded-full bg-[#3B82F6]" aria-hidden="true" />
+            <span className="font-serif text-xl tracking-tight text-[#F4F2ED]">
+              EvidenceLedger
+            </span>
+            <span className="hidden font-mono text-xs tracking-[0.14em] text-[#9AA5B8] uppercase sm:inline">
+              / Chapters 01–08
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close chapter menu"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 font-mono text-xs tracking-[0.12em] text-[#F4F2ED] uppercase transition-colors hover:border-[#60A5FA] hover:bg-white/10"
+          >
+            <span>Close</span>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav aria-label="Chapter index" className="my-auto py-8">
+          <div ref={itemsWrapRef} className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-x-12">
+            {FOLIO_CHAPTERS.map((chapter) => {
+              const isCurrent = chapter.id === activeChapterId;
+              return (
+                <a
+                  key={chapter.id}
+                  href={chapter.href}
+                  data-menu-row
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onSelectChapter(chapter);
+                  }}
+                  aria-current={isCurrent ? "location" : undefined}
+                  className="group relative flex min-h-[84px] items-center justify-between gap-4 border-b border-white/10 py-4 transition-colors hover:border-[#3B82F6]/65"
+                >
+                  <div className="flex items-baseline gap-5 sm:gap-7">
+                    <span
+                      className={`font-serif text-4xl leading-none font-normal transition-all duration-300 sm:text-5xl ${
+                        isCurrent
+                          ? "text-[#60A5FA]"
+                          : "stroke-display-light group-hover:text-[#F4F2ED]"
+                      }`}
+                    >
+                      {chapter.number}
+                    </span>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-serif text-xl text-[#F4F2ED] transition-transform duration-300 group-hover:translate-x-1 sm:text-2xl">
+                          {chapter.title}
+                        </span>
+                        {isCurrent && (
+                          <span className="rounded-full border border-[#3B82F6]/45 bg-[#2563EB]/20 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#60A5FA] uppercase">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="max-w-md font-sans text-xs leading-relaxed text-[#9AA5B8] sm:text-sm">
+                        {chapter.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <ArrowUpRight
+                    className="h-5 w-5 shrink-0 text-[#9AA5B8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#60A5FA]"
+                    aria-hidden="true"
+                  />
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5 font-mono text-xs text-[#9AA5B8]">
+          <span>Research you can trace. Results you can compare.</span>
+          <span className="text-[#9AA5B8]/80">Illustrative prototype · LLM inference</span>
+        </div>
+      </div>
+    </dialog>
+  );
+}

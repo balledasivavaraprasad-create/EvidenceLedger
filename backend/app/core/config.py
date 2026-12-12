@@ -31,6 +31,12 @@ class Settings(BaseSettings):
 
     artifact_storage_dir: Path = Path("./data/artifacts")
 
+    crossref_mailto: str | None = None
+    openalex_api_key: str | None = None
+    unpaywall_email: str | None = None
+    arxiv_min_interval_sec: float = Field(default=3.0, ge=0.0, le=30.0)
+    http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
+
     @field_validator("mongodb_db_name")
     @classmethod
     def validate_db_name(cls, value: str) -> str:

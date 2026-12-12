@@ -1,0 +1,56 @@
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed application configuration loaded from environment or `.env`."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    app_name: str = "EvidenceLedger API"
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_debug: bool = False
+    app_cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
+    )
+
+    mongodb_uri: str = "mongodb://127.0.0.1:27017"
+    mongodb_db_name: str = "evidenceledger"
+    mongodb_server_selection_timeout_ms: int = Field(default=3000, ge=500, le=30000)
+    mongodb_connect_timeout_ms: int = Field(default=3000, ge=500, le=30000)
+    mongodb_max_pool_size: int = Field(default=50, ge=1, le=200)
+    mongodb_min_pool_size: int = Field(default=5, ge=0, le=50)
+
+    artifact_storage_dir: Path = Path("./data/artifacts")
+
+    @field_validator("mongodb_db_name")
+    @classmethod
+    def validate_db_name(cls, value: str) -> str:
+        """Reject blank MongoDB database names."""
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("mongodb_db_name must not be blank")
+        return cleaned
+
+    @field_validator("app_cors_origins")
+    @classmethod
+    def validate_cors_origins(cls, origins: list[str]) -> list[str]:
+        """Disallow wildcard CORS origins across environments."""
+        for origin in origins:
+            if origin.strip() == "*":
+                raise ValueError("Wildcard '*' CORS origin is not allowed")
+        return origins
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached application settings instance."""
+    return Settings()

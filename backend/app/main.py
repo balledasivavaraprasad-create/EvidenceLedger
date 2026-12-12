@@ -5,10 +5,12 @@ import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
 from app.api.v1.papers import router as papers_router
 from app.core.config import Settings, get_settings
 from app.core.db import MongoClientType, build_mongo_client, close_mongo_client
+from app.core.telemetry import TelemetryManager
 from app.ingestion.providers.base import AsyncRateLimiter
 
 
@@ -22,6 +24,15 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         app_instance.state.arxiv_rate_limiter = AsyncRateLimiter(
             resolved_settings.arxiv_min_interval_sec
         )
+        telemetry = TelemetryManager(
+            enabled=bool(
+                resolved_settings.langfuse_public_key and resolved_settings.langfuse_secret_key
+            ),
+            public_key=resolved_settings.langfuse_public_key,
+            secret_key=resolved_settings.langfuse_secret_key,
+            base_url=resolved_settings.langfuse_base_url,
+        )
+        app_instance.state.telemetry = telemetry
         http_client = httpx.AsyncClient(
             timeout=httpx.Timeout(resolved_settings.http_timeout_sec),
             follow_redirects=False,
@@ -38,6 +49,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         try:
             yield
         finally:
+            telemetry.shutdown()
             await http_client.aclose()
             if client is not None:
                 await close_mongo_client(client)
@@ -59,6 +71,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     v1_router = APIRouter(prefix="/api/v1")
     v1_router.include_router(health_router)
     v1_router.include_router(papers_router)
+    v1_router.include_router(evidence_router)
     application.include_router(v1_router)
 
     return application

@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     mongodb_min_pool_size: int = Field(default=5, ge=0, le=50)
 
     artifact_storage_dir: Path = Path("./data/artifacts")
+    max_artifact_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=200 * 1024 * 1024)
 
     crossref_mailto: str | None = None
     openalex_api_key: str | None = None

@@ -1,10 +1,157 @@
 {
   "skills": {
+    "brainstorming": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "4629ff83020929b4b2d17fe119a97f68146dc4b183f1c25294c6ed6282dd5789",
+      "skillPath": "skills/brainstorming/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "ci-cd-security": {
+      "commit": "0da315b873ed141025fa601ed6e0ebe0c878d5af",
+      "computedHash": "e867152a9265bd92de6752b5a787902a8f5f724432f37f584151c0dbccbd2894",
+      "skillPath": "skills/ci-cd-security/SKILL.md",
+      "source": "superagent-ai/skills",
+      "sourceType": "github"
+    },
+    "citation-verification": {
+      "commit": "b918146089702c5aff790769d86f83a5db5feade",
+      "computedHash": "7a4e2e8f38da6554ed3e33a206830621dc797b161be0e672d6cc7c26e21a67a0",
+      "skillPath": "skills/citation-verification/SKILL.md",
+      "source": "kalarislabs/research-agent-skills",
+      "sourceType": "github"
+    },
+    "code-security": {
+      "commit": "68177b8830f96cd9d10dacbb14dde2566360503d",
+      "computedHash": "dad7ce15629249464d389f7b846e467f9cdb87073c644def32f3c11d9d21b1ab",
+      "skillPath": "skills/code-security/SKILL.md",
+      "source": "semgrep/skills",
+      "sourceType": "github"
+    },
+    "container-audit": {
+      "commit": "b19875422c1388db8c14d91ba7c1f8343e98c48b",
+      "computedHash": "adb5dd5a3bf044a70d52fbc2e73844efac01ca6d7882331f2d50ddb79d095283",
+      "skillPath": "skills/container-audit/SKILL.md",
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github"
+    },
+    "context-compression": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "b5e05ec0fc124e6623bf791c2c074e84f633b9457cd1bdfccd0241218a7c5e9c",
+      "skillPath": "skills/context-compression/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
+    "context-degradation": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "098c5c65d359309293e49e2c9b01e120dcbfd567964a67299cc140acb8224584",
+      "skillPath": "skills/context-degradation/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
+    "context-fundamentals": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "3ab2322cdb1543ba9971259d66da14a478a6ec9a8470b6cae1b27f23df7345d6",
+      "skillPath": "skills/context-fundamentals/SKILL.md",
+      "source": "muratcankoylan/agent-skills-for-context-engineering",
+      "sourceType": "github"
+    },
+    "context-optimization": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "1f6d3c6d5f5da886815505ba1c8719fd8ec2dc45557553fcb10ab318b4a0b21c",
+      "skillPath": "skills/context-optimization/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
+    "devops-engineer": {
+      "commit": "06f89ecb6b66044e720cc2d8c082546ee1c1e038",
+      "computedHash": "cb731b6af2b12470a9c99aadc4f0588b6921f8431c99a23d9a1c7282e0ab37ef",
+      "skillPath": "plugin/skills/devops-engineer/SKILL.md",
+      "source": "jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "docker-build-strategies": {
+      "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830",
+      "computedHash": "0b6b2ea39f0899c4f45aaf79f2e37c33fd54ae57d0529f2b0c1a7bf0ae799ccb",
+      "skillPath": "skills/docker-build-strategies/SKILL.md",
+      "source": "docker/skills",
+      "sourceType": "github"
+    },
+    "docker-compose-patterns": {
+      "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830",
+      "computedHash": "9cf1a77802ad89ca8f63c644663dd9fd14746ddec24d3c95bd289649dda2bf96",
+      "skillPath": "skills/docker-compose-patterns/SKILL.md",
+      "source": "docker/skills",
+      "sourceType": "github"
+    },
+    "docker-project-foundations": {
+      "commit": "8dda0341f9789928a2bc94d76b5fa822500ad830",
+      "computedHash": "f4df8613520ba071fcbff60b7ca5e829d2d9d26424125738e1611a6425c85f53",
+      "skillPath": "skills/docker-project-foundations/SKILL.md",
+      "source": "docker/skills",
+      "sourceType": "github"
+    },
+    "evaluation": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "76b0ff70ce60d3f03becc327fe2917f78415b8029e0adf3ba8c9ab31306993c0",
+      "skillPath": "skills/evaluation/SKILL.md",
+      "source": "muratcankoylan/agent-skills-for-context-engineering",
+      "sourceType": "github"
+    },
+    "executing-plans": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "a8d6b5dbf885539b1892eebb2a7d80cc69b923cbc8c8f7c3c4ccaab59a179df9",
+      "skillPath": "skills/executing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "a11076c7e22a1d756f3641e7e4a8d8b4b886b229",
+      "computedHash": "a5529d014b102d93a927eac9f3a04645884090d71ba728de56115a5c244a47af",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "fastapi-python": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "dcd375a6d6b3874ad5a11237399a20c851e6b221dee5dd3ad52a7d67bb3e53e8",
+      "skillPath": "fastapi-python/SKILL.md",
+      "source": "mindrally/skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "fulltext-acquisition": {
+      "commit": "b918146089702c5aff790769d86f83a5db5feade",
+      "computedHash": "d74c902002a9ba65a4051112f3fdd73b93ea7edcdd44600e27e3baec5ca40899",
+      "skillPath": "skills/fulltext-acquisition/SKILL.md",
+      "source": "kalarislabs/research-agent-skills",
+      "sourceType": "github"
+    },
+    "github-actions": {
+      "commit": "07afdd42eaabe58a922efeebc3da1a41126126bc",
+      "computedHash": "b72dba507f7c63d7385c7431e1ce4ee918b84b7b536851f1deb2753701e4d327",
+      "skillPath": "plugins/workflow/skills/github-actions/SKILL.md",
+      "source": "tartinerlabs/skills",
+      "sourceType": "github"
+    },
+    "gitops-workflow": {
+      "commit": "5f9deaac0f4162d47171d2ba67981ef7ddac9252",
+      "computedHash": "c07f5f785f491331baeb5c4ea31ff7dba039136220e29e4e3c9a3b6b91fed7b7",
+      "skillPath": "plugins/kubernetes-operations/skills/gitops-workflow/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "google-genai-sdk-python": {
+      "commit": "7277476f9229d4d50bb363b63041a8c2cd4bef26",
+      "computedHash": "2319a262276efec3996abea3af990e331f6aad9b7b6bf7f5733307df7349b21f",
+      "skillPath": "skills/google-genai-sdk-python/SKILL.md",
+      "source": "cnemri/google-genai-skills",
       "sourceType": "github"
     },
     "gsap-core": {
@@ -49,11 +196,235 @@
       "source": "greensock/gsap-skills",
       "sourceType": "github"
     },
+    "harness-engineering": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "767ab17784d9d4f29976e4b44d04b635d75a6b20180624afbcd88c01f4818b00",
+      "skillPath": "skills/harness-engineering/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
+    "helm-chart-scaffolding": {
+      "commit": "5f9deaac0f4162d47171d2ba67981ef7ddac9252",
+      "computedHash": "1f4d52efa44e6f6aa935951007a57403b0ef400275ac09bfe2bd8492c6d0bd9d",
+      "skillPath": "plugins/kubernetes-operations/skills/helm-chart-scaffolding/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "instruction-surface-security": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "4a0ca1381be24247092b6ca6172c468f61f851a41732297de0535e4f0bdd47c2",
+      "skillPath": "skills/instruction-surface-security/SKILL.md",
+      "source": "muratcankoylan/agent-skills-for-context-engineering",
+      "sourceType": "github"
+    },
+    "k8s-manifest-generator": {
+      "commit": "5f9deaac0f4162d47171d2ba67981ef7ddac9252",
+      "computedHash": "d947d2127c784f225571b59c6a3de432f8faf0b9e78915bdbca5d72f8fd29142",
+      "skillPath": "plugins/kubernetes-operations/skills/k8s-manifest-generator/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "k8s-security-policies": {
+      "commit": "5f9deaac0f4162d47171d2ba67981ef7ddac9252",
+      "computedHash": "e53f7f282fa29a7581d06479e02f92819fce278219edb1e5f7a2d8dfe40fa5c9",
+      "skillPath": "plugins/kubernetes-operations/skills/k8s-security-policies/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "kubernetes-specialist": {
+      "commit": "06f89ecb6b66044e720cc2d8c082546ee1c1e038",
+      "computedHash": "42f3fd2d0e153720668d2424b73e726493fcca4f991f0c9bf99a38514e90fae1",
+      "skillPath": "plugin/skills/kubernetes-specialist/SKILL.md",
+      "source": "jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "langfuse": {
+      "commit": "efefd931f34be4107f69350d258af7f88e9b07cd",
+      "computedHash": "be7071becb6778d02109a77c564a67c633b9decae2eb5350ab3ff9817732c84c",
+      "skillPath": "skills/langfuse/SKILL.md",
+      "source": "langfuse/skills",
+      "sourceType": "github"
+    },
+    "mcp-builder": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "5a699fa929d99d7e6b1ebe10f13bf960d9ad452b70bd0733efd5d1de9524e285",
+      "skillPath": "skills/mcp-builder/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "memory-systems": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "d6a785831b4fa5103c43138988f91f06af9f7694c618f51f239ebdda74119cff",
+      "skillPath": "skills/memory-systems/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
     "modern-web-guidance": {
       "commit": "583b65a74d801452949eee62242c1e432b804b1e",
       "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "mongodb": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "7b0ee3ad46a30588b207333ac9a57873c781b2102e91d8afe43aee7cc67bed7f",
+      "skillPath": "skills/mongodb/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-atlas-stream-processing": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "c277767b741eb9f8a0012d61428e7a91cf43ba8d7847872ce9052564da174bc1",
+      "skillPath": "skills/mongodb-atlas-stream-processing/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-connection": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "448e267d2b0802eef24b2fdda250d5e2f4ab181033d2861c043cc347be41d448",
+      "skillPath": "skills/mongodb-connection/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-mcp-setup": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "7790d029c6daefa0da1cb897327445ad692541579be08e37f67bf4a462665198",
+      "skillPath": "skills/mongodb-mcp-setup/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-natural-language-querying": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "a48cb9f75e5d9e778c0c2f03eb93e13d56e9bf874adbe1088f881b5255251f6d",
+      "skillPath": "skills/mongodb-natural-language-querying/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-qe-size-estimation": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "4787f40b22c9a8839ca74ebe64c14b448bfa5be7f9b508508d4859342024905d",
+      "skillPath": "skills/mongodb-qe-size-estimation/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-query-optimizer": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "d5dc8d678a0721169463da65987eb76e117dcbaba4718e607d45822838c9b58b",
+      "skillPath": "skills/mongodb-query-optimizer/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-schema-design": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "da7d7c64696a992fcbb34146daf319a9cc9dffa4fa9ad21457a937c68c32f55e",
+      "skillPath": "skills/mongodb-schema-design/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "mongodb-search-and-ai": {
+      "commit": "967cbea1a51e6b9387304e1e88ebf57151207c70",
+      "computedHash": "14301fd4cded9846f517bc08540768f81f91ce1e1d48f70731ccdb2a57bc98da",
+      "skillPath": "skills/mongodb-search-and-ai/SKILL.md",
+      "source": "mongodb/agent-skills",
+      "sourceType": "github"
+    },
+    "nemo-guardrails": {
+      "commit": "b918146089702c5aff790769d86f83a5db5feade",
+      "computedHash": "93360a578130e67a8642993124cdbc8df4d2c1e32dfcc7fd5e94ef48e84dee23",
+      "skillPath": "skills/nemo-guardrails/SKILL.md",
+      "source": "kalarislabs/research-agent-skills",
+      "sourceType": "github"
+    },
+    "opentelemetry": {
+      "commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
+      "computedHash": "e4302d3369cb60e2cfc300624b8f686537251f13a6dc3f0c86d1b16e3c7d0b22",
+      "skillPath": "skills/grafana-core/opentelemetry/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "paper-lookup": {
+      "commit": "b918146089702c5aff790769d86f83a5db5feade",
+      "computedHash": "1253e9df9c48e71afddf8d645c81283222311deb16b29234ca61c61515e714b5",
+      "skillPath": "skills/paper-lookup/SKILL.md",
+      "source": "kalarislabs/research-agent-skills",
+      "sourceType": "github"
+    },
+    "project-development": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "89edcdbd569fd6d65b049f59e5e4060918227da1aec5d5a0bdc75edfe388f7d4",
+      "skillPath": "skills/project-development/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
+      "sourceType": "github"
+    },
+    "python-testing": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "a0c82b3ddcbdfdf88af8c8495ae5d828f8a59003fb1430c39a8f092630917e9e",
+      "skillPath": "python-testing/SKILL.md",
+      "source": "mindrally/skills",
+      "sourceType": "github"
+    },
+    "rag": {
+      "commit": "4c2ea06aa2aba5465a0f088228283f34fc9dae5b",
+      "computedHash": "2707300c42f8d296a9067fbd09bcf3ec5d36c8dd8a199b4edc5577d23b68c0c2",
+      "skillPath": "skills/databases-data/rag/SKILL.md",
+      "source": "emmraan/agent-skills",
+      "sourceType": "github"
+    },
+    "receiving-code-review": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "528d336858d6f7d22cfcb887a249409ce682cb7d37a939cb15a82f2576a35876",
+      "skillPath": "skills/receiving-code-review/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "requesting-code-review": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "06427b61d50100719795e9376c9f001a2b7fc94ad6cf1053c89ea1b73c231790",
+      "skillPath": "skills/requesting-code-review/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "security-best-practices": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "f3a018deca655724357a5576d36026b78f174a97094d42d3ef5f7ff08c9c1f27",
+      "skillPath": "skills/.curated/security-best-practices/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
+    },
+    "security-threat-model": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "6d66f27a8e4353f49264547acf4e541efd835f2e3a2d91f5a43e2104be5bd65e",
+      "skillPath": "skills/.curated/security-threat-model/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
+    },
+    "self-improvement-loops": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "21284c900f9b952ff684751c622f4db06c5cd203972a63b666bc4ea95c0174a0",
+      "skillPath": "skills/self-improvement-loops/SKILL.md",
+      "source": "muratcankoylan/agent-skills-for-context-engineering",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "tool-design": {
+      "commit": "9f062cad10b9d2d46c0aa4206b025be6bb5a85b1",
+      "computedHash": "348a3a4f566243db3addc0bb2f6518a25ff88a98ee7c3da395d8a250c739e226",
+      "skillPath": "skills/tool-design/SKILL.md",
+      "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
       "sourceType": "github"
     },
     "vercel-react-best-practices": {
@@ -63,11 +434,25 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
+    "verification-before-completion": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
     "web-design-guidelines": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "writing-plans": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "58676190e2cbcc46fcf09e3046b68bbc9d0ef2d8efad9401ee889005a39384d3",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "source": "obra/superpowers",
       "sourceType": "github"
     }
   },

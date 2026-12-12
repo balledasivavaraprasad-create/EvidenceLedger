@@ -1,9 +1,11 @@
+import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo.errors import PyMongoError
 
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
@@ -12,6 +14,9 @@ from app.core.config import Settings, get_settings
 from app.core.db import MongoClientType, build_mongo_client, close_mongo_client
 from app.core.telemetry import TelemetryManager
 from app.ingestion.providers.base import AsyncRateLimiter
+from app.repositories.indexes import ensure_indexes
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def create_app(*, init_db: bool = True, settings: Settings | None = None) -> FastAPI:
@@ -43,6 +48,10 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         if init_db:
             client = build_mongo_client(resolved_settings)
             app_instance.state.mongo_client = client
+            try:
+                await ensure_indexes(client.get_database(resolved_settings.mongodb_db_name))
+            except PyMongoError as exc:
+                _LOGGER.warning("Deferred MongoDB index initialization: %s", type(exc).__name__)
         else:
             app_instance.state.mongo_client = None
 

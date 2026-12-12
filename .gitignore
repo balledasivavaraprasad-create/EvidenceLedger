@@ -20,7 +20,8 @@ dist-ssr/
 *.sln
 *.sw?
 
-# Nested stray git directory & temporary extraction/preview artifacts
+# Nested stray git directory, local agent skills & temporary extraction/preview artifacts
 /EvidenceLedger/
+/.agents/
 docs/cinematic-review/frames/
 scripts/

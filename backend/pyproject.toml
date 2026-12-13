@@ -11,7 +11,9 @@ dependencies = [
   "langfuse>=3.0.0",
   "langgraph>=0.3.0",
   "pdfplumber>=0.11.4",
+  "pwdlib[argon2]>=0.4.2",
   "pydantic-settings>=2.7.0",
+  "pyjwt>=2.15.1",
   "pymongo>=4.10.0",
   "pymupdf>=1.25.0",
 ]

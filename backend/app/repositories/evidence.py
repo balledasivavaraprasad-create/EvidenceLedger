@@ -1,6 +1,9 @@
-from pymongo import ASCENDING
+from typing import Literal
+
+from pymongo import ASCENDING, ReturnDocument
 
 from app.core.db import MongoDatabaseType
+from app.models.common import utc_now
 from app.models.evidence import EvidenceRecordDocument
 
 
@@ -40,4 +43,25 @@ class EvidenceRepository:
     async def get_by_id(self, record_id: str) -> EvidenceRecordDocument | None:
         """Fetch one evidence record by `_id`."""
         raw = await self._col.find_one({"_id": record_id})
+        return EvidenceRecordDocument.from_mongo(raw) if raw is not None else None
+
+    async def update_curator_review(
+        self,
+        record_id: str,
+        *,
+        status: Literal["extracted", "schema_checked", "flagged", "curator_reviewed"],
+        reviewer_notes: str | None,
+    ) -> EvidenceRecordDocument | None:
+        """Persist curator review decision and timestamp onto `review_history`."""
+        raw = await self._col.find_one_and_update(
+            {"_id": record_id},
+            {
+                "$set": {
+                    "review_history.status": status,
+                    "review_history.reviewer_notes": reviewer_notes,
+                    "review_history.updated_at": utc_now(),
+                }
+            },
+            return_document=ReturnDocument.AFTER,
+        )
         return EvidenceRecordDocument.from_mongo(raw) if raw is not None else None

@@ -26,6 +26,7 @@ from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
 from app.repositories.search import SearchRepository
 from app.repositories.watchlists import WatchlistRepository
+from app.repositories.workspaces import WorkspaceRepository
 
 _BEARER_SCHEME = HTTPBearer(auto_error=False)
 
@@ -275,3 +276,11 @@ def get_watchlist_repository(db: DatabaseDep) -> WatchlistRepository:
 
 
 WatchlistRepoDep = Annotated[WatchlistRepository, Depends(get_watchlist_repository)]
+
+
+def get_workspace_repository(db: DatabaseDep) -> WorkspaceRepository:
+    """Construct `WorkspaceRepository` bound to the current application database."""
+    return WorkspaceRepository(db)
+
+
+WorkspaceRepoDep = Annotated[WorkspaceRepository, Depends(get_workspace_repository)]

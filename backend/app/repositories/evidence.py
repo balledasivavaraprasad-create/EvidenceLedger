@@ -45,6 +45,14 @@ class EvidenceRepository:
         raw = await self._col.find_one({"_id": record_id})
         return EvidenceRecordDocument.from_mongo(raw) if raw is not None else None
 
+    async def get_many_by_ids(self, record_ids: list[str]) -> list[EvidenceRecordDocument]:
+        """Fetch multiple evidence records by `_id` list."""
+        if not record_ids:
+            return []
+        cursor = self._col.find({"_id": {"$in": list(dict.fromkeys(record_ids))}})
+        rows = await cursor.to_list(length=len(record_ids))
+        return [EvidenceRecordDocument.from_mongo(row) for row in rows]
+
     async def update_curator_review(
         self,
         record_id: str,

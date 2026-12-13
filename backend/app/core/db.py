@@ -18,6 +18,7 @@ def build_mongo_client(settings: Settings) -> MongoClientType:
         connectTimeoutMS=settings.mongodb_connect_timeout_ms,
         maxPoolSize=settings.mongodb_max_pool_size,
         minPoolSize=settings.mongodb_min_pool_size,
+        tz_aware=True,
         appname="evidenceledger-api",
     )
 

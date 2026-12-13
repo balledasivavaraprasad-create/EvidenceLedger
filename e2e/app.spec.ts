@@ -85,6 +85,44 @@ async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
     const url = req.url();
     const method = req.method();
 
+    if (url.includes("/auth/capabilities")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          google_oauth_enabled: true,
+          smtp_configured: true,
+          smtp_from_email: "balledasivavaraprasad@gmail.com",
+        }),
+      });
+    }
+
+    if (url.includes("/auth/register") && method === "POST") {
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: SAMPLE_USER.id,
+          email: SAMPLE_USER.email,
+          username: SAMPLE_USER.username,
+          email_verified: false,
+          next_step: "verify_email",
+          message: "Verification email sent.",
+          email_delivery_status: "dev_fallback",
+          debug_verification_token: "e2e-verify-tok-1234567890abcd",
+        }),
+      });
+    }
+
+    if (url.includes("/auth/verify-email") && method === "POST") {
+      authed = true;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(SAMPLE_USER),
+      });
+    }
+
     if (url.includes("/auth/me")) {
       if (!authed) {
         return route.fulfill({
@@ -406,5 +444,37 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByRole("button", { name: "Baseline A100" }).click();
     await expect(page.getByText(/Hardware SKU differs: A100-80GB vs H100-80GB/i)).toBeVisible();
     await assertZeroCriticalA11y(page);
+  });
+
+  test("scrolls cinematic film canvas smoothly and signs up -> verifies -> enters workspace", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { signedIn: false });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const canvas = page.locator("#cinematic-film canvas");
+    await expect(canvas).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
+    await page.waitForFunction(() => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue("--el-film-progress");
+      return Number.parseFloat(val || "0") > 0.05;
+    });
+
+    await page.goto("/auth/sign-up");
+    await page.getByLabel(/First name/i).fill("Elena");
+    await page.getByLabel(/Last name/i).fill("Vance");
+    await page.getByLabel(/Email address/i).fill(SAMPLE_USER.email);
+    await page.getByLabel(/Unique handle/i).fill(SAMPLE_USER.username);
+    await page.getByLabel(/^Password/i).fill("ResearchPass2026");
+    await page.getByLabel(/^Re-enter password/i).fill("ResearchPass2026");
+    await page.getByRole("button", { name: /Create Account & Continue/i }).click();
+
+    await expect(page.getByRole("heading", { name: /Verify your email address/i })).toBeVisible();
+    await page.getByRole("button", { name: /Verify Email Address/i }).click();
+    await expect(page.getByRole("heading", { name: /Email identity confirmed/i })).toBeVisible();
+    await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
+    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
   });
 });

@@ -7,10 +7,13 @@ import { FormField, inputClassName } from "@/components/ui/FormField";
 import { useAnnouncer } from "@/components/ui/LiveAnnouncer";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
+import { useOptionalAuth } from "@/lib/auth/AuthContext";
 
 interface VerifyLocationState {
   email?: string;
   username?: string;
+  deliveryStatus?: "sent" | "dev_fallback" | "smtp_error";
+  deliveryNote?: string;
   debugToken?: string;
 }
 
@@ -18,6 +21,7 @@ export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const auth = useOptionalAuth();
   const { announce } = useAnnouncer();
 
   const state = (location.state as VerifyLocationState | null) ?? null;
@@ -41,8 +45,9 @@ export function VerifyEmailPage() {
     setError(null);
     try {
       const user = await authApi.verifyEmail(trimmed);
+      auth?.setAuthenticatedUser(user);
       setVerifiedEmail(user.email);
-      announce("Email verified successfully. You can now sign in.", "polite");
+      announce("Email verified successfully. Your workspace session is ready.", "polite");
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.detail : "Verification token is invalid or expired.",
@@ -108,10 +113,10 @@ export function VerifyEmailPage() {
             variant="obsidian"
             size="lg"
             rightIcon={<ArrowRight className="h-4 w-4" />}
-            onClick={() => navigate("/auth/sign-in", { state: { prefillIdentifier: verifiedEmail } })}
+            onClick={() => navigate("/app", { replace: true })}
             className="w-full"
           >
-            Proceed to Sign In
+            Enter Research Workspace
           </Button>
         </div>
       </AuthShell>
@@ -145,11 +150,12 @@ export function VerifyEmailPage() {
                 : "Enter your email verification token"}
             </p>
             <p className="text-[#BFDBFE]/85">
-              Open the verification link sent to your inbox, or paste the single-use token below.
+              {state?.deliveryNote ||
+                "Open the verification link sent to your inbox, or click Verify Email Address below."}
             </p>
             {state?.debugToken ? (
               <p className="mt-2 rounded bg-black/35 px-2.5 py-1.5 font-mono text-[11px] text-[#93C5FD]">
-                Local dev/test token pre-filled for verification.
+                Local dev/test token pre-filled below — click Verify Email Address to sign right in.
               </p>
             ) : null}
           </div>

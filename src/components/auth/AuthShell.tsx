@@ -30,7 +30,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
       ref={containerRef}
       className="el-obsidian-grid relative min-h-dvh text-[#F4F2ED] selection:bg-[#2563EB] selection:text-white"
     >
-      <a href="#auth-main" className="skip-link">
+      <a href="#auth-main" className="skip-link visually-hidden">
         Skip to authentication form
       </a>
 

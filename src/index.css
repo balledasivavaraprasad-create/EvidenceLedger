@@ -235,6 +235,17 @@
   white-space: nowrap !important;
 }
 
+.skip-link:where(:not(:focus, :focus-visible, :active)) {
+  position: fixed !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  white-space: nowrap !important;
+}
+
 .skip-link:focus-visible {
   position: fixed;
   top: 0.75rem;

@@ -28,6 +28,8 @@ export function SignInPage() {
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [needsVerificationLink, setNeedsVerificationLink] = useState(false);
+  const [unverifiedIdentifier, setUnverifiedIdentifier] = useState("");
+  const [resendingVerification, setResendingVerification] = useState(false);
 
   const savedIdentifier =
     state?.prefillIdentifier ??
@@ -84,6 +86,7 @@ export function SignInPage() {
         setServerError(err.detail);
         if (err.status === 403 && err.detail.toLowerCase().includes("verified")) {
           setNeedsVerificationLink(true);
+          setUnverifiedIdentifier(identifier);
         }
       } else {
         setServerError("Unable to sign in right now. Please try again.");
@@ -136,12 +139,37 @@ export function SignInPage() {
           >
             <p>{serverError}</p>
             {needsVerificationLink ? (
-              <Link
-                to="/auth/verify-email"
-                className="inline-flex font-medium text-[#93C5FD] underline underline-offset-4 hover:text-white"
-              >
-                Verify or resend verification link →
-              </Link>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  disabled={resendingVerification}
+                  onClick={() => {
+                    void (async () => {
+                      setResendingVerification(true);
+                      try {
+                        const { authApi } = await import("@/lib/api/auth");
+                        const res = await authApi.resendVerification(unverifiedIdentifier);
+                        navigate("/auth/verify-email", {
+                          state: {
+                            email: unverifiedIdentifier.includes("@")
+                              ? unverifiedIdentifier
+                              : undefined,
+                            deliveryNote: res.message,
+                            debugToken: res.debug_reset_token ?? undefined,
+                          },
+                        });
+                      } finally {
+                        setResendingVerification(false);
+                      }
+                    })();
+                  }}
+                  className="inline-flex font-medium text-[#93C5FD] underline underline-offset-4 hover:text-white disabled:opacity-60"
+                >
+                  {resendingVerification
+                    ? "Sending verification email…"
+                    : "Send verification link & verify now →"}
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}

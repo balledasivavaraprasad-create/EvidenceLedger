@@ -30,7 +30,7 @@ RESERVED_USERNAMES: frozenset[str] = frozenset(
 
 def normalize_username(raw: str) -> str:
     """Normalize and validate an account handle (3-30 lowercase alphanumeric/._-)."""
-    cleaned = raw.strip().lower()
+    cleaned = raw.strip().lstrip("@").lower()
     if cleaned in RESERVED_USERNAMES:
         raise ValueError("This username is reserved")
     if not _USERNAME_RE.match(cleaned) or ".." in cleaned:

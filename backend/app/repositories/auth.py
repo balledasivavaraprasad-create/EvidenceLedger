@@ -22,7 +22,13 @@ class AuthRepository:
 
     async def create_user(self, user: UserDocument) -> UserDocument:
         """Insert a new user document; raises DuplicateKeyError on duplicate email/username."""
-        await self._users.insert_one(user.to_mongo())
+        payload = user.to_mongo()
+        # Omit unset optional fields so MongoDB sparse unique indexes never collide on `null`.
+        if payload.get("username") is None:
+            payload.pop("username", None)
+        if payload.get("google_sub") is None:
+            payload.pop("google_sub", None)
+        await self._users.insert_one(payload)
         return user
 
     async def get_user_by_email(self, email: str) -> UserDocument | None:
@@ -32,12 +38,12 @@ class AuthRepository:
 
     async def get_user_by_username(self, username: str) -> UserDocument | None:
         """Look up a user by canonical lowercase username."""
-        raw = await self._users.find_one({"username": username.strip().lower()})
+        raw = await self._users.find_one({"username": username.strip().lstrip("@").lower()})
         return UserDocument.from_mongo(raw) if raw is not None else None
 
     async def get_user_by_identifier(self, identifier: str) -> UserDocument | None:
         """Look up a user by either canonical email or normalized username."""
-        cleaned = identifier.strip().lower()
+        cleaned = identifier.strip().lstrip("@").lower()
         if "@" in cleaned:
             return await self.get_user_by_email(cleaned)
         return await self.get_user_by_username(cleaned)

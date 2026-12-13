@@ -1,8 +1,9 @@
+import json
 import secrets
 import time
 from collections import defaultdict
 from datetime import timedelta
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import pyotp
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -22,6 +23,7 @@ from app.core.auth import (
     hash_refresh_token,
     verify_password,
 )
+from app.core.email import send_recovery_email, send_verification_email
 from app.models.common import StrictModel, utc_now
 from app.models.user import (
     AuthActionTokenDocument,
@@ -69,7 +71,7 @@ class RegisterRequest(StrictModel):
     full_name: str = Field(default="", max_length=120)
     username: str = Field(min_length=3, max_length=30)
     email: str = Field(min_length=5, max_length=320)
-    password: str = Field(min_length=10, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
 
 
 class RegisterResponse(StrictModel):
@@ -81,7 +83,32 @@ class RegisterResponse(StrictModel):
     email_verified: bool
     next_step: str
     message: str
+    email_delivery_status: str = "dev_fallback"
+    email_delivery_note: str | None = None
     debug_verification_token: str | None = None
+
+
+class AuthCapabilitiesResponse(StrictModel):
+    """Non-sensitive auth feature readiness flags for UI state."""
+
+    google_oauth_enabled: bool
+    smtp_configured: bool
+    smtp_from_email: str
+
+
+def _resolve_frontend_origin(request: Request, settings: SettingsDep) -> str:
+    allowed = {o.rstrip("/") for o in settings.app_cors_origins}
+    origin = (request.headers.get("origin") or "").rstrip("/")
+    if origin in allowed:
+        return origin
+    referer = request.headers.get("referer") or ""
+    if referer:
+        parsed = urlparse(referer)
+        if parsed.scheme and parsed.netloc:
+            ref_origin = f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+            if ref_origin in allowed:
+                return ref_origin
+    return settings.frontend_base_url.rstrip("/")
 
 
 class VerifyEmailRequest(StrictModel):
@@ -173,7 +200,7 @@ class ResetPasswordRequest(StrictModel):
     """Reset password via single-use recovery token."""
 
     token: str = Field(min_length=16, max_length=256)
-    new_password: str = Field(min_length=10, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class ProfileUpdateRequest(StrictModel):
@@ -187,7 +214,7 @@ class ChangePasswordRequest(StrictModel):
     """Authenticated password rotation."""
 
     current_password: str = Field(min_length=1, max_length=128)
-    new_password: str = Field(min_length=10, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 class GoogleOAuthStartResponse(StrictModel):
@@ -316,6 +343,16 @@ async def _issue_session_response(
     )
 
 
+@router.get("/capabilities", response_model=AuthCapabilitiesResponse)
+async def get_auth_capabilities(settings: SettingsDep) -> AuthCapabilitiesResponse:
+    """Expose non-sensitive auth integration readiness to UI components."""
+    return AuthCapabilitiesResponse(
+        google_oauth_enabled=bool(settings.google_client_id and settings.google_client_secret),
+        smtp_configured=bool(settings.smtp_password),
+        smtp_from_email=settings.smtp_from_email,
+    )
+
+
 @router.get("/check-username", response_model=UsernameAvailabilityResponse)
 async def check_username_availability(
     auth_repo: AuthRepoDep,
@@ -343,10 +380,11 @@ async def check_username_availability(
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(
     payload: RegisterRequest,
+    request: Request,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RegisterResponse:
-    """Register a researcher account and issue an email verification token."""
+    """Register a researcher account, issue verification token, and deliver via SMTP."""
     normalized_username = normalize_username(payload.username)
     first = payload.first_name.strip()
     last = payload.last_name.strip()
@@ -379,14 +417,33 @@ async def register_user(
             expires_at=utc_now() + timedelta(hours=24),
         )
     )
-    debug_tok = raw_token if settings.app_env in ("development", "test") else None
+    frontend_origin = _resolve_frontend_origin(request, settings)
+    delivery = await send_verification_email(
+        settings=settings,
+        to_email=saved.email,
+        username=normalized_username,
+        token=raw_token,
+        frontend_base=frontend_origin,
+    )
+    debug_tok = (
+        raw_token
+        if (settings.app_env in ("development", "test") and not delivery.sent)
+        else None
+    )
+    msg = (
+        f"Verification email sent to {saved.email} from {settings.smtp_from_email}."
+        if delivery.sent
+        else "Account created. Complete email verification to enter EvidenceLedger."
+    )
     return RegisterResponse(
         id=saved.id,
         email=saved.email,
         username=normalized_username,
         email_verified=False,
         next_step="verify_email",
-        message="Account created. Verify your email address before signing in.",
+        message=msg,
+        email_delivery_status=delivery.status,
+        email_delivery_note=delivery.note,
         debug_verification_token=debug_tok,
     )
 
@@ -394,9 +451,11 @@ async def register_user(
 @router.post("/verify-email", response_model=UserPublic)
 async def verify_email(
     payload: VerifyEmailRequest,
+    response: Response,
     auth_repo: AuthRepoDep,
+    settings: SettingsDep,
 ) -> UserPublic:
-    """Consume a single-use email verification token cleanly."""
+    """Consume a single-use email verification token cleanly and start an active session."""
     token_doc = await auth_repo.consume_action_token(
         hash_refresh_token(payload.token), purpose="verify_email"
     )
@@ -408,18 +467,27 @@ async def verify_email(
     updated = await auth_repo.update_user_fields(token_doc.user_id, {"email_verified": True})
     if updated is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+    await _issue_session_response(
+        user=updated, auth_repo=auth_repo, settings=settings, response=response
+    )
     return updated.to_public()
 
 
 @router.post("/resend-verification", response_model=RecoverAccountResponse)
 async def resend_verification(
     payload: ResendVerificationRequest,
+    request: Request,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RecoverAccountResponse:
     """Issue a fresh email verification token without revealing account existence."""
-    user = await auth_repo.get_user_by_email(payload.email)
+    cleaned_identifier = payload.email.strip().lstrip("@").lower()
+    user = await auth_repo.get_user_by_identifier(cleaned_identifier)
     debug_tok: str | None = None
+    msg = (
+        "If an unverified account exists for this address, "
+        "a fresh verification link has been sent."
+    )
     if user is not None and not user.email_verified:
         raw_token = generate_refresh_token()
         await auth_repo.create_action_token(
@@ -430,10 +498,19 @@ async def resend_verification(
                 expires_at=utc_now() + timedelta(hours=24),
             )
         )
-        if settings.app_env in ("development", "test"):
+        delivery = await send_verification_email(
+            settings=settings,
+            to_email=user.email,
+            username=user.username or "researcher",
+            token=raw_token,
+            frontend_base=_resolve_frontend_origin(request, settings),
+        )
+        if delivery.sent:
+            msg = f"Fresh verification email sent to {user.email} via {settings.smtp_from_email}."
+        elif settings.app_env in ("development", "test"):
             debug_tok = raw_token
     return RecoverAccountResponse(
-        message="If an unverified account exists for this email, a fresh link has been sent.",
+        message=msg,
         debug_reset_token=debug_tok,
     )
 
@@ -446,8 +523,8 @@ async def login_user(
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
-    """Authenticate by email or username, enforce email verification, and gate MFA."""
-    raw_identifier = (payload.identifier or payload.email).strip().lower()
+    """Authenticate by email or @username, enforce email verification, and gate MFA."""
+    raw_identifier = (payload.identifier or payload.email).strip().lstrip("@").lower()
     if not raw_identifier:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -456,7 +533,8 @@ async def login_user(
 
     client_host = request.client.host if request.client else "unknown"
     rate_key = f"login:{client_host}:{raw_identifier}"
-    _check_auth_rate_limit(rate_key, max_attempts=12, window_sec=60)
+    limit = 30 if settings.app_env in ("development", "test") else 15
+    _check_auth_rate_limit(rate_key, max_attempts=limit, window_sec=60)
 
     user = await auth_repo.get_user_by_identifier(raw_identifier)
     if (
@@ -648,7 +726,13 @@ async def recover_account(
                 expires_at=utc_now() + timedelta(hours=1),
             )
         )
-        if settings.app_env in ("development", "test"):
+        delivery = await send_recovery_email(
+            settings=settings,
+            to_email=user.email,
+            token=raw_token,
+            frontend_base=_resolve_frontend_origin(request, settings),
+        )
+        if not delivery.sent and settings.app_env in ("development", "test"):
             debug_tok = raw_token
 
     return RecoverAccountResponse(
@@ -730,16 +814,22 @@ async def logout_session(
     settings: SettingsDep,
     payload: RefreshRequest | None = None,
 ) -> Response:
-    """Revoke active session token and clear browser HttpOnly auth cookies."""
+    """Revoke active session token (when valid) and always clear browser auth cookies."""
     explicit_refresh = payload.refresh_token if payload else None
     cookie_refresh = request.cookies.get("el_refresh")
-    if explicit_refresh is None and cookie_refresh:
-        _verify_cookie_csrf(request)
     raw_refresh = explicit_refresh or cookie_refresh
     if raw_refresh:
-        session = await auth_repo.get_active_session_by_hash(hash_refresh_token(raw_refresh))
-        if session is not None:
-            await auth_repo.revoke_session(session.id)
+        csrf_ok = True
+        if explicit_refresh is None and cookie_refresh:
+            csrf_cookie = request.cookies.get("el_csrf") or ""
+            csrf_header = request.headers.get("X-CSRF-Token") or ""
+            csrf_ok = bool(
+                csrf_cookie and csrf_header and secrets.compare_digest(csrf_cookie, csrf_header)
+            )
+        if csrf_ok:
+            session = await auth_repo.get_active_session_by_hash(hash_refresh_token(raw_refresh))
+            if session is not None:
+                await auth_repo.revoke_session(session.id)
     _clear_session_cookies(response, settings)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
@@ -806,6 +896,7 @@ async def change_password(
 
 @router.get("/oauth/google/start", response_model=GoogleOAuthStartResponse)
 async def start_google_oauth(
+    request: Request,
     response: Response,
     settings: SettingsDep,
 ) -> GoogleOAuthStartResponse:
@@ -813,12 +904,21 @@ async def start_google_oauth(
     if not settings.google_client_id or not settings.google_client_secret:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Google OAuth is not configured on this server",
+            detail=(
+                "Google OAuth is not configured on this server yet. "
+                "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
+            ),
         )
     state = secrets.token_urlsafe(32)
+    origin = _resolve_frontend_origin(request, settings)
+    redirect_uri = (
+        f"{origin}/auth/oauth/callback"
+        if origin in {o.rstrip("/") for o in settings.app_cors_origins}
+        else settings.google_redirect_uri
+    )
     response.set_cookie(
         key="el_oauth_state",
-        value=state,
+        value=json.dumps({"state": state, "redirect_uri": redirect_uri}),
         max_age=600,
         httponly=True,
         secure=settings.cookie_secure,
@@ -828,7 +928,7 @@ async def start_google_oauth(
     params = urlencode(
         {
             "client_id": settings.google_client_id,
-            "redirect_uri": settings.google_redirect_uri,
+            "redirect_uri": redirect_uri,
             "response_type": "code",
             "scope": "openid email profile",
             "state": state,
@@ -856,7 +956,19 @@ async def google_oauth_callback(
             detail="Google OAuth is not configured",
         )
 
-    expected_state = request.cookies.get("el_oauth_state") or ""
+    raw_cookie = request.cookies.get("el_oauth_state") or ""
+    expected_state = raw_cookie
+    effective_redirect_uri = settings.google_redirect_uri
+    if raw_cookie.startswith("{"):
+        try:
+            parsed_cookie = json.loads(raw_cookie)
+            expected_state = str(parsed_cookie.get("state", ""))
+            effective_redirect_uri = str(
+                parsed_cookie.get("redirect_uri") or settings.google_redirect_uri
+            )
+        except ValueError:
+            expected_state = ""
+
     if not expected_state or not secrets.compare_digest(expected_state, payload.state):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -870,7 +982,7 @@ async def google_oauth_callback(
             "code": payload.code,
             "client_id": settings.google_client_id,
             "client_secret": settings.google_client_secret,
-            "redirect_uri": settings.google_redirect_uri,
+            "redirect_uri": effective_redirect_uri,
             "grant_type": "authorization_code",
         },
     )

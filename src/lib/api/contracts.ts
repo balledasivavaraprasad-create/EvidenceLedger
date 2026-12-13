@@ -37,7 +37,15 @@ export interface RegisterResponse {
   email_verified: boolean;
   next_step: string;
   message: string;
+  email_delivery_status?: "sent" | "dev_fallback" | "smtp_error";
+  email_delivery_note?: string | null;
   debug_verification_token?: string | null;
+}
+
+export interface AuthCapabilitiesResponse {
+  google_oauth_enabled: boolean;
+  smtp_configured: boolean;
+  smtp_from_email: string;
 }
 
 export interface LoginResponse {

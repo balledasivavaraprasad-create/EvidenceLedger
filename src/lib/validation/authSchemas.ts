@@ -3,7 +3,7 @@ import { z } from "zod";
 export const USERNAME_REGEX = /^[a-z0-9][a-z0-9_.-]{2,29}$/;
 
 export function normalizeUsernameInput(raw: string): string {
-  return raw.trim().toLowerCase();
+  return raw.trim().replace(/^@+/, "").toLowerCase();
 }
 
 export function evaluatePasswordStrength(password: string): {
@@ -18,7 +18,7 @@ export function evaluatePasswordStrength(password: string): {
   };
 } {
   const checks = {
-    minLength: password.length >= 10,
+    minLength: password.length >= 8,
     hasLower: /[a-z]/.test(password),
     hasUpper: /[A-Z]/.test(password),
     hasDigit: /\d/.test(password),
@@ -44,13 +44,13 @@ export const signUpSchema = z
     username: z
       .string()
       .trim()
-      .transform((v) => v.toLowerCase())
+      .transform((v) => v.replace(/^@+/, "").toLowerCase())
       .refine((v) => USERNAME_REGEX.test(v), {
         message: "3-30 lowercase letters, numbers, dots, underscores, or hyphens (start alphanumeric)",
       }),
     password: z
       .string()
-      .min(10, "Password must be at least 10 characters")
+      .min(8, "Password must be at least 8 characters")
       .max(128, "Password must be under 128 characters"),
     confirmPassword: z.string().min(1, "Re-enter your password"),
   })
@@ -80,7 +80,7 @@ export const resetPasswordSchema = z
     token: z.string().trim().min(16, "Enter the recovery token from your email").max(256),
     newPassword: z
       .string()
-      .min(10, "Password must be at least 10 characters")
+      .min(8, "Password must be at least 8 characters")
       .max(128, "Password must be under 128 characters"),
     confirmPassword: z.string().min(1, "Re-enter your new password"),
   })

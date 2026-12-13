@@ -1,5 +1,6 @@
 import { apiRequest } from "./client";
 import type {
+  AuthCapabilitiesResponse,
   GoogleOAuthCallbackResponse,
   GoogleOAuthStartResponse,
   LoginResponse,
@@ -13,6 +14,13 @@ import type {
 } from "./contracts";
 
 export const authApi = {
+  getCapabilities(signal?: AbortSignal): Promise<AuthCapabilitiesResponse> {
+    return apiRequest<AuthCapabilitiesResponse>("/api/v1/auth/capabilities", {
+      signal,
+      skipAuthRefresh: true,
+    });
+  },
+
   checkUsername(username: string, signal?: AbortSignal): Promise<UsernameAvailabilityResponse> {
     const query = new URLSearchParams({ username });
     return apiRequest<UsernameAvailabilityResponse>(`/api/v1/auth/check-username?${query}`, {

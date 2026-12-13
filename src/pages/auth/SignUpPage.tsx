@@ -80,6 +80,8 @@ export function SignUpPage() {
         state: {
           email: result.email,
           username: result.username,
+          deliveryStatus: result.email_delivery_status,
+          deliveryNote: result.email_delivery_note ?? result.message,
           debugToken: result.debug_verification_token ?? undefined,
         },
       });
@@ -271,7 +273,7 @@ export function SignUpPage() {
               required
               tone="obsidian"
               autoComplete="new-password"
-              placeholder="Minimum 10 characters"
+              placeholder="Minimum 8 characters"
               error={errors.password?.message}
               {...register("password")}
             />
@@ -291,7 +293,7 @@ export function SignUpPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#9BA6B6]">
                 <span>Strength: {strength.label}</span>
                 <span>
-                  {strength.checks.minLength ? "10+ chars ✓" : "10+ chars"} ·{" "}
+                  {strength.checks.minLength ? "8+ chars ✓" : "8+ chars"} ·{" "}
                   {strength.checks.hasUpper && strength.checks.hasLower ? "Aa ✓" : "Upper+lower"} ·{" "}
                   {strength.checks.hasDigit ? "0-9 ✓" : "Digit"}
                 </span>

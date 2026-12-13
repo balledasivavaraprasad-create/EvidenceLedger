@@ -11,19 +11,29 @@ interface CinematicFrameCanvasProps {
 }
 
 const TOTAL_FRAMES = VIDEO_MEDIA_CONFIG.frame4kCount;
-const ANCHOR_STEP = 12; // 26 permanently resident anchor frames (0, 12, ..., 288, 299)
-const MAX_CONCURRENT_DECODES = 2;
+const ANCHOR_STEP = 10;
+const MAX_CONCURRENT_DECODES = 4;
 
 function getMaxLruBitmaps(): number {
-  if (typeof window === "undefined") return 32;
-  return window.innerWidth < 768 ? 14 : 32;
+  if (typeof window === "undefined") return 64;
+  return window.innerWidth < 768 ? 32 : 96;
+}
+
+function getTargetDecodeWidth(): number {
+  if (typeof window === "undefined") return 1920;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const desired = Math.round(window.innerWidth * dpr);
+  if (window.innerWidth < 768) {
+    return Math.min(1280, Math.max(720, desired));
+  }
+  return Math.min(1920, Math.max(1280, desired));
 }
 
 function decodeBitmapFast(blob: Blob): Promise<ImageBitmap> {
-  if (typeof window !== "undefined" && window.innerWidth < 768) {
-    return createImageBitmap(blob, { resizeWidth: 1920, resizeQuality: "medium" });
-  }
-  return createImageBitmap(blob);
+  return createImageBitmap(blob, {
+    resizeWidth: getTargetDecodeWidth(),
+    resizeQuality: "high",
+  });
 }
 
 function frameUrl(indexZeroBased: number): string {
@@ -37,11 +47,10 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 /**
- * Continuous 60/120fps 4K Frame Compositor:
- * - Chases target scroll position smoothly with a frame-rate-independent RAF ticker (`renderedFloatIdx`).
- * - Renders sub-frame optical blends (`globalAlpha = frac`) between consecutive cached 4K frames
- *   so 15fps stills glide like continuous 60/120fps film during camera sweeps, then settles razor-sharp
- *   onto exact 4K keyframes when stationary.
+ * High-FPS Scroll-Synchronized Frame Compositor:
+ * - Downsamples 4K source WebPs once during async decode (`<=1920px`) to eliminate VRAM thrashing.
+ * - Prefetches directionally ahead without pausing during wheel/touch input.
+ * - Uses crisp single-stage exponential tracking with sub-frame crossfades.
  */
 export function CinematicFrameCanvas({
   initialProgressRef,
@@ -53,10 +62,14 @@ export function CinematicFrameCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const targetFloatIdxRef = useRef(0);
   const renderedFloatIdxRef = useRef(0);
+  const scrollDirRef = useRef(1);
   const lastRenderKeyRef = useRef("");
   const videoProgressRef = useRef(0);
   const visibleRef = useRef(isVisible);
   visibleRef.current = isVisible;
+
+  const firstFrameSignaledRef = useRef(false);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
 
   const blobCacheRef = useRef<Map<number, Blob>>(new Map());
   const inFlightFetchRef = useRef<Set<number>>(new Set());
@@ -64,9 +77,6 @@ export function CinematicFrameCanvas({
   const bitmapLruRef = useRef<Map<number, ImageBitmap>>(new Map());
   const activeDecodesRef = useRef(0);
   const inFlightDecodeSetRef = useRef<Set<number>>(new Set());
-  const scrollBusyUntilRef = useRef(0);
-
-  const [firstFrameReady, setFirstFrameReady] = useState(false);
 
   const getCachedBitmap = useCallback((idx: number): ImageBitmap | null => {
     const anchor = anchorBitmapsRef.current.get(idx);
@@ -120,14 +130,14 @@ export function CinematicFrameCanvas({
       ctx.globalAlpha = 1;
       ctx.drawImage(bmpA, dx, dy, dw, dh);
 
-      if (bmpB && blendAlpha > 0.02 && blendAlpha < 0.98) {
+      if (bmpB && blendAlpha > 0.04 && blendAlpha < 0.96) {
         ctx.globalAlpha = blendAlpha;
         ctx.drawImage(bmpB, dx, dy, dw, dh);
         ctx.globalAlpha = 1;
       }
 
       if (dy > 4) {
-        const feather = Math.min(48, Math.max(16, dh * 0.08));
+        const feather = Math.min(44, Math.max(16, dh * 0.08));
         const topGrad = ctx.createLinearGradient(0, dy, 0, dy + feather);
         topGrad.addColorStop(0, "#080B12");
         topGrad.addColorStop(1, "rgba(8, 11, 18, 0)");
@@ -143,7 +153,10 @@ export function CinematicFrameCanvas({
       }
 
       lastRenderKeyRef.current = renderKey;
-      setFirstFrameReady((prev) => (prev ? prev : true));
+      if (!firstFrameSignaledRef.current) {
+        firstFrameSignaledRef.current = true;
+        setFirstFrameReady(true);
+      }
     },
     [],
   );
@@ -190,8 +203,8 @@ export function CinematicFrameCanvas({
       const bmpB = idxB !== idxA ? getCachedBitmap(idxB) : null;
 
       if (bmpA) {
-        const useBlend = Boolean(bmpB && frac > 0.03 && frac < 0.97);
-        const quantizedAlpha = useBlend ? Math.round(frac * 20) / 20 : 0;
+        const useBlend = Boolean(bmpB && frac > 0.04 && frac < 0.96);
+        const quantizedAlpha = useBlend ? Math.round(frac * 16) / 16 : 0;
         const renderKey = `${idxA}:${useBlend ? idxB : idxA}:${quantizedAlpha}:${portraitModeKey}:${cw}`;
         if (lastRenderKeyRef.current !== renderKey) {
           drawCompositeFrame(bmpA, useBlend ? bmpB : null, quantizedAlpha, renderKey);
@@ -199,7 +212,7 @@ export function CinematicFrameCanvas({
         return;
       }
 
-      // Nearest already-decoded frame fallback (zero blank frames during rapid scrub)
+      // Nearest cached frame fallback
       const target = Math.round(floatIdx);
       let bestIdx = -1;
       let bestDist = Infinity;
@@ -231,8 +244,14 @@ export function CinematicFrameCanvas({
   const pumpDecodes = useCallback(() => {
     if (activeDecodesRef.current >= MAX_CONCURRENT_DECODES) return;
     const target = Math.round(targetFloatIdxRef.current);
+    const dir = scrollDirRef.current;
 
-    const candidates = [target, target + 1, target - 1, target + 2, target + 3, target - 2, target + 4];
+    const candidates: number[] = [target];
+    for (let step = 1; step <= 14; step++) {
+      candidates.push(target + dir * step);
+      if (step <= 5) candidates.push(target - dir * step);
+    }
+
     for (const idx of candidates) {
       if (activeDecodesRef.current >= MAX_CONCURRENT_DECODES) break;
       if (idx < 0 || idx >= TOTAL_FRAMES) continue;
@@ -253,7 +272,7 @@ export function CinematicFrameCanvas({
           }
         })
         .catch(() => {
-          // Ignore teardown abort
+          // Ignore teardown
         })
         .finally(() => {
           inFlightDecodeSetRef.current.delete(idx);
@@ -291,11 +310,11 @@ export function CinematicFrameCanvas({
           const bmp = await decodeBitmapFast(blob);
           insertLruBitmap(idx, bmp, true);
           renderAtFloatIndex(renderedFloatIdxRef.current);
-        } else if (Math.abs(idx - targetFloatIdxRef.current) <= 3) {
+        } else if (Math.abs(idx - targetFloatIdxRef.current) <= 10) {
           pumpDecodes();
         }
       } catch {
-        // Graceful poster fallback
+        // Fallback keeps poster visible
       } finally {
         inFlightFetchRef.current.delete(idx);
       }
@@ -303,14 +322,14 @@ export function CinematicFrameCanvas({
     [insertLruBitmap, pumpDecodes, renderAtFloatIndex],
   );
 
-  // Sync canvas dimensions cleanly at 1:1 Retina DPR
+  // Sync canvas dimensions cleanly with capped DPR for locked 60/120fps blitting
   useEffect(() => {
     const syncSize = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const parent = canvas.parentElement;
       const rect = (parent ?? canvas).getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const nextW = Math.max(320, Math.floor(rect.width * dpr));
       const nextH = Math.max(200, Math.floor(rect.height * dpr));
       if (canvas.width !== nextW || canvas.height !== nextH) {
@@ -332,8 +351,7 @@ export function CinematicFrameCanvas({
     };
   }, [renderAtFloatIndex]);
 
-  // Phase 1: Decode permanent 26-frame Anchor Spine so even instant teleportation never flashes.
-  // Phase 2: Stream remaining WebP blobs steadily around active cursor.
+  // Continuous background streaming (anchors first, then nearest to scroll cursor + direction)
   useEffect(() => {
     let cancelled = false;
 
@@ -346,9 +364,9 @@ export function CinematicFrameCanvas({
 
       await Promise.all([
         fetchFrameBlob(0, true),
-        fetchFrameBlob(TOTAL_FRAMES - 1, true),
         fetchFrameBlob(1, false),
         fetchFrameBlob(2, false),
+        fetchFrameBlob(TOTAL_FRAMES - 1, true),
       ]);
       await Promise.all(anchorIndices.map((idx) => fetchFrameBlob(idx, true)));
 
@@ -358,21 +376,20 @@ export function CinematicFrameCanvas({
 
       const worker = async () => {
         while (!cancelled && pending.length > 0) {
-          if (
-            !visibleRef.current ||
-            document.visibilityState === "hidden" ||
-            performance.now() < scrollBusyUntilRef.current
-          ) {
-            await new Promise((r) => setTimeout(r, 140));
+          if (document.visibilityState === "hidden") {
+            await new Promise((r) => setTimeout(r, 200));
             continue;
           }
           const cur = Math.round(targetFloatIdxRef.current);
+          const dir = scrollDirRef.current;
           let bestPos = 0;
-          let bestDist = Infinity;
+          let bestScore = Infinity;
           for (let j = 0; j < pending.length; j++) {
-            const d = Math.abs(pending[j] - cur);
-            if (d < bestDist) {
-              bestDist = d;
+            const idx = pending[j];
+            const ahead = (idx - cur) * dir >= 0 ? 0.5 : 1.0;
+            const score = Math.abs(idx - cur) * ahead;
+            if (score < bestScore) {
+              bestScore = score;
               bestPos = j;
             }
           }
@@ -381,7 +398,7 @@ export function CinematicFrameCanvas({
         }
       };
 
-      await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]);
+      await Promise.all([worker(), worker(), worker(), worker()]);
     };
 
     void run();
@@ -396,7 +413,7 @@ export function CinematicFrameCanvas({
     };
   }, [fetchFrameBlob]);
 
-  // Continuous 60/120fps RAF optical frame interpolation ticker + scroll subscription
+  // Snappy 60/120fps ticker & directional scroll prefetch
   useEffect(() => {
     const tickFrame = () => {
       if (!visibleRef.current) return;
@@ -404,7 +421,7 @@ export function CinematicFrameCanvas({
       const cur = renderedFloatIdxRef.current;
       const diff = target - cur;
 
-      if (Math.abs(diff) < 0.008) {
+      if (Math.abs(diff) < 0.012) {
         if (cur !== target) {
           renderedFloatIdxRef.current = target;
           renderAtFloatIndex(target);
@@ -413,7 +430,7 @@ export function CinematicFrameCanvas({
       }
 
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-      const speed = Math.abs(diff) > 22 ? 26 : 18;
+      const speed = Math.abs(diff) > 15 ? 42 : 30;
       const ease = 1 - Math.exp(-speed * dt);
       const next = cur + diff * ease;
       renderedFloatIdxRef.current = next;
@@ -421,19 +438,22 @@ export function CinematicFrameCanvas({
     };
 
     const applyScrollProgress = (scrollP: number) => {
-      scrollBusyUntilRef.current = performance.now() + 120;
       const vp = mapScrollToVideoProgress(scrollP);
       videoProgressRef.current = vp;
       const floatIdx = Math.min(TOTAL_FRAMES - 1, Math.max(0, vp * (TOTAL_FRAMES - 1)));
+      if (Math.abs(floatIdx - targetFloatIdxRef.current) > 0.01) {
+        scrollDirRef.current = floatIdx >= targetFloatIdxRef.current ? 1 : -1;
+      }
       targetFloatIdxRef.current = floatIdx;
 
       pumpDecodes();
       const tRound = Math.round(floatIdx);
-      if (!blobCacheRef.current.has(tRound)) {
-        void fetchFrameBlob(tRound, false);
-      }
-      if (tRound + 1 < TOTAL_FRAMES && !blobCacheRef.current.has(tRound + 1)) {
-        void fetchFrameBlob(tRound + 1, false);
+      const dir = scrollDirRef.current;
+      for (const offset of [0, dir, dir * 2, dir * 3]) {
+        const probe = tRound + offset;
+        if (probe >= 0 && probe < TOTAL_FRAMES && !blobCacheRef.current.has(probe)) {
+          void fetchFrameBlob(probe, false);
+        }
       }
     };
 

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,6 +45,13 @@ class Settings(BaseSettings):
     langfuse_secret_key: str | None = None
     langfuse_base_url: str = "https://cloud.langfuse.com"
 
+    jwt_secret_key: str = Field(
+        default="dev-only-insecure-secret-key-replace-in-prod-32chars",
+        min_length=32,
+    )
+    jwt_access_ttl_minutes: int = Field(default=30, ge=5, le=120)
+    jwt_refresh_ttl_days: int = Field(default=14, ge=1, le=60)
+
     @field_validator("mongodb_db_name")
     @classmethod
     def validate_db_name(cls, value: str) -> str:
@@ -62,6 +69,16 @@ class Settings(BaseSettings):
             if origin.strip() == "*":
                 raise ValueError("Wildcard '*' CORS origin is not allowed")
         return origins
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        """Require explicit non-default JWT secret outside local dev/test."""
+        if self.app_env in ("staging", "production") and (
+            self.jwt_secret_key.startswith("dev-only-insecure")
+            or len(self.jwt_secret_key) < 32
+        ):
+            raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+        return self
 
 
 @lru_cache

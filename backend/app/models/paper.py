@@ -7,9 +7,7 @@ from pydantic import Field, field_validator
 from app.models.common import MongoDocumentModel, StrictModel, utc_now
 
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
-_ARXIV_PREFIX_RE = re.compile(
-    r"^(?:https?://arxiv\.org/(?:abs|pdf)/|arxiv:\s*)", re.IGNORECASE
-)
+_ARXIV_PREFIX_RE = re.compile(r"^(?:https?://arxiv\.org/(?:abs|pdf)/|arxiv:\s*)", re.IGNORECASE)
 _OPENALEX_PREFIX_RE = re.compile(r"^https?://openalex\.org/", re.IGNORECASE)
 
 
@@ -47,6 +45,7 @@ class PaperIdentifiers(StrictModel):
     pmid: str | None = None
     pmcid: str | None = None
     openalex_id: str | None = None
+    semantic_scholar_id: str | None = None
 
     @field_validator("doi")
     @classmethod
@@ -92,10 +91,26 @@ class PaperDocument(MongoDocumentModel):
     abstract: str | None = None
     authors: list[AuthorInfo] = Field(default_factory=list)
     year: int | None = Field(default=None, ge=1900, le=2100)
+    publication_date: str | None = None
     venue: str | None = None
+    publisher: str | None = None
     publication_type: Literal["journal", "conference", "preprint", "other"] = "other"
+    study_type: str | None = None
+    mesh_terms: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+    canonical_url: str | None = None
     source_urls: list[str] = Field(default_factory=list)
     retraction: RetractionStatus = Field(default_factory=RetractionStatus)
     oa_status: OpenAccessInfo = Field(default_factory=OpenAccessInfo)
+    full_text_status: Literal[
+        "not_checked",
+        "available_xml",
+        "available_pdf",
+        "retrieved",
+        "abstract_only",
+        "restricted",
+        "unavailable",
+    ] = "not_checked"
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)

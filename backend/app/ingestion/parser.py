@@ -173,9 +173,7 @@ def parse_jats_xml_to_chunks(
                     "id", "Table"
                 )
                 caption = _flatten_element_text(child.find("caption"))
-                headers = [
-                    _flatten_element_text(th) for th in child.findall(".//thead//th")
-                ]
+                headers = [_flatten_element_text(th) for th in child.findall(".//thead//th")]
                 rows: list[list[str]] = []
                 for tr in child.findall(".//tbody//tr"):
                     cells = [_flatten_element_text(td) for td in tr.findall("td")]

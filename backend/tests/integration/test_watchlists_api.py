@@ -275,9 +275,7 @@ async def test_watchlists_crud_idor_guard_and_change_evaluation() -> None:
 
         # Acknowledge first event
         first_event_id = eval_2.json()["events"][0]["_id"]
-        ack = await api.post(
-            f"/api/v1/watchlists/events/{first_event_id}/ack", headers=a_headers
-        )
+        ack = await api.post(f"/api/v1/watchlists/events/{first_event_id}/ack", headers=a_headers)
         assert ack.status_code == 204
 
         deleted = await api.delete(f"/api/v1/watchlists/{wl_id}", headers=a_headers)

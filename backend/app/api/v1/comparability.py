@@ -97,9 +97,7 @@ async def build_pareto_frontier(
 
     by_id = {rec.id: rec for rec in records}
     reference = (
-        by_id.get(payload.reference_record_id)
-        if payload.reference_record_id
-        else records[0]
+        by_id.get(payload.reference_record_id) if payload.reference_record_id else records[0]
     )
     if reference is None:
         raise HTTPException(

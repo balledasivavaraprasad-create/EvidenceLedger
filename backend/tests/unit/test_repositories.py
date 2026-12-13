@@ -51,6 +51,12 @@ async def test_ensure_indexes_creates_indexes_on_all_five_collections() -> None:
         "watchlist_events",
         "projects",
         "research_runs",
+        "paper_sources",
+        "paper_access_rights",
+        "paper_fulltexts",
+        "research_searches",
+        "literature_ingestion_jobs",
+        "provider_health",
     }
     for col in collections.values():
         col.create_indexes.assert_awaited_once()
@@ -93,6 +99,7 @@ async def test_artifact_and_evidence_repositories_roundtrip() -> None:
     def make_col(name: str) -> MagicMock:
         col = MagicMock()
         if name == "source_artifacts":
+
             async def find_one_art(query: dict[str, Any]) -> dict[str, Any] | None:
                 for doc in stored_docs[name]:
                     if doc["paper_id"] == query.get("paper_id") and (
@@ -102,21 +109,15 @@ async def test_artifact_and_evidence_repositories_roundtrip() -> None:
                 return None
 
             col.find_one = AsyncMock(side_effect=find_one_art)
-            col.insert_one = AsyncMock(
-                side_effect=lambda doc: stored_docs[name].append(doc)
-            )
+            col.insert_one = AsyncMock(side_effect=lambda doc: stored_docs[name].append(doc))
         elif name == "document_chunks":
-            col.insert_many = AsyncMock(
-                side_effect=lambda docs: stored_docs[name].extend(docs)
-            )
+            col.insert_many = AsyncMock(side_effect=lambda docs: stored_docs[name].extend(docs))
             cursor = MagicMock()
             cursor.sort.return_value = cursor
             cursor.to_list = AsyncMock(side_effect=lambda length=None: stored_docs[name])
             col.find.return_value = cursor
         elif name == "evidence_records":
-            col.insert_many = AsyncMock(
-                side_effect=lambda docs: stored_docs[name].extend(docs)
-            )
+            col.insert_many = AsyncMock(side_effect=lambda docs: stored_docs[name].extend(docs))
             cursor = MagicMock()
             cursor.sort.return_value = cursor
             cursor.to_list = AsyncMock(side_effect=lambda length=None: stored_docs[name])
@@ -127,9 +128,7 @@ async def test_artifact_and_evidence_repositories_roundtrip() -> None:
                 )
             )
         elif name == "extraction_runs":
-            col.insert_one = AsyncMock(
-                side_effect=lambda doc: stored_docs[name].append(doc)
-            )
+            col.insert_one = AsyncMock(side_effect=lambda doc: stored_docs[name].append(doc))
             col.update_one = AsyncMock()
         return col
 

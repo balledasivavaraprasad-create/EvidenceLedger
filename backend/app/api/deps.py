@@ -18,10 +18,14 @@ from app.ingestion.providers.openalex import OpenAlexClient
 from app.ingestion.providers.unpaywall import UnpaywallClient
 from app.ingestion.registry import PaperRegistryService
 from app.ingestion.workflow import build_ingestion_workflow
+from app.literature.adapters.provider_registry import LiteratureProviderRegistry
+from app.literature.services.fulltext_retrieval import FulltextRetrievalService
+from app.literature.services.literature_search import UnifiedLiteratureSearchService
 from app.models.user import UserDocument
 from app.repositories.artifacts import ArtifactRepository
 from app.repositories.auth import AuthRepository
 from app.repositories.evidence import EvidenceRepository
+from app.repositories.literature import LiteratureRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
 from app.repositories.search import SearchRepository
@@ -29,6 +33,7 @@ from app.repositories.watchlists import WatchlistRepository
 from app.repositories.workspaces import WorkspaceRepository
 
 _BEARER_SCHEME = HTTPBearer(auto_error=False)
+
 
 def get_request_settings(request: Request) -> Settings:
     """Resolve app-scoped settings from application state, falling back to defaults."""
@@ -284,3 +289,75 @@ def get_workspace_repository(db: DatabaseDep) -> WorkspaceRepository:
 
 
 WorkspaceRepoDep = Annotated[WorkspaceRepository, Depends(get_workspace_repository)]
+
+
+def get_literature_repository(db: DatabaseDep) -> LiteratureRepository:
+    """Construct `LiteratureRepository` bound to the current application database."""
+    return LiteratureRepository(db)
+
+
+LiteratureRepoDep = Annotated[LiteratureRepository, Depends(get_literature_repository)]
+
+
+def get_literature_registry(
+    request: Request,
+    http_client: HttpClientDep,
+    settings: SettingsDep,
+) -> LiteratureProviderRegistry:
+    """Return lifespan-managed `LiteratureProviderRegistry` or build one on demand."""
+    reg: LiteratureProviderRegistry | None = getattr(request.app.state, "literature_registry", None)
+    if reg is None:
+        reg = LiteratureProviderRegistry(http=http_client, settings=settings)
+        request.app.state.literature_registry = reg
+    return reg
+
+
+LiteratureRegistryDep = Annotated[LiteratureProviderRegistry, Depends(get_literature_registry)]
+
+
+def get_literature_search_service(
+    registry: LiteratureRegistryDep,
+    paper_repo: PaperRepoDep,
+    lit_repo: LiteratureRepoDep,
+    settings: SettingsDep,
+) -> UnifiedLiteratureSearchService:
+    """Construct `UnifiedLiteratureSearchService`."""
+    return UnifiedLiteratureSearchService(
+        registry=registry,
+        paper_repo=paper_repo,
+        lit_repo=lit_repo,
+        settings=settings,
+    )
+
+
+LiteratureSearchDep = Annotated[
+    UnifiedLiteratureSearchService, Depends(get_literature_search_service)
+]
+
+
+def get_fulltext_retrieval_service(
+    registry: LiteratureRegistryDep,
+    paper_repo: PaperRepoDep,
+    lit_repo: LiteratureRepoDep,
+    artifact_repo: ArtifactRepoDep,
+    http_client: HttpClientDep,
+    settings: SettingsDep,
+    workflow: IngestionWorkflowDep,
+) -> FulltextRetrievalService:
+    """Construct `FulltextRetrievalService` connected to existing RAG workflow."""
+    return FulltextRetrievalService(
+        registry=registry,
+        paper_repo=paper_repo,
+        lit_repo=lit_repo,
+        artifact_repo=artifact_repo,
+        acquisition=ArtifactAcquisitionService(
+            http=http_client,
+            settings=settings,
+            repo=artifact_repo,
+        ),
+        settings=settings,
+        workflow=workflow,
+    )
+
+
+FulltextRetrievalDep = Annotated[FulltextRetrievalService, Depends(get_fulltext_retrieval_service)]

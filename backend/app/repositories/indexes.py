@@ -11,6 +11,8 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("identifiers.doi", ASCENDING)], unique=True, sparse=True),
             IndexModel([("identifiers.arxiv_id", ASCENDING)], unique=True, sparse=True),
             IndexModel([("identifiers.openalex_id", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("identifiers.pmid", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("identifiers.pmcid", ASCENDING)], unique=True, sparse=True),
             IndexModel([("retraction.is_retracted", ASCENDING), ("year", DESCENDING)]),
         ]
     )
@@ -92,5 +94,46 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
     await db["research_runs"].create_indexes(
         [
             IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )
+
+    await db["paper_sources"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING), ("provider", ASCENDING)], unique=True),
+            IndexModel([("doi", ASCENDING)], sparse=True),
+        ]
+    )
+
+    await db["paper_access_rights"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING)], unique=True),
+            IndexModel([("access_status", ASCENDING)]),
+        ]
+    )
+
+    await db["paper_fulltexts"].create_indexes(
+        [
+            IndexModel([("paper_id", ASCENDING), ("sha256", ASCENDING)], unique=True),
+        ]
+    )
+
+    await db["research_searches"].create_indexes(
+        [
+            IndexModel([("cache_key", ASCENDING)]),
+            IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+            IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
+        ]
+    )
+
+    await db["literature_ingestion_jobs"].create_indexes(
+        [
+            IndexModel([("idempotency_key", ASCENDING)], unique=True),
+            IndexModel([("paper_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )
+
+    await db["provider_health"].create_indexes(
+        [
+            IndexModel([("provider", ASCENDING)], unique=True),
         ]
     )

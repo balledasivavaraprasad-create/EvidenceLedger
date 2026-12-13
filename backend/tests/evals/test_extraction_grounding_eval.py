@@ -175,12 +175,10 @@ def test_deterministic_extraction_grounding_eval_suite(case: GroundingEvalCase) 
 
     assert record.review_history.status == case.expected_status
     assert (
-        record.review_history.grounding_checks.value_found_in_source
-        is case.expected_value_grounded
+        record.review_history.grounding_checks.value_found_in_source is case.expected_value_grounded
     )
     assert (
-        record.review_history.grounding_checks.quote_found_in_source
-        is case.expected_quote_grounded
+        record.review_history.grounding_checks.quote_found_in_source is case.expected_quote_grounded
     )
     assert tuple(record.review_history.missing_fields) == case.expected_missing_fields
 

@@ -62,7 +62,9 @@ async def test_crossref_and_openalex_extract_metadata_and_retraction() -> None:
         "message": {
             "DOI": "10.1000/test-doi",
             "title": ["Quantized Serving Study"],
-            "author": [{"given": "Grace", "family": "Hopper", "ORCID": "https://orcid.org/0000-0001"}],
+            "author": [
+                {"given": "Grace", "family": "Hopper", "ORCID": "https://orcid.org/0000-0001"}
+            ],
             "container-title": ["NeurIPS"],
             "type": "proceedings-article",
             "published-online": {"date-parts": [[2025, 5, 1]]},

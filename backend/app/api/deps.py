@@ -23,6 +23,7 @@ from app.repositories.auth import AuthRepository
 from app.repositories.evidence import EvidenceRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
+from app.repositories.search import SearchRepository
 
 _BEARER_SCHEME = HTTPBearer(auto_error=False)
 
@@ -232,3 +233,11 @@ async def require_curator(current_user: CurrentUserDep) -> UserDocument:
 
 
 CuratorUserDep = Annotated[UserDocument, Depends(require_curator)]
+
+
+def get_search_repository(db: DatabaseDep) -> SearchRepository:
+    """Construct `SearchRepository` bound to the current application database."""
+    return SearchRepository(db)
+
+
+SearchRepoDep = Annotated[SearchRepository, Depends(get_search_repository)]

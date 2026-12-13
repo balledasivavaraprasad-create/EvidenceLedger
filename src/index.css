@@ -235,6 +235,17 @@
   white-space: nowrap !important;
 }
 
+.skip-link:where(:not(:focus, :focus-visible, :active)) {
+  position: fixed !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  white-space: nowrap !important;
+}
+
 .skip-link:focus-visible {
   position: fixed;
   top: 0.75rem;
@@ -266,4 +277,69 @@ dialog.menu-takeover {
 
 dialog.menu-takeover::backdrop {
   background-color: rgba(8, 11, 18, 0.78);
+}
+
+/* Native Workspace Modals (light & dark themes) with clean containment */
+dialog.el-modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(14, 20, 27, 0.14);
+  border-radius: 14px;
+  background-color: var(--bg-paper-surface);
+  color: var(--ink-dark);
+  overscroll-behavior: contain;
+  box-shadow: 0 28px 64px -20px rgba(8, 11, 18, 0.35);
+  max-width: min(92vw, 44rem);
+  width: 100%;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+dialog.el-modal[data-surface="obsidian"] {
+  border-color: rgba(255, 255, 255, 0.16);
+  background-color: var(--bg-obsidian-surface);
+  color: var(--ink-light);
+}
+
+dialog.el-modal::backdrop {
+  background-color: rgba(8, 11, 18, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  dialog.el-modal[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.el-modal {
+    transition: none;
+  }
+}
+
+/* Subtle Architectural Paper Grid Surface for authenticated research workspaces */
+.el-paper-grid {
+  background-color: var(--bg-paper);
+  background-image:
+    linear-gradient(to right, rgba(14, 20, 27, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 20, 27, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.el-obsidian-grid {
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(circle at 72% 18%, rgba(37, 99, 235, 0.14), transparent 52%),
+    linear-gradient(to right, rgba(244, 242, 237, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 237, 0.04) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

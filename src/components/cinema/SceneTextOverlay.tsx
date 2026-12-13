@@ -57,6 +57,7 @@ export function SceneTextOverlay({
         const heroTy = -heroExit * 34;
         const heroScale = 1 - heroExit * 0.032;
         heroEl.style.opacity = heroOpacity.toFixed(4);
+        heroEl.style.visibility = heroOpacity <= 0.005 ? "hidden" : "visible";
         heroEl.style.transform = `translate3d(0, ${heroTy.toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
         heroEl.style.pointerEvents = heroOpacity > 0.45 ? "auto" : "none";
         heroEl.inert = heroOpacity <= 0.45;
@@ -93,6 +94,7 @@ export function SceneTextOverlay({
         const scale = 0.962 + 0.038 * enter - 0.022 * exitPhase;
 
         outerEl.style.opacity = opacity.toFixed(4);
+        outerEl.style.visibility = opacity <= 0.005 ? "hidden" : "visible";
         outerEl.style.pointerEvents = opacity > 0.55 ? "auto" : "none";
         outerEl.setAttribute("aria-hidden", opacity <= 0.005 ? "true" : "false");
         innerEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
@@ -105,6 +107,7 @@ export function SceneTextOverlay({
         const ctaOut = 1 - smootherstep(0.96, 1.0, progress);
         const ctaOpacity = ctaIn * ctaOut;
         ctaEl.style.opacity = ctaOpacity.toFixed(4);
+        ctaEl.style.visibility = ctaOpacity <= 0.005 ? "hidden" : "visible";
         ctaEl.style.transform = `translate3d(0, ${((1 - ctaIn) * 20 - (1 - ctaOut) * 14).toFixed(1)}px, 0) scale(${(0.97 + 0.03 * ctaOpacity).toFixed(4)})`;
         ctaEl.style.pointerEvents = ctaOpacity > 0.45 ? "auto" : "none";
         ctaEl.inert = ctaOpacity <= 0.45;
@@ -176,7 +179,7 @@ export function SceneTextOverlay({
           }}
           aria-hidden="true"
           className={`absolute ${PLACEMENT_CLASSES[chapter.placement]} will-change-[opacity]`}
-          style={{ opacity: 0, pointerEvents: "none" }}
+          style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
         >
           <div
             ref={(el) => {
@@ -193,7 +196,7 @@ export function SceneTextOverlay({
       <div
         ref={ctaWrapRef}
         className="absolute top-20 right-4 z-30 will-change-transform sm:top-auto sm:right-8 sm:bottom-8"
-        style={{ opacity: 0, pointerEvents: "none" }}
+        style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}
       >
         <button
           type="button"

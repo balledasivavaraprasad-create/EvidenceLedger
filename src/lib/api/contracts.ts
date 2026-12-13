@@ -1,0 +1,454 @@
+export type UserRole = "researcher" | "curator";
+
+export interface UserPublic {
+  id: string;
+  email: string;
+  username: string | null;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  role: UserRole;
+  is_active: boolean;
+  email_verified: boolean;
+  totp_enabled: boolean;
+  needs_username_onboarding: boolean;
+  google_linked: boolean;
+  created_at: string;
+}
+
+export interface UsernameAvailabilityResponse {
+  available: boolean;
+  normalized: string;
+  reason?: string | null;
+}
+
+export interface RegisterRequest {
+  first_name: string;
+  last_name: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  id: string;
+  email: string;
+  username: string;
+  email_verified: boolean;
+  next_step: string;
+  message: string;
+  email_delivery_status?: "sent" | "dev_fallback" | "smtp_error";
+  email_delivery_note?: string | null;
+  debug_verification_token?: string | null;
+}
+
+export interface AuthCapabilitiesResponse {
+  google_oauth_enabled: boolean;
+  smtp_configured: boolean;
+  smtp_from_email: string;
+}
+
+export interface LoginResponse {
+  token_type: string;
+  expires_in_seconds: number;
+  mfa_required: boolean;
+  challenge_token?: string | null;
+  user?: UserPublic | null;
+}
+
+export interface MfaSetupResponse {
+  secret: string;
+  otpauth_uri: string;
+}
+
+export interface MfaConfirmResponse {
+  totp_enabled: boolean;
+  backup_codes: string[];
+}
+
+export interface RecoverAccountResponse {
+  message: string;
+  debug_reset_token?: string | null;
+}
+
+export interface GoogleOAuthStartResponse {
+  authorization_url: string;
+}
+
+export interface GoogleOAuthCallbackResponse {
+  status: "authenticated" | "onboarding_required" | "mfa_required";
+  onboarding_token?: string | null;
+  suggested_username?: string | null;
+  challenge_token?: string | null;
+  user?: UserPublic | null;
+}
+
+export interface AuthorInfo {
+  name: string;
+  orcid?: string | null;
+  affiliation?: string | null;
+}
+
+export interface PaperIdentifiers {
+  doi?: string | null;
+  arxiv_id?: string | null;
+  pmid?: string | null;
+  pmcid?: string | null;
+  openalex_id?: string | null;
+}
+
+export interface RetractionStatus {
+  is_retracted: boolean;
+  notice_source?: string | null;
+  checked_at?: string | null;
+}
+
+export interface OpenAccessInfo {
+  is_oa: boolean;
+  oa_url?: string | null;
+  license?: string | null;
+}
+
+export interface PaperDocument {
+  _id: string;
+  canonical_key: string;
+  identifiers: PaperIdentifiers;
+  title: string;
+  abstract?: string | null;
+  authors: AuthorInfo[];
+  year?: number | null;
+  venue?: string | null;
+  publication_type: "journal" | "conference" | "preprint" | "other";
+  source_urls: string[];
+  retraction: RetractionStatus;
+  oa_status: OpenAccessInfo;
+  created_at: string;
+  updated_at: string;
+}
+
+export type PrecisionOption = "BF16" | "FP8" | "INT4" | "FP16" | "INT8" | "unspecified";
+export type BatchPolicyOption = "continuous" | "static" | "bs=1" | "unspecified";
+export type ReviewStatus = "extracted" | "schema_checked" | "flagged" | "curator_reviewed";
+
+export interface ExecutionConditionEnvelope {
+  model_name: string;
+  model_params_b?: number | null;
+  draft_model?: string | null;
+  precision: PrecisionOption;
+  hardware_sku?: string | null;
+  gpu_count?: number | null;
+  interconnect?: string | null;
+  isl?: number | null;
+  osl?: number | null;
+  batch_size?: number | null;
+  batch_policy: BatchPolicyOption;
+  kv_cache_precision?: string | null;
+  warmup_iters?: number | null;
+  serving_engine?: string | null;
+  engine_version?: string | null;
+}
+
+export interface EvidenceRecordDocument {
+  _id: string;
+  paper_id: string;
+  extraction_run_id: string;
+  claim: {
+    verbatim_quote: string;
+    chunk_id: string;
+    char_span: number[];
+    claim_category: "latency" | "throughput" | "memory" | "quality_tradeoff" | "other";
+  };
+  measurement: {
+    metric_name: string;
+    numeric_value: number;
+    unit: string;
+    aggregation: "p50" | "p95" | "p99" | "mean" | "unspecified";
+    speedup_multiplier?: number | null;
+    baseline_description?: string | null;
+  };
+  conditions: ExecutionConditionEnvelope;
+  source_evidence: {
+    artifact_id: string;
+    chunk_id: string;
+    page_number: number;
+    location_label: string;
+    cell_id?: string | null;
+    bbox?: number[] | null;
+    raw_cell_text?: string | null;
+  };
+  review_history: {
+    status: ReviewStatus;
+    disclosed_fields: string[];
+    missing_fields: string[];
+    grounding_checks: {
+      value_found_in_source: boolean;
+      quote_found_in_source: boolean;
+    };
+    completeness_flags: string[];
+    reviewer_notes?: string | null;
+    extraction_run_id: string;
+    updated_at: string;
+  };
+}
+
+export interface DocumentChunkDocument {
+  _id: string;
+  paper_id: string;
+  artifact_id: string;
+  chunk_index: number;
+  kind: "section_text" | "table" | "caption" | "footnote" | "abstract";
+  section_path: string[];
+  page_number: number;
+  bbox?: number[] | null;
+  table_data?: {
+    table_label?: string | null;
+    headers: string[];
+    rows: string[][];
+    cell_coords: Record<string, number[]>;
+  } | null;
+  text: string;
+  char_offset_start: number;
+  char_offset_end: number;
+}
+
+export interface EvidenceTraceabilityResponse {
+  record: EvidenceRecordDocument;
+  chunk?: DocumentChunkDocument | null;
+}
+
+export interface IngestPaperResponse {
+  paper_id: string;
+  run_id: string;
+  artifact_id: string;
+  status: "running" | "completed" | "failed";
+  records_count: number;
+  schema_checked_count: number;
+  flagged_count: number;
+  stage_timings_ms: Record<string, number>;
+}
+
+export interface PaginatedResponse<T> {
+  total: number;
+  limit: number;
+  offset: number;
+  items: T[];
+}
+
+export interface CompatibilityAssessment {
+  baseline_record_id: string;
+  candidate_record_id: string;
+  compatible: boolean;
+  mismatch_reasons: string[];
+  undisclosed_warnings: string[];
+  delta_value?: number | null;
+  ratio_vs_baseline?: number | null;
+}
+
+export interface ParetoPointResult {
+  label: string;
+  x_record_id: string;
+  y_record_id: string;
+  x_value: number;
+  y_value: number;
+  conditions: ExecutionConditionEnvelope;
+  compatible: boolean;
+  on_frontier: boolean;
+  mismatch_reasons: string[];
+  undisclosed_warnings: string[];
+}
+
+export interface ParetoFrontierResponse {
+  x_metric: string;
+  y_metric: string;
+  reference_conditions: ExecutionConditionEnvelope;
+  compatible_points: ParetoPointResult[];
+  excluded_points: ParetoPointResult[];
+}
+
+export type PicoSource = "user" | "ai_extracted" | "uncertain";
+
+export interface PicoField {
+  value: string;
+  source: PicoSource;
+}
+
+export interface PicoBreakdown {
+  population: PicoField;
+  intervention: PicoField;
+  comparison: PicoField;
+  outcome: PicoField;
+}
+
+export interface ResearchProjectDocument {
+  _id: string;
+  owner_user_id: string;
+  title: string;
+  description: string;
+  research_question: string;
+  pico: PicoBreakdown;
+  paper_ids: string[];
+  evidence_record_ids: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ResearchRunStageEvent {
+  seq: number;
+  step_key:
+    | "parsing_question"
+    | "extracting_pico"
+    | "searching_sources"
+    | "processing_papers"
+    | "retrieving_evidence"
+    | "comparing_studies"
+    | "verifying_citations"
+    | "preparing_synthesis";
+  label: string;
+  status: "waiting" | "running" | "completed" | "failed" | "cancelled";
+  detail: string;
+  timestamp: string;
+}
+
+export interface ResearchCitation {
+  paper_id: string;
+  paper_title: string;
+  evidence_record_id?: string | null;
+  location_label: string;
+  verification_status: ReviewStatus;
+}
+
+export interface ResearchSynthesisSummary {
+  supporting_findings: string[];
+  contradictory_findings: string[];
+  limitations: string[];
+  citations: ResearchCitation[];
+  insufficient_evidence: boolean;
+  summary_note: string;
+}
+
+export interface ResearchRunDocument {
+  _id: string;
+  owner_user_id: string;
+  project_id?: string | null;
+  question: string;
+  pico: PicoBreakdown;
+  status: "waiting" | "running" | "completed" | "failed" | "cancelled" | "partially_completed";
+  stages: ResearchRunStageEvent[];
+  paper_ids: string[];
+  evidence_record_ids: string[];
+  synthesis?: ResearchSynthesisSummary | null;
+  error_message?: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at?: string | null;
+}
+
+export interface WatchlistDocument {
+  _id: string;
+  owner_user_id: string;
+  name: string;
+  paper_ids: string[];
+  model_names: string[];
+  keywords: string[];
+  precision_filter?: PrecisionOption | null;
+  alert_on_retraction: boolean;
+  alert_on_new_evidence: boolean;
+  last_evaluated_at?: string | null;
+  created_at: string;
+}
+
+export interface WatchlistEventDocument {
+  _id: string;
+  watchlist_id: string;
+  owner_user_id: string;
+  event_type: "retraction_detected" | "new_evidence" | "new_paper_match";
+  dedupe_key: string;
+  paper_id?: string | null;
+  evidence_record_id?: string | null;
+  summary: string;
+  acknowledged: boolean;
+  created_at: string;
+}
+
+export interface WatchlistEvaluationResponse {
+  watchlist_id: string;
+  new_events_count: number;
+  events: WatchlistEventDocument[];
+}
+
+export interface CompareEvidenceRequest {
+  baseline_record_id: string;
+  candidate_record_ids: string[];
+  require_same_hardware: boolean;
+  require_same_precision: boolean;
+  max_seq_len_delta_ratio: number;
+}
+
+export interface CompareEvidenceResponse {
+  baseline_record_id: string;
+  assessments: CompatibilityAssessment[];
+}
+
+export interface ParetoFrontierRequest {
+  record_ids: string[];
+  x_metric?: string;
+  y_metric?: string;
+  reference_record_id?: string | null;
+  require_same_hardware?: boolean;
+  allow_mixed_precision?: boolean;
+}
+
+export interface PaperSearchParams {
+  q?: string;
+  year_from?: number;
+  year_to?: number;
+  include_retracted?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface EvidenceSearchParams {
+  q?: string;
+  model_name?: string;
+  precision?: PrecisionOption;
+  hardware_sku?: string;
+  metric_name?: string;
+  claim_category?: "latency" | "throughput" | "memory" | "quality_tradeoff" | "other";
+  status?: ReviewStatus;
+  batch_policy?: BatchPolicyOption;
+  limit?: number;
+  offset?: number;
+}
+
+export interface CreateProjectRequest {
+  title: string;
+  description?: string;
+  research_question?: string;
+  pico?: PicoBreakdown;
+  paper_ids?: string[];
+}
+
+export interface UpdateProjectRequest {
+  title?: string;
+  description?: string;
+  research_question?: string;
+  pico?: PicoBreakdown;
+  paper_ids?: string[];
+  evidence_record_ids?: string[];
+}
+
+export interface StartResearchRunRequest {
+  project_id?: string | null;
+  question: string;
+  pico?: PicoBreakdown | null;
+}
+
+export interface CreateWatchlistRequest {
+  name: string;
+  paper_ids?: string[];
+  model_names?: string[];
+  keywords?: string[];
+  precision_filter?: PrecisionOption | null;
+  alert_on_retraction?: boolean;
+  alert_on_new_evidence?: boolean;
+}

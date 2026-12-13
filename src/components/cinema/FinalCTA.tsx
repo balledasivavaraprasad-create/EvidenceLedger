@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { CLOSING_CONTENT, VIDEO_MEDIA_CONFIG } from "@/data/cinematicScenes";
+import { useOptionalAuth } from "@/lib/auth/AuthContext";
 import { gsap, useGSAP } from "@/motion/register";
 
 interface FinalCTAProps {
@@ -15,6 +17,8 @@ interface FinalCTAProps {
 export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLButtonElement>(null);
+  const auth = useOptionalAuth();
+  const isAuthenticated = auth?.status === "authenticated";
 
   useGSAP(
     () => {
@@ -91,7 +95,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
               onClick={onExploreLedger}
               className="group inline-flex min-h-[54px] items-center gap-3 rounded-full bg-[#2563EB] px-7 font-sans text-sm font-semibold text-[#F4F2ED] transition-colors hover:bg-[#3B82F6]"
             >
-              <span>{CLOSING_CONTENT.primaryCta}</span>
+              <span>{isAuthenticated ? "Open Research Workspace" : CLOSING_CONTENT.primaryCta}</span>
               <ArrowRight
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
                 aria-hidden="true"
@@ -106,6 +110,15 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
               <span>{CLOSING_CONTENT.secondaryCta}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+
+            {!isAuthenticated ? (
+              <Link
+                to="/auth/sign-in"
+                className="inline-flex min-h-[54px] items-center px-3 font-sans text-sm font-medium text-[#D7DFEB] underline-offset-4 hover:text-white hover:underline"
+              >
+                Already registered? Sign in →
+              </Link>
+            ) : null}
           </div>
         </div>
 

@@ -1,0 +1,480 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const SAMPLE_USER = {
+  id: "usr-e2e-1",
+  email: "e2e@evidenceledger.org",
+  username: "e2e_researcher",
+  first_name: "Elena",
+  last_name: "Vance",
+  full_name: "Elena Vance",
+  role: "researcher",
+  is_active: true,
+  email_verified: true,
+  totp_enabled: false,
+  needs_username_onboarding: false,
+  google_linked: false,
+  created_at: "2026-01-01T00:00:00Z",
+};
+
+const SAMPLE_RECORD_A = {
+  _id: "rec-e2e-1",
+  paper_id: "pap-e2e-1",
+  extraction_run_id: "ing-e2e-1",
+  claim: {
+    verbatim_quote: "FP8 quantized decoding reduces median TPOT to 11.4 ms/token on H100.",
+    chunk_id: "chk-e2e-1",
+    char_span: [0, 68],
+    claim_category: "latency",
+  },
+  measurement: {
+    metric_name: "TPOT_p50",
+    numeric_value: 11.4,
+    unit: "ms/token",
+    aggregation: "p50",
+    speedup_multiplier: 1.9,
+    baseline_description: "BF16 autoregressive baseline",
+  },
+  conditions: {
+    model_name: "Llama-3-8B",
+    precision: "FP8",
+    hardware_sku: "H100-80GB",
+    isl: 512,
+    osl: 128,
+    batch_policy: "continuous",
+  },
+  source_evidence: {
+    artifact_id: "art-e2e-1",
+    chunk_id: "chk-e2e-1",
+    page_number: 5,
+    location_label: "Table 1",
+    cell_id: "r0c1",
+    raw_cell_text: "11.4",
+  },
+  review_history: {
+    status: "schema_checked",
+    disclosed_fields: ["model_name", "precision", "hardware_sku"],
+    missing_fields: [],
+    grounding_checks: { value_found_in_source: true, quote_found_in_source: true },
+    completeness_flags: [],
+    extraction_run_id: "ing-e2e-1",
+    updated_at: "2026-01-02T00:00:00Z",
+  },
+};
+
+const SAMPLE_RECORD_B = {
+  ...SAMPLE_RECORD_A,
+  _id: "rec-e2e-2",
+  measurement: {
+    metric_name: "throughput_per_gpu",
+    numeric_value: 1850,
+    unit: "tok/s",
+    aggregation: "mean",
+  },
+  conditions: {
+    ...SAMPLE_RECORD_A.conditions,
+    hardware_sku: "A100-80GB",
+  },
+};
+
+async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
+  let authed = opts.signedIn;
+
+  await page.route("**/api/v1/**", async (route) => {
+    const req = route.request();
+    const url = req.url();
+    const method = req.method();
+
+    if (url.includes("/auth/capabilities")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          google_oauth_enabled: true,
+          smtp_configured: true,
+          smtp_from_email: "balledasivavaraprasad@gmail.com",
+        }),
+      });
+    }
+
+    if (url.includes("/auth/register") && method === "POST") {
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: SAMPLE_USER.id,
+          email: SAMPLE_USER.email,
+          username: SAMPLE_USER.username,
+          email_verified: false,
+          next_step: "verify_email",
+          message: "Verification email sent.",
+          email_delivery_status: "dev_fallback",
+          debug_verification_token: "e2e-verify-tok-1234567890abcd",
+        }),
+      });
+    }
+
+    if (url.includes("/auth/verify-email") && method === "POST") {
+      authed = true;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(SAMPLE_USER),
+      });
+    }
+
+    if (url.includes("/auth/me")) {
+      if (!authed) {
+        return route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({ detail: "Not authenticated" }),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(SAMPLE_USER),
+      });
+    }
+
+    if (url.includes("/auth/refresh")) {
+      return route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ detail: "No refresh session" }),
+      });
+    }
+
+    if (url.includes("/auth/check-username")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ available: true, normalized: "e2e_researcher" }),
+      });
+    }
+
+    if (url.includes("/auth/login") && method === "POST") {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          token_type: "bearer",
+          expires_in_seconds: 0,
+          mfa_required: true,
+          challenge_token: "e2e-mfa-challenge-token-1234567890",
+        }),
+      });
+    }
+
+    if (url.includes("/auth/mfa/challenge") && method === "POST") {
+      authed = true;
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          token_type: "bearer",
+          expires_in_seconds: 900,
+          mfa_required: false,
+          user: SAMPLE_USER,
+        }),
+      });
+    }
+
+    if (url.endsWith("/api/v1/projects")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+    }
+
+    if (url.endsWith("/api/v1/watchlists")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+    }
+
+    if (url.includes("/research/runs") && method === "POST") {
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          _id: "run-e2e-1",
+          owner_user_id: SAMPLE_USER.id,
+          question: "Speculative decoding latency on H100",
+          pico: {
+            population: { value: "Llama-3-8B", source: "ai_extracted" },
+            intervention: { value: "Speculative decoding", source: "ai_extracted" },
+            comparison: { value: "BF16", source: "user" },
+            outcome: { value: "TPOT p50", source: "ai_extracted" },
+          },
+          status: "completed",
+          stages: [
+            {
+              seq: 1,
+              step_key: "preparing_synthesis",
+              label: "Synthesis complete",
+              status: "completed",
+              detail: "Grounded 1 experimental claim.",
+              timestamp: "2026-01-01T00:00:00Z",
+            },
+          ],
+          paper_ids: ["pap-e2e-1"],
+          evidence_record_ids: ["rec-e2e-1"],
+          synthesis: {
+            supporting_findings: ["FP8 median TPOT reaches 11.4 ms/token on H100-80GB."],
+            contradictory_findings: [],
+            limitations: ["Illustrative test harness dataset."],
+            citations: [
+              {
+                paper_id: "pap-e2e-1",
+                paper_title: "Inference Scaling Notes",
+                evidence_record_id: "rec-e2e-1",
+                location_label: "Table 1 (p. 5)",
+                verification_status: "schema_checked",
+              },
+            ],
+            insufficient_evidence: false,
+            summary_note: "Grounded synthesis complete.",
+          },
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }),
+      });
+    }
+
+    if (url.endsWith("/api/v1/research/runs/run-e2e-1")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          _id: "run-e2e-1",
+          owner_user_id: SAMPLE_USER.id,
+          question: "Speculative decoding latency on H100",
+          pico: {
+            population: { value: "Llama-3-8B", source: "ai_extracted" },
+            intervention: { value: "Speculative decoding", source: "ai_extracted" },
+            comparison: { value: "BF16", source: "user" },
+            outcome: { value: "TPOT p50", source: "ai_extracted" },
+          },
+          status: "completed",
+          stages: [
+            {
+              seq: 1,
+              step_key: "preparing_synthesis",
+              label: "Synthesis complete",
+              status: "completed",
+              detail: "Grounded 1 experimental claim.",
+              timestamp: "2026-01-01T00:00:00Z",
+            },
+          ],
+          paper_ids: ["pap-e2e-1"],
+          evidence_record_ids: ["rec-e2e-1"],
+          synthesis: {
+            supporting_findings: ["FP8 median TPOT reaches 11.4 ms/token on H100-80GB."],
+            contradictory_findings: [],
+            limitations: ["Illustrative test harness dataset."],
+            citations: [
+              {
+                paper_id: "pap-e2e-1",
+                paper_title: "Inference Scaling Notes",
+                evidence_record_id: "rec-e2e-1",
+                location_label: "Table 1 (p. 5)",
+                verification_status: "schema_checked",
+              },
+            ],
+            insufficient_evidence: false,
+            summary_note: "Grounded synthesis complete.",
+          },
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+        }),
+      });
+    }
+
+    if (url.endsWith("/api/v1/research/runs")) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+    }
+
+    if (url.includes("/api/v1/search/evidence")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          total: 2,
+          limit: 50,
+          offset: 0,
+          items: [SAMPLE_RECORD_A, SAMPLE_RECORD_B],
+        }),
+      });
+    }
+
+    if (url.endsWith("/api/v1/compare/pareto")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          x_metric: "TPOT_p50",
+          y_metric: "throughput_per_gpu",
+          reference_conditions: SAMPLE_RECORD_A.conditions,
+          compatible_points: [
+            {
+              label: "Llama-3 FP8 H100",
+              x_record_id: "rec-e2e-1",
+              y_record_id: "rec-e2e-1",
+              x_value: 11.4,
+              y_value: 2450,
+              conditions: SAMPLE_RECORD_A.conditions,
+              compatible: true,
+              on_frontier: true,
+              mismatch_reasons: [],
+              undisclosed_warnings: [],
+            },
+          ],
+          excluded_points: [
+            {
+              label: "Baseline A100",
+              x_record_id: "rec-e2e-2",
+              y_record_id: "rec-e2e-2",
+              x_value: 18.2,
+              y_value: 1850,
+              conditions: SAMPLE_RECORD_B.conditions,
+              compatible: false,
+              on_frontier: false,
+              mismatch_reasons: ["Hardware SKU differs: A100-80GB vs H100-80GB"],
+              undisclosed_warnings: [],
+            },
+          ],
+        }),
+      });
+    }
+
+    return route.fulfill({
+      status: 404,
+      contentType: "application/json",
+      body: JSON.stringify({ detail: "Mock endpoint not implemented" }),
+    });
+  });
+}
+
+async function assertZeroCriticalA11y(page: Page) {
+  await page
+    .waitForFunction(
+      () =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-motion]")).every(
+          (el) => Number.parseFloat(getComputedStyle(el).opacity || "1") >= 0.99,
+        ),
+      undefined,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  const severe = results.violations.filter(
+    (v) => v.impact === "critical" || v.impact === "serious",
+  );
+  expect(severe).toEqual([]);
+}
+
+test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
+  test("preserves landing page on desktop, tablet, and mobile with clean accessibility and auth links", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await installApiMocks(page, { signedIn: false });
+
+    for (const vp of [
+      { width: 1440, height: 900 },
+      { width: 834, height: 1194 },
+      { width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto("/");
+      await expect(page.getByRole("banner")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 2,
+      );
+      expect(overflow).toBe(false);
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await assertZeroCriticalA11y(page);
+    expect(errors).toEqual([]);
+  });
+
+  test("gates protected /app route, signs in with 2FA challenge, and loads research workspace cleanly", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { signedIn: false });
+
+    await page.goto("/app");
+    await expect(page.getByRole("heading", { name: /Sign in to EvidenceLedger/i })).toBeVisible();
+    await assertZeroCriticalA11y(page);
+
+    await page.getByLabel(/Email address or @username/i).fill("e2e_researcher");
+    await page.getByLabel(/^Password/i).fill("StrongResearch!2026");
+    await page.getByRole("button", { name: /^Sign In$/i }).click();
+
+    await expect(page.getByRole("heading", { name: /Enter two-factor code/i })).toBeVisible();
+    await page.getByLabel(/6-digit authenticator code/i).fill("123456");
+    await page.getByRole("button", { name: /Verify & Enter Workspace/i }).click();
+
+    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+    await assertZeroCriticalA11y(page);
+  });
+
+  test("executes research synthesis and condition-gated Pareto comparison cleanly", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { signedIn: true });
+
+    await page.goto("/app");
+    await page
+      .getByLabel(/Ask a verifiable LLM inference efficiency question/i)
+      .fill("Speculative decoding latency on H100");
+    await page.getByRole("button", { name: /Run Synthesis/i }).click();
+
+    await expect(page.getByText(/FP8 median TPOT reaches 11.4 ms\/token/i)).toBeVisible();
+
+    await page.goto("/app/evidence");
+    const compareBtn = page.getByRole("button", { name: /Compute Condition Frontier/i });
+    await expect(compareBtn).toBeEnabled();
+    await compareBtn.click();
+
+    await expect(page.getByText(/Condition-Checked Frontier/i)).toBeVisible();
+    await page.getByRole("button", { name: "Baseline A100" }).click();
+    await expect(page.getByText(/Hardware SKU differs: A100-80GB vs H100-80GB/i)).toBeVisible();
+    await assertZeroCriticalA11y(page);
+  });
+
+  test("scrolls cinematic film canvas smoothly and signs up -> verifies -> enters workspace", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { signedIn: false });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const canvas = page.locator("#cinematic-film canvas");
+    await expect(canvas).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
+    await page.waitForFunction(() => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue("--el-film-progress");
+      return Number.parseFloat(val || "0") > 0.05;
+    });
+
+    await page.goto("/auth/sign-up");
+    await page.getByLabel(/First name/i).fill("Elena");
+    await page.getByLabel(/Last name/i).fill("Vance");
+    await page.getByLabel(/Email address/i).fill(SAMPLE_USER.email);
+    await page.getByLabel(/Unique handle/i).fill(SAMPLE_USER.username);
+    await page.getByLabel(/^Password/i).fill("ResearchPass2026");
+    await page.getByLabel(/^Re-enter password/i).fill("ResearchPass2026");
+    await page.getByRole("button", { name: /Create Account & Continue/i }).click();
+
+    await expect(page.getByRole("heading", { name: /Verify your email address/i })).toBeVisible();
+    await page.getByRole("button", { name: /Verify Email Address/i }).click();
+    await expect(page.getByRole("heading", { name: /Email identity confirmed/i })).toBeVisible();
+    await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
+    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+  });
+});

@@ -1,0 +1,59 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, landing, "backend/**"]
+    paths:
+      - "backend/**"
+      - "compose.yaml"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, landing]
+    paths:
+      - "backend/**"
+      - "compose.yaml"
+      - ".github/workflows/backend-ci.yml"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-type-test:
+    name: Ruff, ty, Pytest, and Compose Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.13"
+
+      - name: Install locked dependencies
+        run: uv sync --locked --dev
+
+      - name: Run Ruff lint checks
+        run: uv run ruff check .
+
+      - name: Run ty static type check
+        run: uv run ty check
+
+      - name: Run Pytest unit, integration, and eval suites
+        run: uv run pytest -v
+
+      - name: Validate Docker Compose manifest
+        working-directory: .
+        run: docker compose config --quiet

@@ -24,10 +24,17 @@ from app.repositories.evidence import EvidenceRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
 from app.repositories.search import SearchRepository
+from app.repositories.watchlists import WatchlistRepository
 
 _BEARER_SCHEME = HTTPBearer(auto_error=False)
 
-SettingsDep = Annotated[Settings, Depends(get_settings)]
+def get_request_settings(request: Request) -> Settings:
+    """Resolve app-scoped settings from application state, falling back to defaults."""
+    app_settings: Settings | None = getattr(request.app.state, "settings", None)
+    return app_settings if app_settings is not None else get_settings()
+
+
+SettingsDep = Annotated[Settings, Depends(get_request_settings)]
 
 
 def get_mongo_client(request: Request) -> MongoClientType:
@@ -241,3 +248,11 @@ def get_search_repository(db: DatabaseDep) -> SearchRepository:
 
 
 SearchRepoDep = Annotated[SearchRepository, Depends(get_search_repository)]
+
+
+def get_watchlist_repository(db: DatabaseDep) -> WatchlistRepository:
+    """Construct `WatchlistRepository` bound to the current application database."""
+    return WatchlistRepository(db)
+
+
+WatchlistRepoDep = Annotated[WatchlistRepository, Depends(get_watchlist_repository)]

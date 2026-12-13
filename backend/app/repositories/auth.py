@@ -1,3 +1,5 @@
+from datetime import UTC
+
 from app.core.db import MongoDatabaseType
 from app.models.common import utc_now
 from app.models.user import AuthSessionDocument, UserDocument
@@ -36,7 +38,12 @@ class AuthRepository:
         if raw is None:
             return None
         session = AuthSessionDocument.from_mongo(raw)
-        if session.revoked_at is not None or session.expires_at <= utc_now():
+        expires_at = (
+            session.expires_at
+            if session.expires_at.tzinfo is not None
+            else session.expires_at.replace(tzinfo=UTC)
+        )
+        if session.revoked_at is not None or expires_at <= utc_now():
             return None
         return session
 

@@ -60,3 +60,16 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
         ]
     )
+
+    await db["watchlists"].create_indexes(
+        [
+            IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )
+
+    await db["watchlist_events"].create_indexes(
+        [
+            IndexModel([("watchlist_id", ASCENDING), ("dedupe_key", ASCENDING)], unique=True),
+            IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )

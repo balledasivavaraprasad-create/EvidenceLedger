@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { gsap, useGSAP } from "@/motion/register";
 import { DURATION, EASE } from "@/motion/tokens";
 
@@ -11,7 +11,7 @@ export function prefersReducedMotion(): boolean {
 
 /**
  * Context-safe GSAP entrance choreography for routes and workspace views.
- * Targets `[data-motion="rise"]` and `[data-motion="stagger-item"]` inside containerRef.
+ * Targets `[data-motion="rise"]`, `[data-motion="stagger-item"]`, and `[data-motion="bar-fill"]`.
  */
 export function usePageEntrance(
   containerRef: RefObject<HTMLElement | null>,
@@ -22,25 +22,64 @@ export function usePageEntrance(
       const container = containerRef.current;
       if (!container || prefersReducedMotion()) return;
 
+      const routeRule = container.querySelector<HTMLElement>('[data-motion="route-rule"]');
       const heroItems = container.querySelectorAll<HTMLElement>('[data-motion="rise"]');
       const staggerItems = container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
+      const bars = container.querySelectorAll<HTMLElement>('[data-motion="bar-fill"]');
 
-      const tl = gsap.timeline({ defaults: { ease: EASE.out, clearProps: "transform,opacity" } });
+      const tl = gsap.timeline({
+        defaults: { ease: EASE.out, clearProps: "transform,opacity" },
+      });
+
+      if (routeRule) {
+        tl.fromTo(
+          routeRule,
+          { scaleX: 0, opacity: 0.9, transformOrigin: "left center" },
+          { scaleX: 1, opacity: 0, duration: 0.65, ease: "power3.out" },
+          0,
+        );
+      }
 
       if (heroItems.length > 0) {
         tl.fromTo(
           heroItems,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: DURATION.editorial * 0.72, stagger: 0.06 },
+          { opacity: 0, y: 18, scale: 0.992 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: DURATION.editorial * 0.72,
+            stagger: 0.075,
+          },
+          0,
         );
       }
 
       if (staggerItems.length > 0) {
         tl.fromTo(
           staggerItems,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: DURATION.ui * 1.15, stagger: 0.045 },
-          heroItems.length > 0 ? "-=0.22" : 0,
+          { opacity: 0, y: 14 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: DURATION.ui * 1.25,
+            stagger: 0.055,
+          },
+          heroItems.length > 0 ? 0.14 : 0,
+        );
+      }
+
+      if (bars.length > 0) {
+        tl.fromTo(
+          bars,
+          { scaleX: 0, transformOrigin: "left center" },
+          {
+            scaleX: 1,
+            duration: 0.6,
+            stagger: 0.05,
+            ease: "power3.out",
+          },
+          0.22,
         );
       }
     },
@@ -49,7 +88,127 @@ export function usePageEntrance(
 }
 
 /**
- * Animates a precision cobalt filament SVG stroke on mount / trigger change.
+ * Smooth GSAP numeric count-up for telemetry counters.
+ * Respects `prefers-reduced-motion` by displaying the final integer immediately.
+ */
+export function useCountUp(
+  ref: RefObject<HTMLElement | null>,
+  target: number,
+  duration = 0.65,
+): void {
+  const prevValueRef = useRef(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    if (prefersReducedMotion()) {
+      prevValueRef.current = target;
+      el.textContent = String(target);
+      return;
+    }
+
+    const proxy = { val: prevValueRef.current };
+    const tween = gsap.to(proxy, {
+      val: target,
+      duration,
+      ease: "power3.out",
+      onUpdate: () => {
+        if (ref.current) {
+          ref.current.textContent = String(Math.round(proxy.val));
+        }
+      },
+      onComplete: () => {
+        prevValueRef.current = target;
+        if (ref.current) {
+          ref.current.textContent = String(target);
+        }
+      },
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [ref, target, duration]);
+}
+
+/**
+ * Pointer-tracked elevation + specular highlight for `[data-hover-card="true"]` elements.
+ * Uses only transform elevation and radial CSS variables on hover-capable fine pointers.
+ */
+export function useInteractiveCards(
+  containerRef: RefObject<HTMLElement | null>,
+  key: string | number = "static",
+): void {
+  useGSAP(
+    () => {
+      const container = containerRef.current;
+      if (!container || prefersReducedMotion()) return;
+      if (
+        typeof window !== "undefined" &&
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ) {
+        return;
+      }
+
+      const cards = Array.from(
+        container.querySelectorAll<HTMLElement>('[data-hover-card="true"]'),
+      );
+      if (cards.length === 0) return;
+
+      const cleanups: Array<() => void> = [];
+
+      for (const card of cards) {
+        const onEnter = () => {
+          gsap.to(card, {
+            y: -3,
+            duration: 0.24,
+            ease: "power2.out",
+            overwrite: "auto",
+          });
+          card.style.setProperty("--card-glow-opacity", "1");
+        };
+
+        const onMove = (e: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          card.style.setProperty("--card-mx", `${x.toFixed(1)}%`);
+          card.style.setProperty("--card-my", `${y.toFixed(1)}%`);
+        };
+
+        const onLeave = () => {
+          gsap.to(card, {
+            y: 0,
+            duration: 0.32,
+            ease: "power2.out",
+            clearProps: "transform",
+            overwrite: "auto",
+          });
+          card.style.setProperty("--card-glow-opacity", "0");
+        };
+
+        card.addEventListener("pointerenter", onEnter);
+        card.addEventListener("pointermove", onMove);
+        card.addEventListener("pointerleave", onLeave);
+
+        cleanups.push(() => {
+          card.removeEventListener("pointerenter", onEnter);
+          card.removeEventListener("pointermove", onMove);
+          card.removeEventListener("pointerleave", onLeave);
+        });
+      }
+
+      return () => {
+        cleanups.forEach((fn) => fn());
+      };
+    },
+    { scope: containerRef, dependencies: [key] },
+  );
+}
+
+/**
+ * Animates precision cobalt filament SVG strokes and node calipers on mount / trigger change.
  */
 export function useFilamentTrace(
   svgRef: RefObject<SVGSVGElement | null>,
@@ -60,7 +219,7 @@ export function useFilamentTrace(
       const svg = svgRef.current;
       if (!svg || prefersReducedMotion()) return;
       const paths = svg.querySelectorAll<SVGGeometryElement>('[data-filament-path="true"]');
-      if (paths.length === 0) return;
+      const nodes = svg.querySelectorAll<SVGGraphicsElement>('[data-filament-node="true"]');
 
       paths.forEach((path, idx) => {
         if (typeof path.getTotalLength !== "function") return;
@@ -70,11 +229,27 @@ export function useFilamentTrace(
         gsap.to(path, {
           strokeDashoffset: 0,
           duration: DURATION.draw,
-          delay: idx * 0.09,
+          delay: idx * 0.08,
           ease: EASE.inOut,
           clearProps: "strokeDasharray,strokeDashoffset",
         });
       });
+
+      if (nodes.length > 0) {
+        gsap.fromTo(
+          nodes,
+          { opacity: 0, scale: 0.72, transformOrigin: "center center" },
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.38,
+            stagger: 0.07,
+            delay: 0.14,
+            ease: "back.out(1.6)",
+            clearProps: "transform,opacity",
+          },
+        );
+      }
     },
     { scope: svgRef, dependencies: [trigger] },
   );

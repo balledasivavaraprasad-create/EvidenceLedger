@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --pretty false",
     "lint": "oxlint src",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost playwright test"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

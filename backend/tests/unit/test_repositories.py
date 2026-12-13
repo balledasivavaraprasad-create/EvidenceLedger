@@ -49,6 +49,8 @@ async def test_ensure_indexes_creates_indexes_on_all_five_collections() -> None:
         "auth_action_tokens",
         "watchlists",
         "watchlist_events",
+        "projects",
+        "research_runs",
     }
     for col in collections.values():
         col.create_indexes.assert_awaited_once()

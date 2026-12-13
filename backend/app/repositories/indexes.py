@@ -82,3 +82,15 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
         ]
     )
+
+    await db["projects"].create_indexes(
+        [
+            IndexModel([("owner_user_id", ASCENDING), ("updated_at", DESCENDING)]),
+        ]
+    )
+
+    await db["research_runs"].create_indexes(
+        [
+            IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+        ]
+    )

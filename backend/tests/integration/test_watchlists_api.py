@@ -187,6 +187,7 @@ async def test_watchlists_crud_idor_guard_and_change_evaluation() -> None:
     cols = {
         "users": MagicMock(find_one=AsyncMock(side_effect=u_find_one)),
         "auth_sessions": MagicMock(),
+        "auth_action_tokens": MagicMock(),
         "watchlists": MagicMock(
             insert_one=AsyncMock(side_effect=w_insert_one),
             find=MagicMock(side_effect=w_find),

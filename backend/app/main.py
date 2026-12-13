@@ -77,9 +77,9 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     application.add_middleware(
         CORSMiddleware,
         allow_origins=resolved_settings.app_cors_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization"],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
     )
 
     v1_router = APIRouter(prefix="/api/v1")

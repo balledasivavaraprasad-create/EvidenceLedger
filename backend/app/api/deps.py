@@ -1,3 +1,4 @@
+import secrets
 from typing import Annotated, Any
 
 import httpx
@@ -196,19 +197,37 @@ AuthRepoDep = Annotated[AuthRepository, Depends(get_auth_repository)]
 
 
 async def get_current_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_BEARER_SCHEME)],
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> UserDocument:
-    """Validate Bearer JWT access token and return the active `UserDocument`."""
-    if credentials is None or not credentials.credentials:
+    """Validate Bearer JWT or HttpOnly `el_access` cookie (with CSRF check on writes)."""
+    bearer_token = credentials.credentials if credentials and credentials.credentials else None
+    cookie_token = request.cookies.get("el_access")
+    raw_token = bearer_token or cookie_token
+    if not raw_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if bearer_token is None and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        csrf_cookie = request.cookies.get("el_csrf") or ""
+        csrf_header = request.headers.get("X-CSRF-Token") or ""
+        if (
+            not csrf_cookie
+            or not csrf_header
+            or not secrets.compare_digest(csrf_cookie, csrf_header)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="CSRF token missing or invalid",
+            )
+
     try:
-        claims = decode_access_token(credentials.credentials, secret=settings.jwt_secret_key)
+        claims = decode_access_token(raw_token, secret=settings.jwt_secret_key)
     except AuthTokenError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -62,16 +62,19 @@ export function useFilamentTrace(
       const paths = svg.querySelectorAll<SVGGeometryElement>('[data-filament-path="true"]');
       if (paths.length === 0) return;
 
-      gsap.fromTo(
-        paths,
-        { drawSVG: "0%" },
-        {
-          drawSVG: "100%",
+      paths.forEach((path, idx) => {
+        if (typeof path.getTotalLength !== "function") return;
+        const length = path.getTotalLength();
+        if (!Number.isFinite(length) || length <= 0) return;
+        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
+        gsap.to(path, {
+          strokeDashoffset: 0,
           duration: DURATION.draw,
+          delay: idx * 0.09,
           ease: EASE.inOut,
-          stagger: 0.09,
-        },
-      );
+          clearProps: "strokeDasharray,strokeDashoffset",
+        });
+      });
     },
     { scope: svgRef, dependencies: [trigger] },
   );

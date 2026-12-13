@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ChapterNavigation } from "@/components/cinema/ChapterNavigation";
+import { useOptionalAuth } from "@/lib/auth/AuthContext";
 import { CinematicScrollStage } from "@/components/cinema/CinematicScrollStage";
 import { FinalCTA } from "@/components/cinema/FinalCTA";
 import { SceneProgressIndicator } from "@/components/cinema/SceneProgressIndicator";
@@ -20,6 +22,8 @@ const MemoMethodologySection = memo(MethodologySection);
 const MemoFinalCTA = memo(FinalCTA);
 
 export function CinematicLandingPage() {
+  const navigate = useNavigate();
+  const auth = useOptionalAuth();
   const fontsReady = useFontsReady();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -137,6 +141,13 @@ export function CinematicLandingPage() {
     () => scrollToElementId("methodology"),
     [scrollToElementId],
   );
+  const handleEnterWorkspace = useCallback(() => {
+    if (auth?.status === "authenticated") {
+      navigate("/app");
+    } else {
+      navigate("/auth/sign-up");
+    }
+  }, [auth?.status, navigate]);
 
   return (
     <div ref={rootRef} className="relative min-h-dvh bg-[#080B12] text-[#F4F2ED]">
@@ -177,7 +188,7 @@ export function CinematicLandingPage() {
         <MemoComparabilitySection />
         <MemoMethodologySection />
         <MemoFinalCTA
-          onExploreLedger={handleSkipToResults}
+          onExploreLedger={handleEnterWorkspace}
           onDiscoverHow={handleDiscoverHow}
         />
       </main>

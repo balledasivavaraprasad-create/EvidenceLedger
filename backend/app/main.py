@@ -12,6 +12,7 @@ from app.api.v1.comparability import router as comparability_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
 from app.api.v1.papers import router as papers_router
+from app.api.v1.search import router as search_router
 from app.core.config import Settings, get_settings
 from app.core.db import MongoClientType, build_mongo_client, close_mongo_client
 from app.core.telemetry import TelemetryManager
@@ -85,6 +86,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     v1_router.include_router(health_router)
     v1_router.include_router(papers_router)
     v1_router.include_router(evidence_router)
+    v1_router.include_router(search_router)
     application.include_router(v1_router)
 
     return application

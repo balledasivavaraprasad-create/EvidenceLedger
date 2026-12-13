@@ -11,6 +11,7 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("identifiers.doi", ASCENDING)], unique=True, sparse=True),
             IndexModel([("identifiers.arxiv_id", ASCENDING)], unique=True, sparse=True),
             IndexModel([("identifiers.openalex_id", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("retraction.is_retracted", ASCENDING), ("year", DESCENDING)]),
         ]
     )
 
@@ -35,6 +36,8 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("paper_id", ASCENDING), ("review_history.status", ASCENDING)]),
             IndexModel([("paper_id", ASCENDING), ("conditions.precision", ASCENDING)]),
             IndexModel([("extraction_run_id", ASCENDING)]),
+            IndexModel([("conditions.model_name", ASCENDING), ("conditions.precision", ASCENDING)]),
+            IndexModel([("measurement.metric_name", ASCENDING)]),
         ]
     )
 

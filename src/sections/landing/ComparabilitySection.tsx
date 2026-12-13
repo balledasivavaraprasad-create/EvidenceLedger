@@ -121,7 +121,7 @@ export function ComparabilitySection() {
                 <span>Selected Specimen</span>
                 <span
                   className={
-                    selectedPoint.compatible ? "text-[#0E8A61]" : "text-[#C26A0A]"
+                    selectedPoint.compatible ? "text-[#0C6F4E]" : "text-[#9A5104]"
                   }
                 >
                   {selectedPoint.compatible ? "Envelope matched" : "Regime mismatch"}

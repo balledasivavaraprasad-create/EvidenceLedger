@@ -58,6 +58,14 @@ class Settings(BaseSettings):
     google_client_secret: str | None = None
     google_redirect_uri: str = "http://localhost:5173/auth/oauth/callback"
 
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_username: str | None = "balledasivavaraprasad@gmail.com"
+    smtp_password: str | None = None
+    smtp_from_email: str = "balledasivavaraprasad@gmail.com"
+    smtp_from_name: str = "EvidenceLedger"
+    smtp_use_tls: bool = True
+
     @field_validator("mongodb_db_name")
     @classmethod
     def validate_db_name(cls, value: str) -> str:

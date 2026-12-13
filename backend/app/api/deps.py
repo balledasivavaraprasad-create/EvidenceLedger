@@ -2,7 +2,9 @@ from typing import Annotated, Any
 
 import httpx
 from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.core.auth import AuthTokenError, decode_access_token
 from app.core.config import Settings, get_settings
 from app.core.db import MongoClientType, MongoDatabaseType
 from app.core.telemetry import TelemetryManager
@@ -15,10 +17,14 @@ from app.ingestion.providers.openalex import OpenAlexClient
 from app.ingestion.providers.unpaywall import UnpaywallClient
 from app.ingestion.registry import PaperRegistryService
 from app.ingestion.workflow import build_ingestion_workflow
+from app.models.user import UserDocument
 from app.repositories.artifacts import ArtifactRepository
+from app.repositories.auth import AuthRepository
 from app.repositories.evidence import EvidenceRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
+
+_BEARER_SCHEME = HTTPBearer(auto_error=False)
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
@@ -171,3 +177,58 @@ def get_ingestion_workflow(
 
 
 IngestionWorkflowDep = Annotated[Any, Depends(get_ingestion_workflow)]
+
+
+def get_auth_repository(db: DatabaseDep) -> AuthRepository:
+    """Construct `AuthRepository` bound to the current application database."""
+    return AuthRepository(db)
+
+
+AuthRepoDep = Annotated[AuthRepository, Depends(get_auth_repository)]
+
+
+async def get_current_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_BEARER_SCHEME)],
+    auth_repo: AuthRepoDep,
+    settings: SettingsDep,
+) -> UserDocument:
+    """Validate Bearer JWT access token and return the active `UserDocument`."""
+    if credentials is None or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        claims = decode_access_token(credentials.credentials, secret=settings.jwt_secret_key)
+    except AuthTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+    user = await auth_repo.get_user_by_id(claims.sub)
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account unavailable",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+
+CurrentUserDep = Annotated[UserDocument, Depends(get_current_user)]
+
+
+async def require_curator(current_user: CurrentUserDep) -> UserDocument:
+    """Enforce curator role for human verification state transitions."""
+    if current_user.role != "curator":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Curator privileges required for review updates",
+        )
+    return current_user
+
+
+CuratorUserDep = Annotated[UserDocument, Depends(require_curator)]

@@ -7,6 +7,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import PyMongoError
 
+from app.api.v1.auth import router as auth_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
 from app.api.v1.papers import router as papers_router
@@ -78,6 +79,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     )
 
     v1_router = APIRouter(prefix="/api/v1")
+    v1_router.include_router(auth_router)
     v1_router.include_router(health_router)
     v1_router.include_router(papers_router)
     v1_router.include_router(evidence_router)

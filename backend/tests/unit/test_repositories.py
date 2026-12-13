@@ -46,6 +46,7 @@ async def test_ensure_indexes_creates_indexes_on_all_five_collections() -> None:
         "extraction_runs",
         "users",
         "auth_sessions",
+        "auth_action_tokens",
         "watchlists",
         "watchlist_events",
     }

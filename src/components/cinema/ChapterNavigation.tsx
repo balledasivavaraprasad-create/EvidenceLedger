@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { FOLIO_CHAPTERS, type FolioChapter } from "@/data/chapters";
+import { useOptionalAuth } from "@/lib/auth/AuthContext";
 
 interface ChapterNavigationProps {
   activeChapter: FolioChapter;
@@ -25,6 +27,8 @@ export function ChapterNavigation({
   onSkipFilm,
 }: ChapterNavigationProps) {
   const isDark = activeChapter.theme === "dark";
+  const auth = useOptionalAuth();
+  const isAuthenticated = auth?.status === "authenticated";
 
   return (
     <header
@@ -131,21 +135,30 @@ export function ChapterNavigation({
             <span className="tabular-nums opacity-75">{activeChapter.number}/08</span>
           </button>
 
-          <a
-            href="#invitation"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectChapter(FOLIO_CHAPTERS[7]);
-            }}
+          <Link
+            to={isAuthenticated ? "/app" : "/auth/sign-in"}
+            className={`hidden min-h-[40px] whitespace-nowrap rounded-full px-3 font-sans text-xs font-medium transition-colors sm:inline-flex sm:items-center ${
+              isDark
+                ? "text-[#D7DFEB] hover:text-white"
+                : "text-[#3B4656] hover:text-[#0E141B]"
+            }`}
+          >
+            {isAuthenticated
+              ? `@${auth?.user?.username ?? "workspace"}`
+              : "Sign in"}
+          </Link>
+
+          <Link
+            to={isAuthenticated ? "/app" : "/auth/sign-up"}
             className={`hidden min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-sans text-xs font-semibold transition-colors sm:inline-flex ${
               isDark
                 ? "bg-[#F4F2ED] text-[#080B12] hover:bg-[#60A5FA]"
                 : "bg-[#0E141B] text-[#F4F2ED] hover:bg-[#2563EB]"
             }`}
           >
-            <span>Explore Ledger</span>
+            <span>{isAuthenticated ? "Open Ledger" : "Create Account"}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+          </Link>
         </div>
       </div>
     </header>

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { FOLIO_CHAPTERS, type FolioChapter } from "@/data/chapters";
+import { useOptionalAuth } from "@/lib/auth/AuthContext";
 import { gsap, useGSAP } from "@/motion/register";
 
 interface FolioIndexDialogProps {
@@ -19,6 +21,8 @@ export function FolioIndexDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const itemsWrapRef = useRef<HTMLDivElement>(null);
   const headerBarRef = useRef<HTMLDivElement>(null);
+  const auth = useOptionalAuth();
+  const isAuthenticated = auth?.status === "authenticated";
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -159,9 +163,38 @@ export function FolioIndexDialog({
           </div>
         </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-5 font-mono text-xs text-[#9AA5B8]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 font-mono text-xs text-[#9AA5B8]">
           <span>Research you can trace. Results you can compare.</span>
-          <span className="text-[#9AA5B8]/80">Illustrative prototype · LLM inference</span>
+          <div className="flex flex-wrap items-center gap-3">
+            {isAuthenticated ? (
+              <Link
+                to="/app"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F2ED] px-4 py-2 font-sans text-xs font-semibold text-[#080B12] hover:bg-[#60A5FA]"
+              >
+                Open Workspace
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/auth/sign-in"
+                  onClick={onClose}
+                  className="rounded-full border border-white/18 px-3.5 py-2 font-sans text-xs font-medium text-[#E5E2DA] hover:border-[#60A5FA] hover:text-white"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/auth/sign-up"
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-[#3B82F6]"
+                >
+                  Create Account
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </dialog>

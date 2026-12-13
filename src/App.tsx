@@ -4,6 +4,7 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
+import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { CinematicLandingPage } from "@/pages/CinematicLandingPage";
 
@@ -29,6 +30,40 @@ const OAuthCallbackPage = lazy(() =>
   import("@/pages/auth/OAuthCallbackPage").then((m) => ({ default: m.OAuthCallbackPage })),
 );
 
+const DashboardPage = lazy(() =>
+  import("@/pages/app/DashboardPage").then((m) => ({ default: m.DashboardPage })),
+);
+const SearchDiscoveryPage = lazy(() =>
+  import("@/pages/app/SearchDiscoveryPage").then((m) => ({ default: m.SearchDiscoveryPage })),
+);
+const PaperDetailPage = lazy(() =>
+  import("@/pages/app/PaperDetailPage").then((m) => ({ default: m.PaperDetailPage })),
+);
+const ProjectsPage = lazy(() =>
+  import("@/pages/app/ProjectsPage").then((m) => ({ default: m.ProjectsPage })),
+);
+const ProjectWorkspacePage = lazy(() =>
+  import("@/pages/app/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage })),
+);
+const EvidenceOverviewPage = lazy(() =>
+  import("@/pages/app/EvidenceOverviewPage").then((m) => ({ default: m.EvidenceOverviewPage })),
+);
+const ResearchSynthesisPage = lazy(() =>
+  import("@/pages/app/ResearchSynthesisPage").then((m) => ({ default: m.ResearchSynthesisPage })),
+);
+const ResearchHistoryPage = lazy(() =>
+  import("@/pages/app/ResearchHistoryPage").then((m) => ({ default: m.ResearchHistoryPage })),
+);
+const ProfilePage = lazy(() =>
+  import("@/pages/app/ProfilePage").then((m) => ({ default: m.ProfilePage })),
+);
+const AccountSettingsPage = lazy(() =>
+  import("@/pages/app/AccountSettingsPage").then((m) => ({ default: m.AccountSettingsPage })),
+);
+const SecuritySettingsPage = lazy(() =>
+  import("@/pages/app/SecuritySettingsPage").then((m) => ({ default: m.SecuritySettingsPage })),
+);
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -50,19 +85,6 @@ function RouteFallback() {
   );
 }
 
-function AuthenticatedWorkspaceStub() {
-  return (
-    <div className="el-paper-grid min-h-dvh p-8 text-[#0E141B]">
-      <div className="mx-auto max-w-4xl rounded-2xl border border-[#0E141B]/12 bg-white p-8">
-        <h1 className="font-sans text-2xl font-semibold">EvidenceLedger Research Workspace</h1>
-        <p className="mt-2 font-sans text-sm text-[#4D5768]">
-          Authenticated workspace shell initializes in the next implementation stage.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function AppRoutes() {
   return (
     <Suspense fallback={<RouteFallback />}>
@@ -78,13 +100,25 @@ export function AppRoutes() {
         <Route path="/auth/oauth/callback" element={<OAuthCallbackPage />} />
 
         <Route
-          path="/app/*"
+          path="/app"
           element={
             <ProtectedRoute>
-              <AuthenticatedWorkspaceStub />
+              <AppShellLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="search" element={<SearchDiscoveryPage />} />
+          <Route path="papers/:paperId" element={<PaperDetailPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:projectId" element={<ProjectWorkspacePage />} />
+          <Route path="evidence" element={<EvidenceOverviewPage />} />
+          <Route path="research/:researchId" element={<ResearchSynthesisPage />} />
+          <Route path="history" element={<ResearchHistoryPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="settings" element={<AccountSettingsPage />} />
+          <Route path="settings/security" element={<SecuritySettingsPage />} />
+        </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

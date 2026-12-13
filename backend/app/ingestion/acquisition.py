@@ -117,8 +117,10 @@ class ArtifactAcquisitionService:
         explicit_url: str | None = None,
     ) -> tuple[SourceArtifactDocument, bool]:
         """Acquire, hash, verify, store, and parse chunks for a paper artifact."""
-        candidate_url = explicit_url or paper.oa_status.oa_url or (
-            paper.source_urls[0] if paper.source_urls else None
+        candidate_url = (
+            explicit_url
+            or paper.oa_status.oa_url
+            or (paper.source_urls[0] if paper.source_urls else None)
         )
         if not candidate_url:
             raise ValueError(f"Paper {paper.id} has no resolvable open-access artifact URL")
@@ -162,16 +164,10 @@ class ArtifactAcquisitionService:
         return saved_artifact, created
 
     @staticmethod
-    def _detect_type(
-        payload: bytes, content_type: str
-    ) -> Literal["pdf", "jats_xml", "html"]:
+    def _detect_type(payload: bytes, content_type: str) -> Literal["pdf", "jats_xml", "html"]:
         if payload.startswith(b"%PDF-") or "application/pdf" in content_type:
             return "pdf"
         trimmed = payload.lstrip()
-        if (
-            "xml" in content_type
-            or trimmed.startswith(b"<?xml")
-            or trimmed.startswith(b"<article")
-        ):
+        if "xml" in content_type or trimmed.startswith(b"<?xml") or trimmed.startswith(b"<article"):
             return "jats_xml"
         return "html"

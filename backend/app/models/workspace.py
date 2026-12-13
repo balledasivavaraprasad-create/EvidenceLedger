@@ -65,9 +65,9 @@ class ResearchCitation(StrictModel):
     paper_title: str
     evidence_record_id: str | None = None
     location_label: str = ""
-    verification_status: Literal[
-        "extracted", "schema_checked", "flagged", "curator_reviewed"
-    ] = "extracted"
+    verification_status: Literal["extracted", "schema_checked", "flagged", "curator_reviewed"] = (
+        "extracted"
+    )
 
 
 class ResearchSynthesisSummary(StrictModel):

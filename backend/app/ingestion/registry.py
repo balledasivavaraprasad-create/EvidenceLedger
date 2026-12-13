@@ -130,9 +130,7 @@ class PaperRegistryService:
         self._arxiv = arxiv
         self._unpaywall = unpaywall
 
-    async def resolve_and_upsert(
-        self, identifier: str, *, refresh: bool = False
-    ) -> PaperDocument:
+    async def resolve_and_upsert(self, identifier: str, *, refresh: bool = False) -> PaperDocument:
         """Resolve paper metadata + retraction status and upsert into `papers`."""
         kind, normalized = classify_identifier(identifier)
 
@@ -179,9 +177,7 @@ class PaperRegistryService:
         )
         return await self._repo.upsert_paper(doc)
 
-    async def _try_append_doi_enrichment(
-        self, doi: str, snapshots: list[ProviderMetadata]
-    ) -> None:
+    async def _try_append_doi_enrichment(self, doi: str, snapshots: list[ProviderMetadata]) -> None:
         for fetcher in (self._crossref.fetch_by_doi, self._openalex.fetch_by_doi):
             try:
                 snapshots.append(await fetcher(doi))

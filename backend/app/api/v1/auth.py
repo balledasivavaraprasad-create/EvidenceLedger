@@ -426,9 +426,7 @@ async def register_user(
         frontend_base=frontend_origin,
     )
     debug_tok = (
-        raw_token
-        if (settings.app_env in ("development", "test") and not delivery.sent)
-        else None
+        raw_token if (settings.app_env in ("development", "test") and not delivery.sent) else None
     )
     msg = (
         f"Verification email sent to {saved.email} from {settings.smtp_from_email}."
@@ -485,8 +483,7 @@ async def resend_verification(
     user = await auth_repo.get_user_by_identifier(cleaned_identifier)
     debug_tok: str | None = None
     msg = (
-        "If an unverified account exists for this address, "
-        "a fresh verification link has been sent."
+        "If an unverified account exists for this address, a fresh verification link has been sent."
     )
     if user is not None and not user.email_verified:
         raw_token = generate_refresh_token()

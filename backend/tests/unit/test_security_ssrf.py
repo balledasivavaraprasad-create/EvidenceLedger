@@ -17,9 +17,7 @@ async def test_validate_outbound_url_blocks_loopback_private_and_metadata_ips() 
         return ["169.254.169.254"]
 
     with pytest.raises(SsrfBlockedError):
-        await validate_outbound_url(
-            "https://metadata.internal/latest", resolver=resolver_metadata
-        )
+        await validate_outbound_url("https://metadata.internal/latest", resolver=resolver_metadata)
 
     async def resolver_private(_host: str, _port: int) -> list[str]:
         return ["10.0.0.12"]

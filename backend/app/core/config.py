@@ -35,6 +35,27 @@ class Settings(BaseSettings):
     crossref_mailto: str | None = None
     openalex_api_key: str | None = None
     unpaywall_email: str | None = None
+    ncbi_api_key: str | None = None
+    ncbi_tool_email: str | None = None
+    ncbi_tool_name: str = "EvidenceLedger"
+    semantic_scholar_api_key: str | None = None
+
+    enable_openalex: bool = True
+    enable_crossref: bool = True
+    enable_pubmed: bool = True
+    enable_europe_pmc: bool = True
+    enable_pmc: bool = True
+    enable_unpaywall: bool = True
+    enable_semantic_scholar: bool = True
+
+    literature_request_timeout: float = Field(default=20.0, ge=1.0, le=120.0)
+    literature_max_retries: int = Field(default=3, ge=0, le=8)
+    literature_max_results_per_source: int = Field(default=20, ge=1, le=100)
+    literature_cache_ttl_seconds: int = Field(default=3600, ge=60, le=86400)
+    literature_max_concurrent_providers: int = Field(default=5, ge=1, le=10)
+    ncbi_min_interval_with_key_sec: float = Field(default=0.11, ge=0.0, le=5.0)
+    ncbi_min_interval_without_key_sec: float = Field(default=0.36, ge=0.0, le=5.0)
+
     arxiv_min_interval_sec: float = Field(default=3.0, ge=0.0, le=30.0)
     http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
 
@@ -88,8 +109,7 @@ class Settings(BaseSettings):
     def validate_production_secrets(self) -> "Settings":
         """Require explicit non-default JWT secret outside local dev/test."""
         if self.app_env in ("staging", "production") and (
-            self.jwt_secret_key.startswith("dev-only-insecure")
-            or len(self.jwt_secret_key) < 32
+            self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32
         ):
             raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
         return self

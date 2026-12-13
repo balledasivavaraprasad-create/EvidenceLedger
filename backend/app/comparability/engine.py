@@ -84,9 +84,7 @@ def assess_condition_compatibility(
     mismatches: list[str] = []
 
     if reference.model_name.strip().lower() != candidate.model_name.strip().lower():
-        mismatches.append(
-            f"model_name mismatch: {candidate.model_name} != {reference.model_name}"
-        )
+        mismatches.append(f"model_name mismatch: {candidate.model_name} != {reference.model_name}")
 
     if require_same_hardware:
         if (reference.hardware_sku or "").upper() != (candidate.hardware_sku or "").upper():
@@ -98,9 +96,7 @@ def assess_condition_compatibility(
             and candidate.gpu_count is not None
             and reference.gpu_count != candidate.gpu_count
         ):
-            mismatches.append(
-                f"gpu_count mismatch: {candidate.gpu_count} != {reference.gpu_count}"
-            )
+            mismatches.append(f"gpu_count mismatch: {candidate.gpu_count} != {reference.gpu_count}")
 
     if require_same_precision and reference.precision != candidate.precision:
         mismatches.append(f"precision mismatch: {candidate.precision} != {reference.precision}")

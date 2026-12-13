@@ -11,6 +11,7 @@ from app.api.v1.auth import router as auth_router
 from app.api.v1.comparability import router as comparability_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
+from app.api.v1.literature import router as literature_router
 from app.api.v1.papers import router as papers_router
 from app.api.v1.search import router as search_router
 from app.api.v1.watchlists import router as watchlists_router
@@ -19,6 +20,7 @@ from app.core.config import Settings, get_settings
 from app.core.db import MongoClientType, build_mongo_client, close_mongo_client
 from app.core.telemetry import TelemetryManager
 from app.ingestion.providers.base import AsyncRateLimiter
+from app.literature.adapters.provider_registry import LiteratureProviderRegistry
 from app.repositories.indexes import ensure_indexes
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,6 +50,10 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
             follow_redirects=False,
         )
         app_instance.state.http_client = http_client
+        literature_registry = LiteratureProviderRegistry(
+            http=http_client, settings=resolved_settings
+        )
+        app_instance.state.literature_registry = literature_registry
 
         client: MongoClientType | None = None
         if init_db:
@@ -63,6 +69,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         try:
             yield
         finally:
+            await literature_registry.close_all()
             telemetry.shutdown()
             await http_client.aclose()
             if client is not None:
@@ -87,6 +94,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     v1_router.include_router(auth_router)
     v1_router.include_router(comparability_router)
     v1_router.include_router(health_router)
+    v1_router.include_router(literature_router)
     v1_router.include_router(papers_router)
     v1_router.include_router(evidence_router)
     v1_router.include_router(search_router)

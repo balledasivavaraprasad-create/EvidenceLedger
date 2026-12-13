@@ -90,8 +90,7 @@ async def send_transactional_email(
             sent=False,
             status="smtp_error",
             note=(
-                f"Email delivery via {settings.smtp_from_email} "
-                f"encountered {type(exc).__name__}."
+                f"Email delivery via {settings.smtp_from_email} encountered {type(exc).__name__}."
             ),
         )
 
@@ -106,17 +105,17 @@ def _render_email_card(
     token: str,
 ) -> str:
     return (
-        "<div style=\"font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;"
-        "padding:24px;background:#080B12;color:#F4F2ED;border-radius:12px;\">"
-        "<p style=\"font-family:monospace;font-size:11px;letter-spacing:2px;"
-        f"color:#60A5FA;text-transform:uppercase;\">{eyebrow}</p>"
-        f"<h2 style=\"margin:8px 0 12px;font-size:20px;\">{heading}</h2>"
-        f"<p style=\"font-size:14px;line-height:1.6;color:#C8D0DC;\">{body}</p>"
-        f"<p style=\"margin:24px 0;\"><a href=\"{cta_url}\" "
-        "style=\"display:inline-block;padding:12px 22px;background:#2563EB;color:#FFFFFF;"
-        f"text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;\">{cta_label}</a></p>"
-        "<p style=\"font-size:12px;color:#9BA6B6;\">Or copy this token if needed:<br>"
-        f"<code style=\"color:#93C5FD;\">{token}</code></p></div>"
+        '<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;'
+        'padding:24px;background:#080B12;color:#F4F2ED;border-radius:12px;">'
+        '<p style="font-family:monospace;font-size:11px;letter-spacing:2px;'
+        f'color:#60A5FA;text-transform:uppercase;">{eyebrow}</p>'
+        f'<h2 style="margin:8px 0 12px;font-size:20px;">{heading}</h2>'
+        f'<p style="font-size:14px;line-height:1.6;color:#C8D0DC;">{body}</p>'
+        f'<p style="margin:24px 0;"><a href="{cta_url}" '
+        'style="display:inline-block;padding:12px 22px;background:#2563EB;color:#FFFFFF;'
+        f'text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">{cta_label}</a></p>'
+        '<p style="font-size:12px;color:#9BA6B6;">Or copy this token if needed:<br>'
+        f'<code style="color:#93C5FD;">{token}</code></p></div>'
     )
 
 

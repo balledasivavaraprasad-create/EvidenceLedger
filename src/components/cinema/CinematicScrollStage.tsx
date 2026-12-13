@@ -152,7 +152,7 @@ function PinnedCinemaRuntime({
           end: () => `+=${Math.round(window.innerHeight * VIDEO_MEDIA_CONFIG.pinTravelVh)}`,
           pin: pinnedStageRef.current,
           pinSpacing: true,
-          scrub: 0.12,
+          scrub: 0.06,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },

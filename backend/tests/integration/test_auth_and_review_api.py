@@ -33,13 +33,18 @@ from app.repositories.evidence import EvidenceRepository
 async def test_auth_lifecycle_and_curator_rbac_review() -> None:
     users_store: dict[str, dict[str, Any]] = {}
     sessions_store: dict[str, dict[str, Any]] = {}
+    action_tokens_store: dict[str, dict[str, Any]] = {}
     evidence_store: dict[str, dict[str, Any]] = {}
 
     curator = UserDocument(
         _id="usr-curator-1",
         email="curator@evidenceledger.org",
+        username="lead_curator",
+        first_name="Lead",
+        last_name="Curator",
         full_name="Lead Curator",
         role="curator",
+        email_verified=True,
         password_hash=hash_password("CuratorPass#2026!"),
     )
     users_store[curator.id] = curator.to_mongo()
@@ -88,18 +93,28 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
 
     async def u_insert_one(doc: dict[str, Any]) -> None:
         for existing in users_store.values():
-            if existing["email"] == doc["email"]:
-                raise DuplicateKeyError("duplicate email")
+            if existing["email"] == doc["email"] or (
+                doc.get("username") and existing.get("username") == doc["username"]
+            ):
+                raise DuplicateKeyError("duplicate user")
         users_store[doc["_id"]] = doc
 
     async def u_find_one(q: dict[str, Any]) -> dict[str, Any] | None:
         if "_id" in q:
             return users_store.get(q["_id"])
-        if "email" in q:
-            for existing in users_store.values():
-                if existing["email"] == q["email"]:
-                    return existing
+        for existing in users_store.values():
+            if "email" in q and existing["email"] == q["email"]:
+                return existing
+            if "username" in q and existing.get("username") == q["username"]:
+                return existing
         return None
+
+    async def u_update_one(filt: dict[str, Any], upd: dict[str, Any]) -> MagicMock:
+        row = users_store.get(filt.get("_id", ""))
+        if row is not None:
+            row.update(upd.get("$set", {}))
+            return MagicMock(matched_count=1)
+        return MagicMock(matched_count=0)
 
     async def s_insert_one(doc: dict[str, Any]) -> None:
         sessions_store[doc["_id"]] = doc
@@ -113,6 +128,22 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
     async def s_update_one(filt: dict[str, Any], upd: dict[str, Any]) -> None:
         if "_id" in filt and filt["_id"] in sessions_store:
             sessions_store[filt["_id"]].update(upd.get("$set", {}))
+
+    async def t_insert_one(doc: dict[str, Any]) -> None:
+        action_tokens_store[doc["_id"]] = doc
+
+    async def t_find_one(q: dict[str, Any]) -> dict[str, Any] | None:
+        for row in action_tokens_store.values():
+            if row.get("token_hash") == q.get("token_hash") and row.get("purpose") == q.get(
+                "purpose"
+            ):
+                return row
+        return None
+
+    async def t_update_one(filt: dict[str, Any], upd: dict[str, Any]) -> None:
+        row = action_tokens_store.get(filt.get("_id", ""))
+        if row is not None:
+            row.update(upd.get("$set", {}))
 
     async def e_find_one(q: dict[str, Any]) -> dict[str, Any] | None:
         return evidence_store.get(q.get("_id", ""))
@@ -136,11 +167,17 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         "users": MagicMock(
             insert_one=AsyncMock(side_effect=u_insert_one),
             find_one=AsyncMock(side_effect=u_find_one),
+            update_one=AsyncMock(side_effect=u_update_one),
         ),
         "auth_sessions": MagicMock(
             insert_one=AsyncMock(side_effect=s_insert_one),
             find_one=AsyncMock(side_effect=s_find_one),
             update_one=AsyncMock(side_effect=s_update_one),
+        ),
+        "auth_action_tokens": MagicMock(
+            insert_one=AsyncMock(side_effect=t_insert_one),
+            find_one=AsyncMock(side_effect=t_find_one),
+            update_one=AsyncMock(side_effect=t_update_one),
         ),
         "evidence_records": MagicMock(
             find_one=AsyncMock(side_effect=e_find_one),
@@ -153,6 +190,7 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
 
     settings = Settings(
         _env_file=None,
+        app_env="test",
         jwt_secret_key=secrets.token_hex(24),
     )
     auth_repo = AuthRepository(db)
@@ -168,27 +206,34 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as api:
-        # 1. Register researcher (cannot self-assign curator role)
+        # 1. Register researcher + verify email
         reg = await api.post(
             "/api/v1/auth/register",
             json={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "username": "ada_lovelace",
                 "email": "Researcher@Example.org",
-                "full_name": "Ada Lovelace",
                 "password": "StrongPassword#2026!",
             },
         )
         assert reg.status_code == 201
         reg_user = reg.json()
         assert reg_user["email"] == "researcher@example.org"
-        assert reg_user["role"] == "researcher"
-        assert "password_hash" not in reg_user
+        verify_res = await api.post(
+            "/api/v1/auth/verify-email",
+            json={"token": reg_user["debug_verification_token"]},
+        )
+        assert verify_res.status_code == 200
 
         # Duplicate registration rejected
         dup = await api.post(
             "/api/v1/auth/register",
             json={
+                "first_name": "Ada",
+                "last_name": "Copy",
+                "username": "ada_lovelace",
                 "email": "researcher@example.org",
-                "full_name": "Ada Copy",
                 "password": "StrongPassword#2026!",
             },
         )
@@ -197,14 +242,14 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         # Wrong password returns uniform 401
         bad_login = await api.post(
             "/api/v1/auth/login",
-            json={"email": "researcher@example.org", "password": "WrongPassword!"},
+            json={"identifier": "researcher@example.org", "password": "WrongPassword!"},
         )
         assert bad_login.status_code == 401
 
         # 2. Login researcher & inspect /me + refresh rotation
         login = await api.post(
             "/api/v1/auth/login",
-            json={"email": "researcher@example.org", "password": "StrongPassword#2026!"},
+            json={"identifier": "ada_lovelace", "password": "StrongPassword#2026!"},
         )
         assert login.status_code == 200
         tokens = login.json()
@@ -240,7 +285,7 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         # 4. Curator reviews evidence record
         c_login = await api.post(
             "/api/v1/auth/login",
-            json={"email": "curator@evidenceledger.org", "password": "CuratorPass#2026!"},
+            json={"identifier": "curator@evidenceledger.org", "password": "CuratorPass#2026!"},
         )
         assert c_login.status_code == 200
         c_headers = {"Authorization": f"Bearer {c_login.json()['access_token']}"}

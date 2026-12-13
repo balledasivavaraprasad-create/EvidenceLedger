@@ -50,6 +50,8 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
     await db["users"].create_indexes(
         [
             IndexModel([("email", ASCENDING)], unique=True),
+            IndexModel([("username", ASCENDING)], unique=True, sparse=True),
+            IndexModel([("google_sub", ASCENDING)], unique=True, sparse=True),
         ]
     )
 
@@ -57,6 +59,13 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
         [
             IndexModel([("token_hash", ASCENDING)], unique=True),
             IndexModel([("user_id", ASCENDING)]),
+            IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
+        ]
+    )
+
+    await db["auth_action_tokens"].create_indexes(
+        [
+            IndexModel([("token_hash", ASCENDING)], unique=True),
             IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
         ]
     )

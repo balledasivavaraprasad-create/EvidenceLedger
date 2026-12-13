@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     )
     jwt_access_ttl_minutes: int = Field(default=30, ge=5, le=120)
     jwt_refresh_ttl_days: int = Field(default=14, ge=1, le=60)
+    cookie_secure: bool = False
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    frontend_base_url: str = "http://localhost:5173"
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str = "http://localhost:5173/auth/oauth/callback"
 
     @field_validator("mongodb_db_name")
     @classmethod

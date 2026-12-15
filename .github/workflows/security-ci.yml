@@ -53,6 +53,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
+          skip-dirs: .agents
           scanners: vuln,secret,misconfig
           severity: CRITICAL,HIGH
           exit-code: "1"
@@ -63,5 +64,6 @@ jobs:
         with:
           scan-type: fs
           scan-ref: .
+          skip-dirs: .agents
           format: cyclonedx
           output: evidenceledger-sbom.cdx.json

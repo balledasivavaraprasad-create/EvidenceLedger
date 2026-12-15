@@ -109,9 +109,21 @@ def _build_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine]:
         ],
         context=["phone", "mobile", "contact", "call", "whatsapp"],
     )
+    intl_phone_rec = PatternRecognizer(
+        supported_entity="PHONE_NUMBER",
+        patterns=[
+            Pattern(
+                name="intl_phone_paren",
+                regex=r"(?<!\d)(?:\+\d{1,3}[\s-]?)?\(\d{3}\)[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)",
+                score=0.70,
+            )
+        ],
+        context=["phone", "mobile", "contact", "call", "reach"],
+    )
     registry.add_recognizer(_AadhaarRecognizer())
     registry.add_recognizer(pan_rec)
     registry.add_recognizer(in_phone_rec)
+    registry.add_recognizer(intl_phone_rec)
 
     nlp_engine = _BlankEnNlpEngine()
     analyzer = AnalyzerEngine(
@@ -154,6 +166,8 @@ class PrivacyProtectionService:
     def __init__(self, *, secret_redactor: SecretRedactor | None = None) -> None:
         self._secrets = secret_redactor or get_secret_redactor()
         self._analyzer, self._anonymizer = _build_presidio_engines()
+        # Pre-warm tldextract / phonenumbers / regex compilation once at init
+        self.sanitize("warmup@example.com")
 
     def _protected_spans(self, text: str) -> list[tuple[int, int]]:
         spans: list[tuple[int, int]] = []

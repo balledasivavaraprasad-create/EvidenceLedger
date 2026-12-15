@@ -1,11 +1,9 @@
 # EvidenceLedger V2 — NVIDIA NeMo Guardrails & Colang Policies
 
-## Implementation (`app/security/guardrails.py`, `app/security/colang/rails.co`)
-- **Version & Compatibility**: `nemoguardrails==0.25.0` loaded asynchronously in FastAPI with `RailsConfig.from_content` (`models: []` fast-path so benign scientific queries do not incur an extra LLM call).
-- **Five Policy Stages**:
-  1. **Input Rails**: Length bounds (`<=4000` chars), direct instruction override, system prompt extraction, jailbreak personas, and base64-decoded obfuscation detection. Legitimate security research queries (e.g., studying prompt injection defenses) are explicitly permitted.
-  2. **Dialog Rails**: Blocks cross-tenant access attempts (`access another user's research`).
-  3. **Retrieval Rails**: Quarantines retrieved passages containing embedded override/tool-hijack directives and masks any PII/secrets before Gemini synthesis.
-  4. **Execution Rails**: Deterministic tool allowlist (`understand_research_question`, `search_literature`, `resolve_access`, `retrieve_fulltext`, `retrieve_passages`, `synthesize_report`, `verify_citations`).
-  5. **Output Rails**: Scrubs leaked secrets/PII and neutralizes `<script>` / `javascript:` / inline event handlers in synthesized fields.
-- **Limitation**: NeMo Colang alone cannot enforce MongoDB ownership or vector permissions; deterministic application checks and MongoDB authority revalidation remain the final authorization boundary.
+## Honest Implementation Architecture (`app/security/guardrails.py`, `app/security/colang/rails.co`)
+- **NeMo Package**: `nemoguardrails==0.25.0`. `RailsConfig.from_content` parses and validates `colang/rails.co` (`models: []`).
+- **Runtime Enforcement Distinction**: `LLMRails.generate_async()` is **not** invoked on every request to avoid adding an extra LLM round-trip and model cost. Instead, `NeMoGuardrailsService` enforces **deterministic Python policies** (`evaluate_input`, `evaluate_retrieval_passages`, `evaluate_tool_execution`, `evaluate_output`) across all 5 rail stages in `< 1 ms`.
+- **Capabilities**:
+  - Input & Dialog: length bounds (`<=4000`), direct instruction override, system prompt extraction (`system/hidden/developer prompt/instructions`), jailbreak personas, base64-decoded obfuscation, cross-tenant access, while permitting legitimate security research.
+  - Retrieval, Execution & Output: quarantines indirect document injections, enforces deterministic tool allowlist, strips `<script>`/`javascript:`/`on*=`, and scrubs PII/secrets.
+- **Limitation**: Pattern-based deterministic rails do not catch novel non-English or paraphrased semantic jailbreaks; MongoDB ownership and Pinecone server-controlled namespaces remain the final authorization boundary.

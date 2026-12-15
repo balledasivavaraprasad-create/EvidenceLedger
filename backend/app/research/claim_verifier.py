@@ -1,6 +1,10 @@
 import re
 from typing import Literal
 
+from pydantic import BaseModel, Field
+
+from app.core.config import Settings
+from app.inference.gateway import InferenceRequest, get_inference_gateway
 from app.models.workspace import ResearchCitation
 from app.research.chunk_retriever import RetrievedPassage
 from app.research.state import ClaimVerificationOutcome
@@ -224,3 +228,82 @@ def verify_claims_and_repair(
             )
 
     return supporting, contradictory, citations, outcomes, repairs_used
+
+
+class _SemanticClaimVerdict(BaseModel):
+    claim_index: int
+    verdict: Literal["supported", "contradicted", "insufficient_evidence"]
+    reason: str = ""
+
+
+class _SemanticBatchResponse(BaseModel):
+    verdicts: list[_SemanticClaimVerdict] = Field(default_factory=list)
+
+
+async def apply_selective_semantic_verification(
+    *,
+    outcomes: list[ClaimVerificationOutcome],
+    passages: list[RetrievedPassage],
+    settings: Settings,
+) -> tuple[list[ClaimVerificationOutcome], int]:
+    """Run a single batched Gemini entailment check ONLY on ambiguous/contradictory claims.
+
+    Never issues 1 LLM call per citation; skips gracefully if Gemini is unconfigured/unavailable.
+    """
+    if not settings.gemini_api_key:
+        return outcomes, 0
+
+    passage_map = {p.passage_id: p for p in passages}
+    ambiguous = [
+        o
+        for o in outcomes
+        if o.status in {"supported", "repaired"} and o.cited_passage_ids
+    ][:6]
+    if not ambiguous:
+        return outcomes, 0
+
+    lines: list[str] = []
+    for o in ambiguous:
+        p = passage_map.get(o.cited_passage_ids[0])
+        if p is None:
+            continue
+        lines.append(
+            f"[{o.claim_index}] CLAIM: {o.claim_text}\nPASSAGE: {p.text[:450]}"
+        )
+    if not lines:
+        return outcomes, 0
+
+    gateway = get_inference_gateway(settings)
+    try:
+        parsed, _ = await gateway.generate_structured(
+            InferenceRequest(
+                task_type="semantic_verification",
+                prompt=(
+                    "For each numbered CLAIM and PASSAGE pair, classify whether the PASSAGE "
+                    "semantically entails the CLAIM (`supported`), directly opposes it "
+                    "(`contradicted`), or lacks sufficient support (`insufficient_evidence`).\n\n"
+                    + "\n\n".join(lines)
+                ),
+                temperature=0.0,
+                max_output_tokens=512,
+                deadline_sec=8.0,
+                priority="interactive",
+            ),
+            response_schema=_SemanticBatchResponse,
+        )
+    except Exception:
+        return outcomes, 0
+
+    verdict_map = {v.claim_index: v for v in parsed.verdicts}
+    removed_extra = 0
+    for o in outcomes:
+        v = verdict_map.get(o.claim_index)
+        if v is None:
+            continue
+        if v.verdict == "insufficient_evidence" and o.status in {"supported", "repaired"}:
+            o.status = "removed"
+            o.notes = f"Semantic entailment check: insufficient evidence ({v.reason[:120]})"
+            removed_extra += 1
+        elif v.verdict == "contradicted":
+            o.notes = f"Semantic entailment check: contradicted ({v.reason[:120]})"
+    return outcomes, removed_extra

@@ -77,14 +77,19 @@ class WorkspaceRepository:
         return ResearchRunDocument.from_mongo(raw) if raw is not None else None
 
     async def update_run_for_owner(
-        self, run_id: str, owner_user_id: str, fields: dict[str, Any]
+        self,
+        run_id: str,
+        owner_user_id: str,
+        fields: dict[str, Any],
+        *,
+        expected_worker_id: str | None = None,
     ) -> ResearchRunDocument | None:
         """Persist progress stages, synthesis, or terminal state on a research run."""
         payload = {**fields, "updated_at": utc_now()}
-        res = await self._runs.update_one(
-            {"_id": run_id, "owner_user_id": owner_user_id},
-            {"$set": payload},
-        )
+        query: dict[str, Any] = {"_id": run_id, "owner_user_id": owner_user_id}
+        if expected_worker_id:
+            query["worker_id"] = expected_worker_id
+        res = await self._runs.update_one(query, {"$set": payload})
         if res.matched_count == 0:
             return None
         return await self.get_run_for_owner(run_id, owner_user_id)

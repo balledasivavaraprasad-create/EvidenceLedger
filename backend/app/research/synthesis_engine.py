@@ -1,14 +1,13 @@
-import asyncio
-from typing import Any
-
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
+from app.inference.gateway import InferenceRequest, get_inference_gateway
 from app.models.workspace import ResearchCitation, ResearchRunMetrics, ResearchSynthesisSummary
 from app.research.chunk_retriever import RetrievedPassage
-from app.research.claim_verifier import verify_claims_and_repair
+from app.research.claim_verifier import (
+    apply_selective_semantic_verification,
+    verify_claims_and_repair,
+)
 from app.research.context_assembler import ContextAssembler, TokenBudgetManager
 from app.research.state import ClaimVerificationOutcome, ExecutionProfile, ResearchPlan
 
@@ -186,29 +185,30 @@ async def synthesize_and_verify(
         profile=profile,
     )
 
-    client = genai.Client(api_key=settings.gemini_api_key)
-    response: Any = None
+    gateway = get_inference_gateway(settings)
+    report: _GeminiSynthesisReportSchema | None = None
     last_exc: Exception | None = None
-    for attempt in range(2):
-        try:
-            response = await client.aio.models.generate_content(
-                model=settings.gemini_model,
-                contents=assembled.prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=_SYNTHESIS_SYSTEM_INSTRUCTION,
-                    response_mime_type="application/json",
-                    response_schema=_GeminiSynthesisReportSchema,
-                    temperature=0.1,
-                ),
-            )
-            last_exc = None
-            break
-        except Exception as exc:
-            last_exc = exc
-            if attempt == 0:
-                await asyncio.sleep(1.5)
+    inf_resp = None
+    try:
+        report, inf_resp = await gateway.generate_structured(
+            InferenceRequest(
+                task_type="contradiction_analysis"
+                if profile == "deep"
+                else "scientific_synthesis",
+                prompt=assembled.prompt,
+                system_instruction=_SYNTHESIS_SYSTEM_INSTRUCTION,
+                preferred_model=settings.gemini_model,
+                temperature=0.1,
+                max_output_tokens=3072 if profile == "deep" else 2400,
+                deadline_sec=35.0 if profile == "deep" else 22.0,
+                priority="interactive",
+            ),
+            response_schema=_GeminiSynthesisReportSchema,
+        )
+    except Exception as exc:
+        last_exc = exc
 
-    if response is None or last_exc is not None:
+    if report is None or inf_resp is None or last_exc is not None:
         fallback_cites: list[ResearchCitation] = []
         seen_p: set[str] = set()
         for p in (assembled.selected_passages or passages)[:10]:
@@ -254,20 +254,11 @@ async def synthesize_and_verify(
             assembled.context_tokens_estimated,
         )
 
-    measured_prompt = (
-        response.usage_metadata.prompt_token_count if response.usage_metadata else None
-    )
-    measured_output = (
-        response.usage_metadata.candidates_token_count if response.usage_metadata else None
-    )
-    if not response.text:
-        raise RuntimeError("Gemini returned empty synthesis response")
-
     budgets.record_call(
         prompt_text=assembled.prompt,
-        output_text=response.text,
-        measured_prompt_tokens=measured_prompt,
-        measured_output_tokens=measured_output,
+        output_text=inf_resp.text,
+        measured_prompt_tokens=inf_resp.prompt_tokens,
+        measured_output_tokens=inf_resp.output_tokens,
     )
     metrics.prompt_tokens = budgets.usage.prompt_tokens
     metrics.output_tokens = budgets.usage.output_tokens
@@ -276,7 +267,6 @@ async def synthesize_and_verify(
     metrics.estimated_cost_usd = budgets.usage.estimated_cost_usd
     metrics.tokens_measured = budgets.usage.measured
 
-    report = _GeminiSynthesisReportSchema.model_validate_json(response.text)
     raw_claims = [
         (c.claim_text, c.stance, c.cited_passage_ids) for c in report.claims
     ]
@@ -285,6 +275,18 @@ async def synthesize_and_verify(
         assembled.selected_passages or passages,
         max_repairs=2,
     )
+    if profile == "deep" and outcomes:
+        outcomes, extra_removed = await apply_selective_semantic_verification(
+            outcomes=outcomes,
+            passages=assembled.selected_passages or passages,
+            settings=settings,
+        )
+        if extra_removed > 0:
+            kept_texts = {
+                o.claim_text for o in outcomes if o.status in {"supported", "repaired"}
+            }
+            supporting = [s for s in supporting if s in kept_texts]
+            contradictory = [c for c in contradictory if c in kept_texts]
     removed_count = sum(1 for o in outcomes if o.status == "removed")
     metrics.claims_verified = sum(1 for o in outcomes if o.status in {"supported", "repaired"})
     metrics.claims_repaired = repairs

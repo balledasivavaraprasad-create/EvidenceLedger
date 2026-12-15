@@ -189,3 +189,16 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("provider", ASCENDING)], unique=True),
         ]
     )
+
+    await db["research_runs"].create_indexes(
+        [
+            IndexModel([("owner_user_id", ASCENDING), ("created_at", DESCENDING)]),
+            IndexModel([("status", ASCENDING), ("lease_expires_at", ASCENDING)]),
+        ]
+    )
+
+    await db["research_checkpoints"].create_indexes(
+        [
+            IndexModel([("run_id", ASCENDING), ("checkpoint_version", DESCENDING)]),
+        ]
+    )

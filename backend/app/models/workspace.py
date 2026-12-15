@@ -170,6 +170,10 @@ class ResearchRunDocument(MongoDocumentModel):
     loop_termination_reason: str = ""
     knowledge_gaps: list[str] = Field(default_factory=list)
     execution_state: dict[str, Any] | None = None
+    worker_id: str | None = None
+    lease_expires_at: datetime | None = None
+    heartbeat_at: datetime | None = None
+    attempt_count: int = 0
     synthesis: ResearchSynthesisSummary | None = None
     error_message: str | None = None
     created_at: datetime = Field(default_factory=utc_now)

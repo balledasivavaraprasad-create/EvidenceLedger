@@ -1,16 +1,27 @@
+from datetime import timedelta
 from typing import Any
 
-from pymongo import DESCENDING
+from pymongo import ASCENDING, DESCENDING, ReturnDocument
 
 from app.core.db import MongoDatabaseType
 from app.models.common import utc_now
 from app.models.workspace import ResearchProjectDocument, ResearchRunDocument
+from app.research.state import ResearchExecutionState
+
+_TERMINAL_RUN_STATUSES = [
+    "completed",
+    "insufficient_evidence",
+    "partially_completed",
+    "failed",
+    "cancelled",
+]
 
 
 class WorkspaceRepository:
     """Owner-scoped persistence for `projects` and SSE-tracked `research_runs`."""
 
     def __init__(self, db: MongoDatabaseType) -> None:
+        self._db = db
         self._projects = db["projects"]
         self._runs = db["research_runs"]
 
@@ -77,3 +88,164 @@ class WorkspaceRepository:
         if res.matched_count == 0:
             return None
         return await self.get_run_for_owner(run_id, owner_user_id)
+
+    async def claim_next_run(
+        self, *, worker_id: str, lease_sec: float = 30.0, max_attempts: int = 3
+    ) -> ResearchRunDocument | None:
+        """Atomically claim a queued or stale-lease non-terminal run for execution."""
+        now = utc_now()
+        lease_until = now + timedelta(seconds=lease_sec)
+        raw = await self._runs.find_one_and_update(
+            {
+                "status": {"$nin": _TERMINAL_RUN_STATUSES},
+                "attempt_count": {"$lt": max_attempts},
+                "$or": [
+                    {"lease_expires_at": None},
+                    {"lease_expires_at": {"$exists": False}},
+                    {"lease_expires_at": {"$lte": now}},
+                ],
+            },
+            {
+                "$set": {
+                    "worker_id": worker_id,
+                    "lease_expires_at": lease_until,
+                    "heartbeat_at": now,
+                    "updated_at": now,
+                },
+                "$inc": {"attempt_count": 1},
+            },
+            sort=[("created_at", ASCENDING)],
+            return_document=ReturnDocument.AFTER,
+        )
+        return ResearchRunDocument.from_mongo(raw) if raw is not None else None
+
+    async def renew_lease(self, run_id: str, *, worker_id: str, lease_sec: float = 30.0) -> bool:
+        """Extend worker lease & heartbeat only while this worker still owns the active run."""
+        now = utc_now()
+        res = await self._runs.update_one(
+            {
+                "_id": run_id,
+                "worker_id": worker_id,
+                "status": {"$nin": _TERMINAL_RUN_STATUSES},
+            },
+            {
+                "$set": {
+                    "heartbeat_at": now,
+                    "lease_expires_at": now + timedelta(seconds=lease_sec),
+                    "updated_at": now,
+                }
+            },
+        )
+        return res.modified_count > 0
+
+    async def release_lease(self, run_id: str, *, worker_id: str) -> None:
+        """Clear active lease when a worker finishes or yields a run cleanly."""
+        await self._runs.update_one(
+            {"_id": run_id, "worker_id": worker_id},
+            {"$set": {"lease_expires_at": None, "worker_id": None, "updated_at": utc_now()}},
+        )
+
+    async def save_checkpoint(
+        self,
+        run_id: str,
+        owner_user_id: str,
+        state: ResearchExecutionState,
+        extra_fields: dict[str, Any] | None = None,
+    ) -> None:
+        """Persist versioned execution state on `research_runs` and `research_checkpoints`."""
+        now = utc_now()
+        state.updated_at = now
+        state_dict = state.model_dump(mode="python")
+        payload: dict[str, Any] = {
+            "execution_state": state_dict,
+            "current_iteration": state.current_iteration,
+            "knowledge_gaps": state.knowledge_gaps,
+            "loop_termination_reason": state.loop_termination_reason,
+            "paper_ids": state.candidate_paper_ids,
+            "evidence_record_ids": state.evidence_record_ids,
+            "updated_at": now,
+        }
+        if extra_fields:
+            payload.update(extra_fields)
+
+        await self._runs.update_one(
+            {"_id": run_id, "owner_user_id": owner_user_id},
+            {"$set": payload},
+        )
+        try:
+            checkpoints_col = self._db["research_checkpoints"]
+        except KeyError:
+            checkpoints_col = None
+        if checkpoints_col is not None:
+            await checkpoints_col.insert_one(
+                {
+                    "run_id": run_id,
+                    "owner_user_id": owner_user_id,
+                    "checkpoint_version": state.checkpoint_version,
+                    "stage": state.current_stage,
+                    "iteration": state.current_iteration,
+                    "state": state_dict,
+                    "created_at": now,
+                }
+            )
+
+    async def request_cancellation(
+        self, run_id: str, owner_user_id: str
+    ) -> ResearchRunDocument | None:
+        """Mark a non-terminal research run as cancelled atomically."""
+        now = utc_now()
+        await self._runs.update_one(
+            {
+                "_id": run_id,
+                "owner_user_id": owner_user_id,
+                "status": {"$nin": _TERMINAL_RUN_STATUSES},
+            },
+            {
+                "$set": {
+                    "status": "cancelled",
+                    "loop_termination_reason": "user_cancelled",
+                    "execution_state.cancellation_requested": True,
+                    "lease_expires_at": None,
+                    "completed_at": now,
+                    "updated_at": now,
+                }
+            },
+        )
+        return await self.get_run_for_owner(run_id, owner_user_id)
+
+    async def reclaim_stale_runs(self, *, max_attempts: int = 3) -> int:
+        """Fail runs exceeding max_attempts and release expired leases so worker can resume."""
+        now = utc_now()
+        exhausted = await self._runs.update_many(
+            {
+                "status": {"$nin": _TERMINAL_RUN_STATUSES},
+                "attempt_count": {"$gte": max_attempts},
+                "lease_expires_at": {"$lte": now},
+            },
+            {
+                "$set": {
+                    "status": "failed",
+                    "error_message": (
+                        "Exceeded maximum recovery attempts after worker interruption."
+                    ),
+                    "lease_expires_at": None,
+                    "completed_at": now,
+                    "updated_at": now,
+                }
+            },
+        )
+        reclaimed = await self._runs.update_many(
+            {
+                "status": {"$nin": _TERMINAL_RUN_STATUSES},
+                "attempt_count": {"$lt": max_attempts},
+                "lease_expires_at": {"$lte": now},
+            },
+            {
+                "$set": {
+                    "lease_expires_at": None,
+                    "worker_id": None,
+                    "updated_at": now,
+                }
+            },
+        )
+        return int(exhausted.modified_count + reclaimed.modified_count)

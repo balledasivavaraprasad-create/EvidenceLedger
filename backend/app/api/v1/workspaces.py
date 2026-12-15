@@ -27,6 +27,7 @@ from app.models.workspace import (
     ResearchSynthesisSummary,
 )
 from app.research.query_understanding import understand_research_question
+from app.research.state import ExecutionBudgets, ResearchExecutionState
 
 router = APIRouter(tags=["workspaces"])
 
@@ -207,17 +208,36 @@ async def start_research_run(
             status="queued",
             stages=[],
         )
-        saved_run = await repo.create_run(run_doc)
-        orchestrator = UnifiedResearchOrchestrator(
-            db=db,
-            settings=settings,
-            registry=registry,
-            http_client=http_client,
-            telemetry=telemetry,
+        initial_state = ResearchExecutionState(
+            run_id=run_doc.id,
+            owner_user_id=current_user.id,
+            original_question=run_doc.question,
+            domain=understanding.domain,
+            execution_profile=payload.execution_profile,
+            search_queries=understanding.search_queries,
+            budgets=ExecutionBudgets.for_profile(
+                payload.execution_profile,
+                deadline_sec=settings.research_execution_timeout_sec,
+                max_fulltext_downloads=settings.research_max_fulltext_downloads,
+            ),
         )
-        task = asyncio.create_task(orchestrator.execute_run(saved_run, user_pico=payload.pico))
-        _ACTIVE_RESEARCH_TASKS.add(task)
-        task.add_done_callback(_ACTIVE_RESEARCH_TASKS.discard)
+        run_doc.execution_state = initial_state.model_dump(mode="python")
+        saved_run = await repo.create_run(run_doc)
+
+        research_worker = getattr(request.app.state, "research_worker", None)
+        if research_worker is not None:
+            research_worker.notify()
+        else:
+            orchestrator = UnifiedResearchOrchestrator(
+                db=db,
+                settings=settings,
+                registry=registry,
+                http_client=http_client,
+                telemetry=telemetry,
+            )
+            task = asyncio.create_task(orchestrator.execute_run(saved_run, user_pico=payload.pico))
+            _ACTIVE_RESEARCH_TASKS.add(task)
+            task.add_done_callback(_ACTIVE_RESEARCH_TASKS.discard)
         return saved_run
 
     stages: list[ResearchRunStageEvent] = []
@@ -396,11 +416,7 @@ async def cancel_research_run(
     run = await repo.get_run_for_owner(run_id, current_user.id)
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Research run not found")
-    updated = await repo.update_run_for_owner(
-        run_id,
-        current_user.id,
-        {"status": "cancelled", "completed_at": utc_now()},
-    )
+    updated = await repo.request_cancellation(run_id, current_user.id)
     return updated or run
 
 

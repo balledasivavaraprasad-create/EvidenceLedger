@@ -4,7 +4,7 @@ from typing import Literal
 
 from google import genai
 from google.genai import types
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.core.config import Settings
 from app.models.common import StrictModel
@@ -97,7 +97,7 @@ class StructuredQueryUnderstanding(StrictModel):
     used_llm: bool = False
 
 
-class _GeminiQuerySchema(StrictModel):
+class _GeminiQuerySchema(BaseModel):
     domain: Literal["biomedical", "ai_cs", "interdisciplinary"]
     technique_or_intervention: str = ""
     target_system_or_population: str = ""

@@ -33,6 +33,7 @@ from app.research.chunk_retriever import LocalPassageRetriever
 from app.research.query_understanding import understand_research_question
 from app.research.synthesis_engine import synthesize_grounded_report
 from app.retrieval.hybrid import HybridRetriever
+from app.retrieval.indexer import VectorIndexingService
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,6 +76,7 @@ class UnifiedResearchOrchestrator:
             settings=settings,
             repo=self._artifact_repo,
         )
+        self._vector_indexer = VectorIndexingService(db=db, settings=settings)
         self._fulltext_svc = FulltextRetrievalService(
             registry=registry,
             paper_repo=self._paper_repo,
@@ -83,6 +85,7 @@ class UnifiedResearchOrchestrator:
             acquisition=self._acquisition,
             settings=settings,
             workflow=None,
+            vector_indexer=self._vector_indexer,
         )
         self._passage_retriever = LocalPassageRetriever(db)
         self._hybrid_retriever = HybridRetriever(
@@ -311,8 +314,26 @@ class UnifiedResearchOrchestrator:
                 ):
                     return run
 
-                # 4. Hybrid Passage Retrieval (Dense + Sparse + BM25 + RRF + Rerank)
+                # 4. Schedule background Pinecone indexing for newly discovered permitted papers
+                #    so the live query path stays fast while BM25 + Pinecone search immediately.
                 papers_list: list[PaperDocument] = [i.paper for i in ranked_items]
+                if self._vector_indexer._pinecone.enabled:  # noqa: SLF001
+                    limit = self._settings.research_max_candidate_papers
+
+                    async def _bg_index() -> None:
+                        await asyncio.gather(
+                            *(
+                                self._vector_indexer.index_paper(
+                                    paper=item.paper,
+                                    access_rights=item.access_rights,
+                                    is_public=True,
+                                )
+                                for item in ranked_items[:limit]
+                            ),
+                            return_exceptions=True,
+                        )
+
+                    asyncio.create_task(_bg_index())
                 retrieval_res = await self._hybrid_retriever.retrieve(
                     query=f"{run.question} {' '.join(understanding.concepts)}",
                     papers=papers_list,

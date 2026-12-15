@@ -2,7 +2,7 @@ import asyncio
 import logging
 import time
 from collections import defaultdict
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -17,6 +17,7 @@ from app.retrieval.pinecone_adapter import (
     VectorSearchHit,
     resolve_server_namespace,
 )
+from app.retrieval.router import RetrievalStrategy, route_retrieval_strategy, should_rerank
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -87,6 +88,9 @@ class HybridRetrievalResult(StrictModel):
     """Structured output of HybridRetriever including passages and per-stage telemetry."""
 
     passages: list[RetrievedPassage] = Field(default_factory=list)
+    strategy: RetrievalStrategy = "hybrid"
+    route_reason: str = ""
+    rerank_reason: str = ""
     used_backends: list[str] = Field(default_factory=list)
     degraded_backends: list[str] = Field(default_factory=list)
     reranked: bool = False
@@ -238,19 +242,27 @@ class HybridRetriever:
         owner_user_id: str | None = None,
         is_public: bool = True,
         final_top_k: int | None = None,
+        profile: Literal["quick", "deep"] = "quick",
     ) -> HybridRetrievalResult:
-        """Execute concurrent dense + sparse + BM25 retrieval, RRF fusion, & reranking."""
+        """Execute adaptive dense/sparse/BM25 retrieval, RRF & conditional rerank."""
         t_start = time.perf_counter()
         target_k = final_top_k or self._settings.retrieval_final_top_k
         paper_map = {p.id: p for p in papers if not p.retraction.is_retracted}
         paper_ids = list(paper_map.keys())
         namespace = resolve_server_namespace(is_public=is_public, owner_user_id=owner_user_id)
+        route = route_retrieval_strategy(
+            query,
+            profile=profile,
+            pinecone_enabled=self._pinecone.enabled,
+        )
 
         used_backends: list[str] = []
         degraded_backends: list[str] = []
         latency_ms: dict[str, float] = {}
 
         async def _run_bm25() -> list[RetrievedPassage]:
+            if not route.use_bm25:
+                return []
             t0 = time.perf_counter()
             res = await self._bm25.retrieve(
                 query=query,
@@ -261,17 +273,20 @@ class HybridRetriever:
             return res
 
         async def _run_dense() -> list[RetrievedPassage]:
-            if not (self._pinecone.enabled and self._embeddings.dense_available):
+            if not (
+                route.use_dense and self._pinecone.enabled and self._embeddings.dense_available
+            ):
                 return []
             t0 = time.perf_counter()
             q_vecs = await self._embeddings.embed_dense([query], task_type="RETRIEVAL_QUERY")
             flt: dict[str, Any] = {"retracted": {"$ne": True}}
             if paper_ids:
                 flt["paper_id"] = {"$in": paper_ids}
+            top_k = max(5, int(self._settings.retrieval_dense_top_k * route.candidate_multiplier))
             hits = await self._pinecone.query_dense(
                 vector=q_vecs[0],
                 namespace=namespace,
-                top_k=self._settings.retrieval_dense_top_k,
+                top_k=top_k,
                 metadata_filter=flt,
             )
             passages = await self._hits_to_passages(hits, paper_map)
@@ -279,17 +294,20 @@ class HybridRetriever:
             return passages
 
         async def _run_sparse() -> list[RetrievedPassage]:
-            if not (self._pinecone.enabled and self._embeddings.sparse_available):
+            if not (
+                route.use_sparse and self._pinecone.enabled and self._embeddings.sparse_available
+            ):
                 return []
             t0 = time.perf_counter()
             s_vecs = await self._embeddings.embed_sparse([query], input_type="query")
             flt: dict[str, Any] = {"retracted": {"$ne": True}}
             if paper_ids:
                 flt["paper_id"] = {"$in": paper_ids}
+            top_k = max(5, int(self._settings.retrieval_sparse_top_k * route.candidate_multiplier))
             hits = await self._pinecone.query_sparse(
                 sparse_vector=s_vecs[0],
                 namespace=namespace,
-                top_k=self._settings.retrieval_sparse_top_k,
+                top_k=top_k,
                 metadata_filter=flt,
             )
             passages = await self._hits_to_passages(hits, paper_map)
@@ -349,11 +367,22 @@ class HybridRetriever:
 
         t_rr = time.perf_counter()
         rerank_shortlist = fused[: self._settings.retrieval_rerank_top_k]
-        reranked_list, did_rerank = await self._rerank(
-            query=query,
-            candidates=rerank_shortlist,
-            top_n=max(target_k * 2, target_k),
+        elapsed_so_far_ms = (time.perf_counter() - t_start) * 1000
+        do_rerank, rerank_reason = should_rerank(
+            route=route,
+            fused_candidates=rerank_shortlist,
+            profile=profile,
+            enable_reranking=self._settings.enable_reranking,
+            elapsed_ms=elapsed_so_far_ms,
         )
+        if do_rerank:
+            reranked_list, did_rerank = await self._rerank(
+                query=query,
+                candidates=rerank_shortlist,
+                top_n=max(target_k * 2, target_k),
+            )
+        else:
+            reranked_list, did_rerank = rerank_shortlist[: max(target_k * 2, target_k)], False
         latency_ms["rerank"] = round((time.perf_counter() - t_rr) * 1000, 2)
         if did_rerank:
             used_backends.append("rerank")
@@ -367,6 +396,9 @@ class HybridRetriever:
 
         return HybridRetrievalResult(
             passages=final_passages,
+            strategy=route.strategy,
+            route_reason=route.reason,
+            rerank_reason=rerank_reason,
             used_backends=used_backends,
             degraded_backends=degraded_backends,
             reranked=did_rerank,

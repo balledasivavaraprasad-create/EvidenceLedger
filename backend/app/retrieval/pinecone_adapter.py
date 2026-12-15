@@ -3,6 +3,7 @@ import logging
 from typing import Any
 
 from pinecone import Pinecone, ServerlessSpec
+from pinecone.exceptions import NotFoundException
 from pydantic import Field
 
 from app.core.config import Settings
@@ -48,6 +49,14 @@ class PineconeAdapter:
     def _get_index(self, name: str) -> Any:
         if self._client is None:
             raise RuntimeError("Pinecone client is not initialized")
+        if name == self._settings.pinecone_dense_index:
+            if self._dense_index is None:
+                self._dense_index = self._client.Index(name)
+            return self._dense_index
+        if name == self._settings.pinecone_sparse_index:
+            if self._sparse_index is None:
+                self._sparse_index = self._client.Index(name)
+            return self._sparse_index
         return self._client.Index(name)
 
     async def ensure_indexes(self) -> dict[str, str]:
@@ -307,11 +316,51 @@ class PineconeAdapter:
             self._settings.pinecone_sparse_index,
         ):
             idx = self._get_index(idx_name)
-            await asyncio.wait_for(
-                asyncio.to_thread(
-                    idx.delete,
-                    filter={"paper_id": {"$eq": paper_id}},
-                    namespace=namespace,
-                ),
-                timeout=self._settings.http_timeout_sec,
-            )
+            try:
+                await asyncio.wait_for(
+                    asyncio.to_thread(
+                        idx.delete,
+                        filter={"paper_id": {"$eq": paper_id}},
+                        namespace=namespace,
+                    ),
+                    timeout=self._settings.http_timeout_sec,
+                )
+            except NotFoundException:
+                # Serverless namespaces only exist once at least one vector is upserted.
+                continue
+
+    async def describe_stats(self) -> dict[str, Any]:
+        """Return dense & sparse index vector counts by namespace."""
+        if not self.enabled:
+            return {"enabled": False}
+        dense_idx = self._get_index(self._settings.pinecone_dense_index)
+        sparse_idx = self._get_index(self._settings.pinecone_sparse_index)
+        dense_stats, sparse_stats = await asyncio.gather(
+            asyncio.to_thread(dense_idx.describe_index_stats),
+            asyncio.to_thread(sparse_idx.describe_index_stats),
+        )
+        return {
+            "enabled": True,
+            "dense_total": int(getattr(dense_stats, "total_vector_count", 0) or 0),
+            "sparse_total": int(getattr(sparse_stats, "total_vector_count", 0) or 0),
+            "dense_namespaces": {
+                k: int(getattr(v, "vector_count", 0) or 0)
+                for k, v in (getattr(dense_stats, "namespaces", None) or {}).items()
+            },
+            "sparse_namespaces": {
+                k: int(getattr(v, "vector_count", 0) or 0)
+                for k, v in (getattr(sparse_stats, "namespaces", None) or {}).items()
+            },
+        }
+
+    async def fetch_ids(self, *, ids: list[str], namespace: str) -> set[str]:
+        """Fetch existing vector IDs from dense index to verify eventual consistency visibility."""
+        if not self.enabled or not ids:
+            return set()
+        dense_idx = self._get_index(self._settings.pinecone_dense_index)
+        resp = await asyncio.wait_for(
+            asyncio.to_thread(dense_idx.fetch, ids=ids[:100], namespace=namespace),
+            timeout=self._settings.http_timeout_sec,
+        )
+        vectors = getattr(resp, "vectors", None) or {}
+        return set(vectors.keys())

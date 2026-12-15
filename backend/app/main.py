@@ -12,6 +12,7 @@ from app.api.v1.comparability import router as comparability_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.health import router as health_router
 from app.api.v1.literature import router as literature_router
+from app.api.v1.memories import router as memories_router
 from app.api.v1.papers import router as papers_router
 from app.api.v1.search import router as search_router
 from app.api.v1.watchlists import router as watchlists_router
@@ -110,6 +111,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
     v1_router.include_router(comparability_router)
     v1_router.include_router(health_router)
     v1_router.include_router(literature_router)
+    v1_router.include_router(memories_router)
     v1_router.include_router(papers_router)
     v1_router.include_router(evidence_router)
     v1_router.include_router(search_router)

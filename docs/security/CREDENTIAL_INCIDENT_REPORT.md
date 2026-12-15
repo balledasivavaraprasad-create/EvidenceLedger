@@ -1,23 +1,22 @@
 # EvidenceLedger — Credential Exposure Incident & Remediation Report
 
-## 1. Investigation Scope & Tools Used
-- **Working Tree & Local Config**: Inspected `.gitignore`, `backend/.dockerignore`, `backend/.env`, and all tracked files across `67` commits and all local/remote branches.
-- **Automated Scanners Executed**:
-  - Official Gitleaks (`zricethezav/gitleaks:latest git /repo --redact`) across full Git history.
-  - Official Trivy (`aquasec/trivy:latest fs --scanners vuln,secret,misconfig`) on the working tree.
-  - Exact secret-value presence check against all non-public values in `backend/.env`.
+## Incident 2 — GitGuardian JSON Web Token Alert (`3ab0587` / `e8f36b3`)
+- **Flagged File & Location**: `backend/tests/unit/test_security_eval_100.py:121-123` (commits `3ab0587`, `e8f36b3`).
+- **Real vs Synthetic**: **100% Synthetic Test Fixture**. The flagged string was the classic jwt.io sample header/payload/signature (`{"alg":"HS256"}` / `{"sub":"u1"}`), concatenated in `PII_AND_SECRET_CASES` solely to verify `SecretRedactor` masks JWT-formatted strings. It cannot sign or authenticate against EvidenceLedger.
+- **Root Cause**: Static string concatenation (`"eyJ..." + "eyJ..." + "SflKxw..."`) was still reconstructed/matched by GitGuardian's detector.
+- **Remediation Applied**:
+  - Replaced all hardcoded JWT and realistic credential-like test strings in `test_security_eval_100.py`, `test_security_phase2.py`, `test_extraction_grounding_eval.py`, and `test_guardrails_workflow.py` with **runtime-generated synthetic tokens** (`jwt.encode({"sub": "synthetic-test-only"}, secrets.token_hex(32), algorithm="HS256")` and `secrets.token_hex` / `secrets.token_urlsafe`).
+  - Added `.githooks/pre-commit` (configured via `git config core.hooksPath .githooks`) to block any future staged JWTs, Gemini/Pinecone/GitHub/AWS keys, private keys, or DB URI passwords before commit.
+- **HEAD & History Status**:
+  - **Removed from `HEAD`**: Yes (`0` JWT/API-key literals remain in `backend/`).
+  - **Historical Occurrences**: The synthetic jwt.io string remains in historical commits `3ab0587` and `e8f36b3` (public `main` history was not rewritten).
+  - **Rotation / Session Revocation**: **Not necessary** for this synthetic JWT (never signed with `JWT_SECRET_KEY`).
+- **Required Manual User Action in GitGuardian**:
+  - Resolve the GitGuardian JWT incident on `3ab0587` / `e8f36b3` as **"Used in tests"** (or **False positive — synthetic test fixture**).
 
-## 2. Findings (Sanitized — Zero Actual Secrets Exposed)
+---
 
-| Finding | File / Commit | Type | Real Credential? | Current `HEAD` Status |
-|---|---|---|---|---|
-| **Synthetic Phase 2 Test Fixtures** | `backend/tests/unit/test_security_phase2.py` (introduced in `a033446`, also in `test_extraction_grounding_eval.py` / `test_guardrails_workflow.py`) | `AIza...` / `pcsk_...` / `ghp_...` / `mongodb+srv://...` dummy patterns | **No** (synthetic test literals) | **Removed from `HEAD`** in `3d0e47f` (replaced with runtime-concatenated test strings). Remains in historical commit `a033446`. |
-| **E2E / Vitest Mock Tokens** | `e2e/app.spec.ts:112` (`2faa0bb`), `src/tests/authFlows.test.tsx:106,160` (`f104e47`) | `generic-api-key` (`e2e-verify-tok-...`, `verify-tok-...`, `mfa-chal-...`) | **No** (mock test tokens) | Present in mock tests; not live credentials. |
-| **Real `backend/.env` Secrets** (`OPENALEX_API_KEY`, `GEMINI_API_KEY`, `PINECONE_API_KEY`) | `backend/.env` (untracked, in `.gitignore` & `backend/.dockerignore`) | Live API keys | **Yes** (runtime config only) | **`0` commits in Git history** (`IN_GIT_HISTORY=False` verified for all three). |
-
-## 3. Revocation, Rotation & Manual User Action Required
-- **History Rewriting**: Public `main` history was **not** rewritten/force-pushed because no real `.env` secret was found in Git history; commit `a033446` contains only synthetic test strings.
-- **Provider-Side Verification**: Provider-side revocation status on GitGuardian / GitHub Secret Scanning cannot be verified programmatically from this workspace.
-- **Required Manual User Actions**:
-  1. In **GitGuardian / GitHub Security**, verify whether the alert referenced the synthetic test strings in `a033446` (if so, close as *False Positive / Used in tests*).
-  2. If **any real API key** (including `OPENALEX_API_KEY`, which was shared in an earlier chat prompt, or any key flagged by GitGuardian) was exposed externally, **manually revoke and rotate it** in the provider console and update `backend/.env`, then recreate `evidenceledger-backend-1`.
+## Incident 1 — Prior Real-Key & Synthetic-Token Audit (`backend/.env` Verified Clean)
+- **Real `backend/.env` Secrets (`OPENALEX_API_KEY`, `GEMINI_API_KEY`, `PINECONE_API_KEY`)**: Verified `IN_GIT_HISTORY=False` (`0` commits across all branches/tags); `backend/.env` is excluded via `.gitignore` and `backend/.dockerignore`.
+- **Gitleaks Tracked Working-Tree Scan**: `0` findings in `backend/`. (`3` remaining `generic-api-key` matches in `e2e/app.spec.ts:112` and `src/tests/authFlows.test.tsx:106,160` are mock verification/MFA challenge strings).
+- **Manual User Action**: If `OPENALEX_API_KEY` (shared in an earlier chat prompt) or any real key was exposed externally, rotate it in its provider console and update `backend/.env`.

@@ -1,68 +1,48 @@
+import asyncio
 import json
-import re
 from collections.abc import AsyncGenerator
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import Field
 
-from app.api.deps import CurrentUserDep, SearchRepoDep, WorkspaceRepoDep
+from app.api.deps import (
+    CurrentUserDep,
+    SearchRepoDep,
+    SettingsDep,
+    TelemetryDep,
+    WorkspaceRepoDep,
+)
 from app.comparability.engine import assess_compatibility
+from app.literature.adapters.provider_registry import LiteratureProviderRegistry
 from app.models.common import StrictModel, utc_now
 from app.models.workspace import (
     PicoBreakdown,
-    PicoField,
     ResearchCitation,
     ResearchProjectDocument,
     ResearchRunDocument,
     ResearchRunStageEvent,
     ResearchSynthesisSummary,
 )
+from app.research.query_understanding import understand_research_question
 
 router = APIRouter(tags=["workspaces"])
 
-_MODEL_RE = re.compile(
-    r"\b(?:llama[- ]?\d(?:[-.]?\d+[bm]?)?|mistral[- ]?\d*b?|qwen[- ]?\d*\.?\d*b?|gpt|gemma)\b",
-    re.IGNORECASE,
-)
-_INTERVENTION_RE = re.compile(
-    r"\b(?:fp8|fp16|bf16|int4|int8|awq|gptq|speculative decoding|"
-    r"pagedattention|flashattention|kv[- ]?cache|vllm|tensorrt[- ]?llm|sglang)\b",
-    re.IGNORECASE,
-)
-_OUTCOME_RE = re.compile(
-    r"\b(?:tpot|ttft|latency|throughput|tokens?/s|memory|vram|speedup|p99|p50)\b",
-    re.IGNORECASE,
-)
+_ACTIVE_RESEARCH_TASKS: set[asyncio.Task[object]] = set()
+_TERMINAL_RUN_STATUSES = {
+    "completed",
+    "insufficient_evidence",
+    "partially_completed",
+    "failed",
+    "cancelled",
+}
 
 
-def extract_structured_pico(question: str) -> PicoBreakdown:
-    """Decompose a research question into PICO fields with honest extraction confidence."""
-    models = sorted({m.group(0) for m in _MODEL_RE.finditer(question)})
-    interventions = sorted({m.group(0) for m in _INTERVENTION_RE.finditer(question)})
-    outcomes = sorted({m.group(0) for m in _OUTCOME_RE.finditer(question)})
-
-    vs_match = re.search(r"\b(?:vs\.?|versus|compared to)\s+([A-Za-z0-9_.-]+)", question, re.I)
-
-    return PicoBreakdown(
-        population=PicoField(
-            value=", ".join(models) if models else "LLM inference serving workloads (unspecified)",
-            source="ai_extracted" if models else "uncertain",
-        ),
-        intervention=PicoField(
-            value=", ".join(interventions) if interventions else "",
-            source="ai_extracted" if interventions else "uncertain",
-        ),
-        comparison=PicoField(
-            value=vs_match.group(1) if vs_match else "",
-            source="ai_extracted" if vs_match else "uncertain",
-        ),
-        outcome=PicoField(
-            value=", ".join(outcomes) if outcomes else "",
-            source="ai_extracted" if outcomes else "uncertain",
-        ),
-    )
+async def extract_structured_pico(question: str, settings: SettingsDep) -> PicoBreakdown:
+    """Decompose a research question into domain-adaptive PICO fields."""
+    understanding = await understand_research_question(question, settings=settings)
+    return understanding.pico
 
 
 class ParsePicoRequest(StrictModel):
@@ -104,9 +84,10 @@ class StartResearchRunRequest(StrictModel):
 async def parse_pico_question(
     payload: ParsePicoRequest,
     _current_user: CurrentUserDep,
+    settings: SettingsDep,
 ) -> PicoBreakdown:
-    """Inspect a research question and propose editable PICO fields with uncertainty tags."""
-    return extract_structured_pico(payload.question)
+    """Inspect a research question and propose editable domain-adaptive PICO fields."""
+    return await extract_structured_pico(payload.question, settings)
 
 
 @router.post(
@@ -184,17 +165,58 @@ async def update_project(
 )
 async def start_research_run(
     payload: StartResearchRunRequest,
+    request: Request,
     current_user: CurrentUserDep,
     repo: WorkspaceRepoDep,
     search_repo: SearchRepoDep,
+    settings: SettingsDep,
+    telemetry: TelemetryDep,
 ) -> ResearchRunDocument:
-    """Execute a transparent multi-step research synthesis strictly over real ledger records."""
+    """Launch unified async research orchestration (or local fallback in mocked DI tests)."""
     if payload.project_id:
         project = await repo.get_project_for_owner(payload.project_id, current_user.id)
         if project is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
 
-    pico = payload.pico or extract_structured_pico(payload.question)
+    understanding = await understand_research_question(
+        payload.question, settings=settings, user_pico=payload.pico
+    )
+    pico = understanding.pico
+
+    mongo_client = getattr(request.app.state, "mongo_client", None)
+    http_client = getattr(request.app.state, "http_client", None)
+    if mongo_client is not None and http_client is not None:
+        from app.research.orchestrator import UnifiedResearchOrchestrator
+
+        db = mongo_client.get_database(settings.mongodb_db_name)
+        registry: LiteratureProviderRegistry = getattr(
+            request.app.state,
+            "literature_registry",
+            None,
+        ) or LiteratureProviderRegistry(http=http_client, settings=settings)
+        run_doc = ResearchRunDocument(
+            owner_user_id=current_user.id,
+            project_id=payload.project_id,
+            question=payload.question.strip(),
+            domain=understanding.domain,
+            search_queries=understanding.search_queries,
+            pico=pico,
+            status="queued",
+            stages=[],
+        )
+        saved_run = await repo.create_run(run_doc)
+        orchestrator = UnifiedResearchOrchestrator(
+            db=db,
+            settings=settings,
+            registry=registry,
+            http_client=http_client,
+            telemetry=telemetry,
+        )
+        task = asyncio.create_task(orchestrator.execute_run(saved_run, user_pico=payload.pico))
+        _ACTIVE_RESEARCH_TASKS.add(task)
+        task.add_done_callback(_ACTIVE_RESEARCH_TASKS.discard)
+        return saved_run
+
     stages: list[ResearchRunStageEvent] = []
 
     def add_stage(
@@ -326,8 +348,10 @@ async def start_research_run(
         owner_user_id=current_user.id,
         project_id=payload.project_id,
         question=payload.question.strip(),
+        domain=understanding.domain,
+        search_queries=understanding.search_queries,
         pico=pico,
-        status="completed",
+        status="completed" if records else "insufficient_evidence",
         stages=stages,
         paper_ids=sorted({p.id for p in papers} | {r.paper_id for r in records}),
         evidence_record_ids=[r.id for r in records],
@@ -394,11 +418,23 @@ async def stream_research_run(
         after_seq = int(last_event_id)
 
     async def event_generator() -> AsyncGenerator[str]:
-        for stage in run.stages:
-            if stage.seq <= after_seq:
-                continue
-            payload = stage.model_dump(mode="json")
-            yield f"id: {stage.seq}\nevent: stage\ndata: {json.dumps(payload)}\n\n"
+        seen_seq = after_seq
+        for _ in range(180):
+            latest = await repo.get_run_for_owner(run_id, current_user.id)
+            if latest is None:
+                break
+            for stage in latest.stages:
+                if stage.seq <= seen_seq:
+                    continue
+                seen_seq = stage.seq
+                payload = stage.model_dump(mode="json")
+                yield f"id: {stage.seq}\nevent: stage\ndata: {json.dumps(payload)}\n\n"
+            if latest.status in _TERMINAL_RUN_STATUSES:
+                terminal = json.dumps({"run_id": latest.id, "status": latest.status})
+                yield f"event: done\ndata: {terminal}\n\n"
+                return
+            await asyncio.sleep(0.45)
+
         terminal = json.dumps({"run_id": run.id, "status": run.status})
         yield f"event: done\ndata: {terminal}\n\n"
 

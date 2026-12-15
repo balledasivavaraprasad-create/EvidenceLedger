@@ -1,0 +1,278 @@
+import logging
+import re
+from typing import Literal
+
+from google import genai
+from google.genai import types
+from pydantic import Field
+
+from app.core.config import Settings
+from app.models.common import StrictModel
+from app.models.workspace import PicoBreakdown, PicoField
+
+_BIOMEDICAL_TERMS = {
+    "aerobic",
+    "blood pressure",
+    "hypertension",
+    "patient",
+    "patients",
+    "clinical",
+    "trial",
+    "randomized",
+    "adults",
+    "therapy",
+    "drug",
+    "disease",
+    "mortality",
+    "cancer",
+    "diabetes",
+    "cardiovascular",
+    "exercise",
+}
+
+_AI_CS_TERMS = {
+    "llm",
+    "large language model",
+    "speculative decoding",
+    "kv-cache",
+    "kv cache",
+    "quantization",
+    "fp8",
+    "int4",
+    "int8",
+    "bf16",
+    "tpot",
+    "ttft",
+    "inference",
+    "latency",
+    "throughput",
+    "vllm",
+    "pagedattention",
+    "flashattention",
+    "transformer",
+    "autoregressive",
+    "decoding",
+    "serving",
+}
+
+_STOPWORDS = {
+    "what",
+    "are",
+    "the",
+    "effects",
+    "effect",
+    "of",
+    "on",
+    "in",
+    "for",
+    "with",
+    "and",
+    "or",
+    "to",
+    "does",
+    "how",
+    "do",
+    "is",
+    "can",
+    "a",
+    "an",
+    "between",
+    "when",
+    "why",
+}
+
+
+class StructuredQueryUnderstanding(StrictModel):
+    """Domain-adaptive query decomposition without forcing clinical PICO onto CS queries."""
+
+    domain: Literal["biomedical", "ai_cs", "interdisciplinary"] = "interdisciplinary"
+    intent: str = "empirical_evidence_synthesis"
+    concepts: list[str] = Field(default_factory=list)
+    technique_or_intervention: str = ""
+    target_system_or_population: str = ""
+    comparator: str = ""
+    outcomes: list[str] = Field(default_factory=list)
+    search_queries: list[str] = Field(default_factory=list)
+    pico: PicoBreakdown = Field(default_factory=PicoBreakdown)
+    used_llm: bool = False
+
+
+class _GeminiQuerySchema(StrictModel):
+    domain: Literal["biomedical", "ai_cs", "interdisciplinary"]
+    technique_or_intervention: str = ""
+    target_system_or_population: str = ""
+    comparator: str = ""
+    outcomes: list[str] = Field(default_factory=list)
+    search_queries: list[str] = Field(default_factory=list)
+
+
+def _deterministic_understand(question: str) -> StructuredQueryUnderstanding:
+    low = question.lower().strip()
+    is_bio = any(t in low for t in _BIOMEDICAL_TERMS)
+    is_ai = any(t in low for t in _AI_CS_TERMS)
+    domain: Literal["biomedical", "ai_cs", "interdisciplinary"] = (
+        "biomedical" if (is_bio and not is_ai) else ("ai_cs" if is_ai else "interdisciplinary")
+    )
+
+    # Extract technique/intervention & outcome using prepositional structure
+    technique = ""
+    outcome = ""
+    target = ""
+    comparator = ""
+
+    m_eff = re.search(
+        r"(?:effects?|impact|role|influence)\s+of\s+(.+?)\s+(?:on|for)\s+(.+?)(?:\s+in\s+(.+?))?[?.!]*$",
+        question,
+        re.IGNORECASE,
+    )
+    if m_eff:
+        technique = m_eff.group(1).strip()
+        outcome = m_eff.group(2).strip()
+        target = (m_eff.group(3) or "").strip()
+
+    vs_m = re.search(
+        r"\b(?:vs\.?|versus|compared\s+to|compared\s+with)\s+([A-Za-z0-9 _.-]{2,40})",
+        question,
+        re.IGNORECASE,
+    )
+    if vs_m:
+        comparator = vs_m.group(1).strip(" ?.")
+
+    if not target and is_ai:
+        if "llm" in low or "language model" in low:
+            target = "Large language models"
+    if not technique:
+        for term in (
+            "speculative decoding",
+            "pagedattention",
+            "flashattention",
+            "kv-cache quantization",
+            "kv cache",
+            "fp8",
+            "int4",
+            "continuous batching",
+            "aerobic exercise",
+        ):
+            if term in low:
+                technique = term
+                break
+
+    tokens = [
+        tok for tok in re.findall(r"[a-zA-Z0-9-]+", low) if len(tok) >= 3 and tok not in _STOPWORDS
+    ]
+    concepts = list(dict.fromkeys(tokens))[:10]
+    outcomes = [outcome] if outcome else []
+    if is_ai and "latency" in low and "throughput" not in low:
+        outcomes.append("decoding throughput")
+
+    clean_query = " ".join(concepts[:8]) or question.strip()
+    search_queries = [clean_query]
+    if domain == "ai_cs" and "speculative" in low:
+        search_queries.append("speculative decoding large language model latency throughput")
+    elif domain == "biomedical" and "hypertension" in low and "exercise" in low:
+        search_queries.append(
+            "aerobic exercise blood pressure adults hypertension randomized trial"
+        )
+
+    pico = PicoBreakdown(
+        population=PicoField(
+            value=target,
+            source="ai_extracted" if target else "uncertain",
+        ),
+        intervention=PicoField(
+            value=technique,
+            source="ai_extracted" if technique else "uncertain",
+        ),
+        comparison=PicoField(
+            value=comparator,
+            source="ai_extracted" if comparator else "uncertain",
+        ),
+        outcome=PicoField(
+            value=", ".join(outcomes) if outcomes else "",
+            source="ai_extracted" if outcomes else "uncertain",
+        ),
+    )
+
+    return StructuredQueryUnderstanding(
+        domain=domain,
+        concepts=concepts,
+        technique_or_intervention=technique,
+        target_system_or_population=target,
+        comparator=comparator,
+        outcomes=outcomes,
+        search_queries=list(dict.fromkeys(search_queries))[:2],
+        pico=pico,
+        used_llm=False,
+    )
+
+
+async def understand_research_question(
+    question: str,
+    *,
+    settings: Settings,
+    user_pico: PicoBreakdown | None = None,
+) -> StructuredQueryUnderstanding:
+    """Understand research question deterministically, refining with Gemini if configured."""
+    base = _deterministic_understand(question)
+
+    if settings.gemini_api_key and (not base.technique_or_intervention or not base.outcomes):
+        try:
+            client = genai.Client(api_key=settings.gemini_api_key)
+            resp = await client.aio.models.generate_content(
+                model=settings.gemini_model,
+                contents=(
+                    "Extract domain, intervention/technique, target system/population, "
+                    "explicit comparator (empty string if not stated—never invent one), "
+                    "outcomes, and 2 concise academic search queries for:\n"
+                    f"{question}"
+                ),
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=_GeminiQuerySchema,
+                    temperature=0.0,
+                ),
+            )
+            if resp.text:
+                parsed = _GeminiQuerySchema.model_validate_json(resp.text)
+                base.domain = parsed.domain
+                base.technique_or_intervention = (
+                    parsed.technique_or_intervention or base.technique_or_intervention
+                )
+                base.target_system_or_population = (
+                    parsed.target_system_or_population or base.target_system_or_population
+                )
+                base.comparator = parsed.comparator or base.comparator
+                if parsed.outcomes:
+                    base.outcomes = parsed.outcomes
+                if parsed.search_queries:
+                    base.search_queries = list(
+                        dict.fromkeys([*base.search_queries, *parsed.search_queries])
+                    )[: settings.research_max_search_variants]
+                base.pico = PicoBreakdown(
+                    population=PicoField(
+                        value=base.target_system_or_population,
+                        source="ai_extracted" if base.target_system_or_population else "uncertain",
+                    ),
+                    intervention=PicoField(
+                        value=base.technique_or_intervention,
+                        source="ai_extracted" if base.technique_or_intervention else "uncertain",
+                    ),
+                    comparison=PicoField(
+                        value=base.comparator,
+                        source="ai_extracted" if base.comparator else "uncertain",
+                    ),
+                    outcome=PicoField(
+                        value=", ".join(base.outcomes),
+                        source="ai_extracted" if base.outcomes else "uncertain",
+                    ),
+                )
+                base.used_llm = True
+        except Exception as exc:
+            logging.getLogger(__name__).warning(
+                "Gemini query understanding fallback to deterministic: %s",
+                type(exc).__name__,
+            )
+
+    if user_pico is not None:
+        base.pico = user_pico
+    return base

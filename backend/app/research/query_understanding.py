@@ -138,7 +138,7 @@ def _classify_intent(low: str, comparator: str) -> ResearchIntent:
     if any(k in low for k in ("methodology", "methodological", "protocol", "experimental setup")):
         return "methodology_analysis"
     if any(k in low for k in ("what is ", "explain ", "define ", "how does ", "mechanism of ")):
-        if "affect" not in low and "impact" not in low and "improve" not in low:
+        if not any(t in low for t in ("affect", "impact", "effect of", "improve", "reduce")):
             return "concept_explanation"
     if any(k in low for k in ("overview", "survey", "state of the art", "review of ")):
         return "literature_overview"

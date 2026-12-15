@@ -11,6 +11,19 @@ _CONDITION_TOKEN_RE = re.compile(
     r"Qwen-?\d+|Mistral-?\d+|RCT|meta-analysis)\b",
     re.IGNORECASE,
 )
+_UNIT_RE = re.compile(
+    r"(?:ms/tok|tokens/s|tok/s|mm\s*hg|mmhg|\bms\b|\bgb\b|\bmb\b|(?<=\d)x\b|%)",
+    re.IGNORECASE,
+)
+_NEGATION_RE = re.compile(
+    r"\b(?:no\s+significant|did\s+not|does\s+not|do\s+not|cannot|never|"
+    r"failed\s+to|no\s+improvement|no\s+reduction|without\s+improving)\b",
+    re.IGNORECASE,
+)
+_UNIVERSAL_RE = re.compile(
+    r"\b(?:always|universally|in\s+all\s+(?:cases|models|settings)|eliminates\s+all)\b",
+    re.IGNORECASE,
+)
 _STOPWORDS = {
     "the",
     "and",
@@ -42,13 +55,30 @@ def _extract_significant_numbers(text: str) -> list[str]:
 
 
 def _check_passage_support(claim_text: str, passage: RetrievedPassage) -> tuple[bool, bool, bool]:
-    """Return (numeric_match, condition_match, lexical_match) against a single passage."""
+    """Return (numeric_match, condition_match, semantic_match) against a single passage."""
     p_low = passage.text.lower()
     nums = _extract_significant_numbers(claim_text)
     numeric_match = all(n in passage.text for n in nums) if nums else True
 
+    # Unit consistency check (prevents e.g. 2.1 ms matching 2.1x)
+    claim_units = {u.lower().replace(" ", "") for u in _UNIT_RE.findall(claim_text)}
+    if claim_units:
+        p_units = {u.lower().replace(" ", "") for u in _UNIT_RE.findall(passage.text)}
+        if not claim_units.issubset(p_units):
+            numeric_match = False
+
     conds = _CONDITION_TOKEN_RE.findall(claim_text)
     condition_match = all(c.lower() in p_low for c in conds) if conds else True
+
+    # Negation & reversed-meaning consistency
+    claim_neg = bool(_NEGATION_RE.search(claim_text))
+    passage_neg = bool(_NEGATION_RE.search(passage.text))
+    if claim_neg != passage_neg:
+        return numeric_match, condition_match, False
+
+    # Reject unsupported universal generalisations unless explicitly in source text
+    if _UNIVERSAL_RE.search(claim_text) and not _UNIVERSAL_RE.search(passage.text):
+        return numeric_match, condition_match, False
 
     claim_words = {
         w

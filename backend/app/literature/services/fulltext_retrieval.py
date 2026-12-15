@@ -1,4 +1,5 @@
 import hashlib
+import logging
 from typing import Any, Literal
 
 from defusedxml import ElementTree as DefusedET
@@ -47,6 +48,7 @@ class FulltextRetrievalService:
         acquisition: ArtifactAcquisitionService,
         settings: Settings,
         workflow: Any | None = None,
+        vector_indexer: Any | None = None,
     ) -> None:
         self._registry = registry
         self._paper_repo = paper_repo
@@ -55,6 +57,7 @@ class FulltextRetrievalService:
         self._acquisition = acquisition
         self._settings = settings
         self._workflow = workflow
+        self._vector_indexer = vector_indexer
 
     async def execute_job(
         self,
@@ -196,6 +199,19 @@ class FulltextRetrievalService:
             paper.full_text_status = "retrieved"
             paper.updated_at = utc_now()
             await self._paper_repo.upsert_paper(paper)
+
+            if self._vector_indexer is not None and chunks:
+                try:
+                    await self._vector_indexer.index_paper(
+                        paper=paper,
+                        access_rights=access_rights,
+                        raw_chunks=chunks,
+                        is_public=True,
+                    )
+                except Exception as exc:
+                    logging.getLogger(__name__).warning(
+                        "Vector indexing skipped for %s: %s", paper.id, exc
+                    )
 
             extraction_run_id: str | None = None
             if (

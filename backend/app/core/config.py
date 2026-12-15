@@ -70,8 +70,8 @@ class Settings(BaseSettings):
 
     enable_pinecone: bool = False
     pinecone_api_key: str | None = None
-    pinecone_dense_index: str = "evidenceledger-dense"
-    pinecone_sparse_index: str = "evidenceledger-sparse"
+    pinecone_dense_index: str = "evidenceledger-dense-v1"
+    pinecone_sparse_index: str = "evidenceledger-sparse-v1"
     pinecone_cloud: str = "aws"
     pinecone_region: str = "us-east-1"
     embedding_model: str = "gemini-embedding-001"
@@ -86,9 +86,9 @@ class Settings(BaseSettings):
     retrieval_rerank_top_k: int = Field(default=20, ge=5, le=50)
     retrieval_final_top_k: int = Field(default=10, ge=3, le=30)
     retrieval_rrf_k: int = Field(default=60, ge=1, le=200)
-    retrieval_dense_weight: float = Field(default=1.0, ge=0.0, le=5.0)
-    retrieval_sparse_weight: float = Field(default=1.0, ge=0.0, le=5.0)
-    retrieval_bm25_weight: float = Field(default=0.75, ge=0.0, le=5.0)
+    retrieval_dense_weight: float = Field(default=1.5, ge=0.0, le=5.0)
+    retrieval_sparse_weight: float = Field(default=0.4, ge=0.0, le=5.0)
+    retrieval_bm25_weight: float = Field(default=0.6, ge=0.0, le=5.0)
     chunk_target_tokens: int = Field(default=450, ge=150, le=1200)
     chunk_overlap_tokens: int = Field(default=64, ge=0, le=300)
 

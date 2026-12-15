@@ -272,6 +272,7 @@ async def test_hybrid_retriever_falls_back_gracefully_and_filters_retracted() ->
         query="speculative decoding LLM latency",
         papers=[p_valid, p_retracted],
         is_public=True,
+        profile="deep",
     )
     assert "bm25" in res.used_backends
     assert "pinecone_dense" in res.degraded_backends

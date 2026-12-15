@@ -10,6 +10,8 @@ from app.models.common import StrictModel
 from app.models.paper import PaperDocument
 
 _TOKEN_RE = re.compile(r"[a-zA-Z0-9-]{2,}")
+_TOKEN_CACHE: dict[str, list[str]] = {}
+_TOKEN_CACHE_MAX = 2048
 
 
 class RetrievedPassage(StrictModel):
@@ -32,6 +34,17 @@ class RetrievedPassage(StrictModel):
 
 def _tokenize(text: str) -> list[str]:
     return [t.lower() for t in _TOKEN_RE.findall(text)]
+
+
+def _cached_tokenize(cache_key: str, text: str) -> list[str]:
+    cached = _TOKEN_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    tokens = _tokenize(text)
+    if len(_TOKEN_CACHE) >= _TOKEN_CACHE_MAX:
+        _TOKEN_CACHE.clear()
+    _TOKEN_CACHE[cache_key] = tokens
+    return tokens
 
 
 class LocalPassageRetriever:
@@ -114,7 +127,9 @@ class LocalPassageRetriever:
 
         # BM25-style scoring with full-text priority bonus
         q_tokens = _tokenize(query)
-        doc_tokens = [_tokenize(c.text) for c in candidates]
+        doc_tokens = [
+            _cached_tokenize(f"{c.passage_id}:{len(c.text)}", c.text) for c in candidates
+        ]
         n_docs = len(candidates)
         avg_dl = sum(len(dt) for dt in doc_tokens) / max(1, n_docs)
 

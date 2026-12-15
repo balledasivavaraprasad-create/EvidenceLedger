@@ -196,3 +196,27 @@ async def ensure_indexes(db: MongoDatabaseType) -> None:
             IndexModel([("run_id", ASCENDING), ("checkpoint_version", DESCENDING)]),
         ]
     )
+
+    await db["memories"].create_indexes(
+        [
+            IndexModel([("memory_id", ASCENDING)], unique=True),
+            IndexModel(
+                [("owner_user_id", ASCENDING), ("status", ASCENDING), ("updated_at", DESCENDING)]
+            ),
+            IndexModel(
+                [
+                    ("owner_user_id", ASCENDING),
+                    ("category", ASCENDING),
+                    ("key", ASCENDING),
+                    ("status", ASCENDING),
+                ]
+            ),
+            IndexModel([("expires_at", ASCENDING)], expireAfterSeconds=0),
+        ]
+    )
+
+    await db["memory_settings"].create_indexes(
+        [
+            IndexModel([("owner_user_id", ASCENDING)], unique=True),
+        ]
+    )

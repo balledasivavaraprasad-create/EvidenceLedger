@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.core.config import Settings
 from app.models.common import StrictModel
 from app.models.workspace import PicoBreakdown, PicoField
+from app.research.state import ExecutionProfile, ResearchConstraints, ResearchIntent
 
 _BIOMEDICAL_TERMS = {
     "aerobic",
@@ -86,7 +87,8 @@ class StructuredQueryUnderstanding(StrictModel):
     """Domain-adaptive query decomposition without forcing clinical PICO onto CS queries."""
 
     domain: Literal["biomedical", "ai_cs", "interdisciplinary"] = "interdisciplinary"
-    intent: str = "empirical_evidence_synthesis"
+    intent: ResearchIntent = "evidence_discovery"
+    constraints: ResearchConstraints = Field(default_factory=ResearchConstraints)
     concepts: list[str] = Field(default_factory=list)
     technique_or_intervention: str = ""
     target_system_or_population: str = ""
@@ -106,7 +108,117 @@ class _GeminiQuerySchema(BaseModel):
     search_queries: list[str] = Field(default_factory=list)
 
 
-def _deterministic_understand(question: str) -> StructuredQueryUnderstanding:
+def _classify_intent(low: str, comparator: str) -> ResearchIntent:
+    if re.search(r"\b10\.\d{4,9}/|arxiv[:\s]*\d{4}\.\d{4,5}|\bpmid[:\s]*\d+", low):
+        return "exact_paper_lookup"
+    if any(
+        k in low for k in ("contradict", "conflict", "disagree", "mixed evidence", "inconsistent")
+    ):
+        return "contradictory_evidence"
+    if any(k in low for k in ("research gap", "open problem", "unexplored", "missing evidence")):
+        return "research_gap_discovery"
+    if comparator or any(k in low for k in ("compare", "comparison", "versus", "vs.", "vs ")):
+        return "comparative_research"
+    if any(
+        k in low
+        for k in (
+            "how much",
+            "speedup",
+            "latency",
+            "throughput",
+            "ttft",
+            "tpot",
+            "reduction",
+            "mm hg",
+            "accuracy",
+            "benchmark",
+        )
+    ):
+        return "quantitative_research"
+    if any(k in low for k in ("methodology", "methodological", "protocol", "experimental setup")):
+        return "methodology_analysis"
+    if any(k in low for k in ("what is ", "explain ", "define ", "how does ", "mechanism of ")):
+        if "affect" not in low and "impact" not in low and "improve" not in low:
+            return "concept_explanation"
+    if any(k in low for k in ("overview", "survey", "state of the art", "review of ")):
+        return "literature_overview"
+    return "evidence_discovery"
+
+
+def _extract_constraints(
+    question: str,
+    low: str,
+    *,
+    target: str,
+    technique: str,
+    comparator: str,
+    outcomes: list[str],
+    profile: ExecutionProfile = "quick",
+) -> ResearchConstraints:
+    year_from: int | None = None
+    year_to: int | None = None
+    m_range = re.search(r"\b(20\d{2}|19\d{2})\s*(?:-|to|through)\s*(20\d{2}|19\d{2})\b", low)
+    if m_range:
+        year_from = int(m_range.group(1))
+        year_to = int(m_range.group(2))
+    else:
+        m_since = re.search(r"\b(?:since|after|from)\s+(20\d{2}|19\d{2})\b", low)
+        if m_since:
+            year_from = int(m_since.group(1))
+        m_before = re.search(r"\b(?:before|until|prior to)\s+(20\d{2}|19\d{2})\b", low)
+        if m_before:
+            year_to = int(m_before.group(1))
+
+    metrics_found: list[str] = []
+    for metric in (
+        "TTFT",
+        "TPOT",
+        "latency",
+        "throughput",
+        "tokens/s",
+        "memory",
+        "KV-cache",
+        "acceptance rate",
+        "blood pressure",
+        "SBP",
+        "DBP",
+        "accuracy",
+        "perplexity",
+        "speedup",
+    ):
+        if metric.lower() in low:
+            metrics_found.append(metric)
+
+    study_design = ""
+    for design in (
+        "randomized controlled trial",
+        "RCT",
+        "meta-analysis",
+        "systematic review",
+        "ablation",
+        "benchmark",
+        "cohort",
+    ):
+        if design.lower() in low:
+            study_design = design
+            break
+
+    return ResearchConstraints(
+        publication_year_from=year_from,
+        publication_year_to=year_to,
+        population_or_setting=target,
+        intervention_or_technology=technique,
+        comparator=comparator,
+        outcomes=outcomes,
+        evaluation_metrics=metrics_found,
+        study_design=study_design,
+        requested_depth=profile,
+    )
+
+
+def _deterministic_understand(
+    question: str, *, profile: ExecutionProfile = "quick"
+) -> StructuredQueryUnderstanding:
     low = question.lower().strip()
     is_bio = any(t in low for t in _BIOMEDICAL_TERMS)
     is_ai = any(t in low for t in _AI_CS_TERMS)
@@ -193,8 +305,21 @@ def _deterministic_understand(question: str) -> StructuredQueryUnderstanding:
         ),
     )
 
+    intent = _classify_intent(low, comparator)
+    constraints = _extract_constraints(
+        question,
+        low,
+        target=target,
+        technique=technique,
+        comparator=comparator,
+        outcomes=outcomes,
+        profile=profile,
+    )
+
     return StructuredQueryUnderstanding(
         domain=domain,
+        intent=intent,
+        constraints=constraints,
         concepts=concepts,
         technique_or_intervention=technique,
         target_system_or_population=target,
@@ -211,9 +336,10 @@ async def understand_research_question(
     *,
     settings: Settings,
     user_pico: PicoBreakdown | None = None,
+    profile: ExecutionProfile = "quick",
 ) -> StructuredQueryUnderstanding:
     """Understand research question deterministically, refining with Gemini if configured."""
-    base = _deterministic_understand(question)
+    base = _deterministic_understand(question, profile=profile)
 
     if settings.gemini_api_key and (not base.technique_or_intervention or not base.outcomes):
         try:

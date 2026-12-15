@@ -1,11 +1,12 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
 from app.models.common import MongoDocumentModel, StrictModel, utc_now
 
 PicoSource = Literal["user", "ai_extracted", "uncertain"]
+ExecutionProfile = Literal["quick", "deep"]
 
 
 class PicoField(StrictModel):
@@ -100,9 +101,16 @@ class ResearchRunMetrics(StrictModel):
     chunks_indexed: int = 0
     passages_retrieved: int = 0
     claims_verified: int = 0
+    claims_repaired: int = 0
+    claims_removed: int = 0
+    iterations_executed: int = 1
+    model_calls: int = 0
     duration_ms: float = 0.0
     prompt_tokens: int = 0
     output_tokens: int = 0
+    total_tokens: int = 0
+    estimated_cost_usd: float = 0.0
+    tokens_measured: bool = False
 
 
 class ResearchSynthesisSummary(StrictModel):
@@ -133,6 +141,7 @@ class ResearchRunDocument(MongoDocumentModel):
     project_id: str | None = None
     question: str = Field(min_length=3, max_length=1000)
     domain: Literal["biomedical", "ai_cs", "interdisciplinary"] = "interdisciplinary"
+    execution_profile: ExecutionProfile = "quick"
     search_queries: list[str] = Field(default_factory=list)
     pico: PicoBreakdown = Field(default_factory=PicoBreakdown)
     status: Literal[
@@ -157,6 +166,10 @@ class ResearchRunDocument(MongoDocumentModel):
     stages: list[ResearchRunStageEvent] = Field(default_factory=list)
     paper_ids: list[str] = Field(default_factory=list)
     evidence_record_ids: list[str] = Field(default_factory=list)
+    current_iteration: int = 0
+    loop_termination_reason: str = ""
+    knowledge_gaps: list[str] = Field(default_factory=list)
+    execution_state: dict[str, Any] | None = None
     synthesis: ResearchSynthesisSummary | None = None
     error_message: str | None = None
     created_at: datetime = Field(default_factory=utc_now)

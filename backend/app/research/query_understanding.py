@@ -2,11 +2,10 @@ import logging
 import re
 from typing import Literal
 
-from google import genai
-from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
+from app.inference.gateway import InferenceRequest, get_inference_gateway
 from app.models.common import StrictModel
 from app.models.workspace import PicoBreakdown, PicoField
 from app.research.state import ExecutionProfile, ResearchConstraints, ResearchIntent
@@ -346,23 +345,24 @@ async def understand_research_question(
     )
     if settings.gemini_api_key and needs_llm:
         try:
-            client = genai.Client(api_key=settings.gemini_api_key)
-            resp = await client.aio.models.generate_content(
-                model=settings.gemini_model,
-                contents=(
-                    "Extract domain, intervention/technique, target system/population, "
-                    "explicit comparator (empty string if not stated—never invent one), "
-                    "outcomes, and 2 concise academic search queries for:\n"
-                    f"{question}"
-                ),
-                config=types.GenerateContentConfig(
-                    response_mime_type="application/json",
-                    response_schema=_GeminiQuerySchema,
+            gateway = get_inference_gateway(settings)
+            parsed, _ = await gateway.generate_structured(
+                InferenceRequest(
+                    task_type="query_understanding",
+                    prompt=(
+                        "Extract domain, intervention/technique, target system/population, "
+                        "explicit comparator (empty string if not stated—never invent one), "
+                        "outcomes, and 2 concise academic search queries for:\n"
+                        f"{question}"
+                    ),
                     temperature=0.0,
+                    max_output_tokens=512,
+                    deadline_sec=10.0,
+                    priority="interactive",
                 ),
+                response_schema=_GeminiQuerySchema,
             )
-            if resp.text:
-                parsed = _GeminiQuerySchema.model_validate_json(resp.text)
+            if True:
                 base.domain = parsed.domain
                 base.technique_or_intervention = (
                     parsed.technique_or_intervention or base.technique_or_intervention

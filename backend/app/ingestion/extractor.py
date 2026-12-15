@@ -1,10 +1,9 @@
 from typing import Literal, Protocol
 
-from google import genai
-from google.genai import types
 from pydantic import Field
 
 from app.core.config import Settings
+from app.inference.gateway import InferenceRequest, get_inference_gateway
 from app.models.common import StrictModel
 from app.models.condition import ExecutionConditionEnvelope
 from app.models.evidence import TokenUsage
@@ -62,9 +61,9 @@ class GeminiEvidenceExtractor:
     """Async structured extractor powered by the official `google-genai` Python SDK."""
 
     def __init__(self, settings: Settings) -> None:
+        self._settings = settings
         self.model_id = settings.gemini_model
-        self._api_key = settings.gemini_api_key
-        self._client = genai.Client(api_key=self._api_key) if self._api_key else None
+        self._gateway = get_inference_gateway(settings)
         self.last_token_usage = TokenUsage()
 
     async def extract(
@@ -74,7 +73,7 @@ class GeminiEvidenceExtractor:
         guarded_chunks_text: str,
     ) -> ExtractionBatchSchema:
         """Extract condition-anchored experimental records using Gemini structured JSON schema."""
-        if self._client is None:
+        if not self._gateway.enabled:
             raise RuntimeError("GEMINI_API_KEY is not configured for live extraction")
 
         prompt = (
@@ -83,31 +82,22 @@ class GeminiEvidenceExtractor:
             "experimental conditions and cited chunk_id:\n\n"
             f"{guarded_chunks_text}"
         )
-        config = types.GenerateContentConfig(
-            system_instruction=_EXTRACTION_SYSTEM_INSTRUCTION,
-            response_mime_type="application/json",
+        parsed, inf_resp = await self._gateway.generate_structured(
+            InferenceRequest(
+                task_type="structured_extraction",
+                prompt=prompt,
+                system_instruction=_EXTRACTION_SYSTEM_INSTRUCTION,
+                preferred_model=self.model_id,
+                temperature=0.0,
+                max_output_tokens=2048,
+                deadline_sec=30.0,
+                priority="background",
+            ),
             response_schema=ExtractionBatchSchema,
-            temperature=0.0,
         )
-        response = await self._client.aio.models.generate_content(
-            model=self.model_id,
-            contents=prompt,
-            config=config,
+        self.last_token_usage = TokenUsage(
+            input_tokens=inf_resp.prompt_tokens,
+            output_tokens=inf_resp.output_tokens,
+            total_tokens=inf_resp.prompt_tokens + inf_resp.output_tokens,
         )
-
-        usage_meta = getattr(response, "usage_metadata", None)
-        if usage_meta is not None:
-            in_tok = int(getattr(usage_meta, "prompt_token_count", 0) or 0)
-            out_tok = int(getattr(usage_meta, "candidates_token_count", 0) or 0)
-            tot_tok = int(getattr(usage_meta, "total_token_count", in_tok + out_tok) or 0)
-            self.last_token_usage = TokenUsage(
-                input_tokens=in_tok,
-                output_tokens=out_tok,
-                total_tokens=tot_tok,
-            )
-
-        if isinstance(response.parsed, ExtractionBatchSchema):
-            return response.parsed
-        if response.text:
-            return ExtractionBatchSchema.model_validate_json(response.text)
-        return ExtractionBatchSchema(items=[])
+        return parsed

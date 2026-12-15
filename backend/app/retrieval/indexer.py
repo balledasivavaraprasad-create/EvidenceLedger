@@ -7,6 +7,7 @@ from pydantic import Field
 
 from app.core.config import Settings
 from app.core.db import MongoDatabaseType
+from app.inference.cache import get_retrieval_cache
 from app.literature.models.records import PaperAccessRightsDocument
 from app.models.artifact import DocumentChunkDocument
 from app.models.common import StrictModel, utc_now
@@ -105,6 +106,7 @@ class VectorIndexingService:
         """Delete Pinecone vectors for a retracted/revoked paper and mark state revoked."""
         if self._pinecone.enabled:
             await self._pinecone.delete_by_paper(paper_id=paper_id, namespace=namespace)
+        get_retrieval_cache().invalidate_paper(paper_id)
         state_id = f"{namespace}:{paper_id}"
         await self._state_col.update_one(
             {"_id": state_id},
@@ -164,6 +166,7 @@ class VectorIndexingService:
         )
         if not emb_allowed:
             await self._pinecone.delete_by_paper(paper_id=paper.id, namespace=namespace)
+            get_retrieval_cache().invalidate_paper(paper.id)
             state = VectorIndexState(
                 _id=state_id,
                 paper_id=paper.id,

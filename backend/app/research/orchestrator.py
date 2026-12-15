@@ -596,11 +596,20 @@ class UnifiedResearchOrchestrator:
 
                             # 2c. Hybrid Retrieval + NeMo Passage Rail
                             papers_list: list[PaperDocument] = [i.paper for i in ranked_items]
-                            if iteration == 1 and self._vector_indexer._pinecone.enabled:  # noqa: SLF001
-                                limit = self._settings.research_max_candidate_papers
+                            if (
+                                iteration == 1
+                                and self._vector_indexer._pinecone.enabled  # noqa: SLF001
+                                and not (
+                                    state.execution_profile == "quick"
+                                    and plan.complexity == "simple"
+                                )
+                            ):
+                                bg_limit = 3 if state.execution_profile == "quick" else 6
 
                                 async def _bg_index(
-                                    items_to_index: list[UnifiedRankedPaper] = ranked_items[:limit],
+                                    items_to_index: list[UnifiedRankedPaper] = ranked_items[
+                                        :bg_limit
+                                    ],
                                 ) -> None:
                                     await asyncio.gather(
                                         *(
@@ -740,9 +749,10 @@ class UnifiedResearchOrchestrator:
                     terminal_status: Any = "completed"
                     if synthesis.insufficient_evidence:
                         terminal_status = "insufficient_evidence"
-                    elif not synthesis.ai_synthesis_available or (
-                        provider_failures
-                        and (len(synthesis.citations) < 3 or not state.coverage.sufficient)
+                    elif (
+                        not synthesis.ai_synthesis_available
+                        or not state.coverage.sufficient
+                        or (provider_failures and len(synthesis.citations) < 3)
                     ):
                         terminal_status = "partially_completed"
                     state.final_result_status = str(terminal_status)

@@ -8,6 +8,7 @@ from pydantic import Field
 
 from app.core.config import Settings
 from app.core.db import MongoDatabaseType
+from app.inference.cache import get_retrieval_cache
 from app.models.common import StrictModel
 from app.models.paper import PaperDocument
 from app.research.chunk_retriever import LocalPassageRetriever, RetrievedPassage
@@ -250,6 +251,44 @@ class HybridRetriever:
         paper_map = {p.id: p for p in papers if not p.retraction.is_retracted}
         paper_ids = list(paper_map.keys())
         namespace = resolve_server_namespace(is_public=is_public, owner_user_id=owner_user_id)
+        cache = get_retrieval_cache()
+        cache_key = cache.make_key(
+            layer="hybrid_retrieval",
+            owner_scope=namespace,
+            parts=[query.strip().lower(), profile, str(target_k), ",".join(sorted(paper_ids))],
+            model_version=self._settings.embedding_model_version,
+        )
+
+        async def _compute() -> HybridRetrievalResult:
+            return await self._retrieve_uncached(
+                query=query,
+                paper_map=paper_map,
+                paper_ids=paper_ids,
+                namespace=namespace,
+                target_k=target_k,
+                profile=profile,
+                t_start=t_start,
+            )
+
+        res, _hit = await cache.get_or_compute(
+            key=cache_key,
+            owner_scope=namespace,
+            paper_ids=set(paper_ids),
+            compute=_compute,
+        )
+        return res
+
+    async def _retrieve_uncached(
+        self,
+        *,
+        query: str,
+        paper_map: dict[str, PaperDocument],
+        paper_ids: list[str],
+        namespace: str,
+        target_k: int,
+        profile: Literal["quick", "deep"],
+        t_start: float,
+    ) -> HybridRetrievalResult:
         route = route_retrieval_strategy(
             query,
             profile=profile,

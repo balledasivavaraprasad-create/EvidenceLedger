@@ -1,14 +1,15 @@
 import asyncio
 import hashlib
 import logging
+from collections import OrderedDict
 from typing import Any, Literal, cast
 
-from google import genai
 from google.genai import types
 from pinecone import Pinecone
 from pydantic import Field
 
 from app.core.config import Settings
+from app.inference.gateway import get_inference_gateway
 from app.models.common import StrictModel
 from app.security.privacy import get_privacy_service
 
@@ -33,14 +34,13 @@ class EmbeddingService:
         pinecone_client: Any | None = None,
     ) -> None:
         self._settings = settings
-        self._genai = genai_client or (
-            genai.Client(api_key=settings.gemini_api_key) if settings.gemini_api_key else None
-        )
+        self._genai = genai_client or get_inference_gateway(settings)._client
         self._pc = pinecone_client or (
             Pinecone(api_key=settings.pinecone_api_key) if settings.pinecone_api_key else None
         )
-        self._dense_cache: dict[str, list[float]] = {}
-        self._sparse_cache: dict[str, SparseVector] = {}
+        self._dense_cache: OrderedDict[str, list[float]] = OrderedDict()
+        self._sparse_cache: OrderedDict[str, SparseVector] = OrderedDict()
+        self._cache_max = 512
 
     @property
     def dense_available(self) -> bool:
@@ -112,6 +112,9 @@ class EmbeddingService:
                 vec = self._validate_dimension([float(v) for v in emb.values])
                 key = self._cache_key("dense", self._settings.embedding_model, task_type, txt)
                 self._dense_cache[key] = vec
+                self._dense_cache.move_to_end(key)
+                while len(self._dense_cache) > self._cache_max:
+                    self._dense_cache.popitem(last=False)
                 results[idx] = vec
 
         return [results[i] for i in range(len(texts))]

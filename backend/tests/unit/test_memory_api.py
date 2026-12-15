@@ -1,4 +1,5 @@
 import secrets
+from typing import Any, cast
 
 from fastapi.testclient import TestClient
 
@@ -15,7 +16,7 @@ from tests.unit.test_memory_router_and_orchestrator import _StubMem0Provider
 def _build_test_client(user_id: str = "user-api-1") -> tuple[TestClient, MemoryOrchestrator]:
     app = create_app(init_db=False, settings=Settings(enable_memory=True, enable_mem0=True))
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     orch = MemoryOrchestrator(
         repo=repo,
         settings=Settings(enable_memory=True, enable_mem0=True),

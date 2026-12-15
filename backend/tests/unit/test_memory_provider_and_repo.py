@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -170,7 +170,7 @@ async def test_mem0_provider_degrades_gracefully_on_backend_failure() -> None:
 @pytest.mark.asyncio
 async def test_memory_repository_supersession_and_user_isolation() -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
 
     m1 = MemoryRecordDocument(
         memory_id="mem-1",

@@ -1,3 +1,5 @@
+from typing import Any, cast
+
 import pytest
 
 from app.core.config import Settings
@@ -79,9 +81,9 @@ async def test_continuity_revalidates_retractions_and_access_rights(
         pass
 
     orch = UnifiedResearchOrchestrator(
-        db=db,  # type: ignore[arg-type]
+        db=cast(Any, db),
         settings=settings,
-        registry=_DummyRegistry(),  # type: ignore[arg-type]
+        registry=cast(Any, _DummyRegistry()),
         http_client=_DummyHttp(),
     )
 

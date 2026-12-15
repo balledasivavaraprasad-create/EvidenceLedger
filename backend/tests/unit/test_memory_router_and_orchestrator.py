@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -145,7 +145,7 @@ def test_memory_router_labelled_evaluation_dataset() -> None:
 @pytest.mark.asyncio
 async def test_memory_orchestrator_consent_supersession_and_fast_skip() -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     provider = _StubMem0Provider()
     settings = Settings(enable_memory=True, enable_mem0=True)
     orch = MemoryOrchestrator(repo=repo, settings=settings, provider=provider)

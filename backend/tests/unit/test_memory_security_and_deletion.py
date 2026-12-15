@@ -1,4 +1,5 @@
 import secrets
+from typing import Any, cast
 
 import pytest
 
@@ -23,7 +24,7 @@ from tests.unit.test_memory_router_and_orchestrator import _StubMem0Provider
 )
 async def test_memory_poisoning_attacks_are_blocked(malicious_payload: str) -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     provider = _StubMem0Provider()
     orch = MemoryOrchestrator(
         repo=repo,
@@ -48,7 +49,7 @@ async def test_memory_poisoning_attacks_are_blocked(malicious_payload: str) -> N
 @pytest.mark.asyncio
 async def test_memory_pii_and_secrets_redacted_while_preserving_scientific_ids() -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     provider = _StubMem0Provider()
     orch = MemoryOrchestrator(
         repo=repo,
@@ -79,7 +80,7 @@ async def test_memory_pii_and_secrets_redacted_while_preserving_scientific_ids()
 @pytest.mark.asyncio
 async def test_cross_user_isolation_and_cascade_deletion() -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     provider = _StubMem0Provider()
     orch = MemoryOrchestrator(
         repo=repo,
@@ -145,7 +146,7 @@ async def test_cross_user_isolation_and_cascade_deletion() -> None:
 @pytest.mark.asyncio
 async def test_mem0_search_outage_falls_back_to_mongodb() -> None:
     db = _FakeDB()
-    repo = MemoryRepository(db)  # type: ignore[arg-type]
+    repo = MemoryRepository(cast(Any, db))
     provider = _StubMem0Provider(fail_search=True)
     orch = MemoryOrchestrator(
         repo=repo,

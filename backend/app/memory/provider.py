@@ -57,6 +57,8 @@ class MemoryProvider(Protocol):
 
     async def delete_all_user_memories(self, *, user_id: str) -> bool: ...
 
+    async def warmup(self) -> bool: ...
+
 
 class NullMemoryProvider:
     """Graceful no-op provider used when Mem0 is disabled or unconfigured."""
@@ -98,6 +100,9 @@ class NullMemoryProvider:
 
     async def delete_all_user_memories(self, *, user_id: str) -> bool:
         return True
+
+    async def warmup(self) -> bool:
+        return False
 
 
 class Mem0MemoryProvider:
@@ -173,6 +178,12 @@ class Mem0MemoryProvider:
             _LOGGER.warning("Mem0 initialization failed; falling back to MongoDB: %s", exc)
             return None
 
+    async def warmup(self) -> bool:
+        if not self.is_enabled:
+            return False
+        client = await asyncio.to_thread(self._get_client)
+        return client is not None
+
     async def add_memory(
         self,
         *,
@@ -182,7 +193,7 @@ class Mem0MemoryProvider:
         category: str,
         metadata: dict[str, Any] | None = None,
     ) -> str | None:
-        client = self._get_client()
+        client = await asyncio.to_thread(self._get_client)
         if client is None:
             return None
         payload_meta = {
@@ -200,7 +211,7 @@ class Mem0MemoryProvider:
                     metadata=payload_meta,
                     infer=False,
                 ),
-                timeout=self._settings.memory_provider_timeout_sec,
+                timeout=self._settings.memory_write_timeout_sec,
             )
             results = res.get("results", []) if isinstance(res, dict) else []
             if results and isinstance(results[0], dict):
@@ -218,7 +229,7 @@ class Mem0MemoryProvider:
         limit: int = 5,
         categories: list[str] | None = None,
     ) -> list[MemorySearchHit]:
-        client = self._get_client()
+        client = await asyncio.to_thread(self._get_client)
         if client is None:
             return []
         try:
@@ -226,8 +237,8 @@ class Mem0MemoryProvider:
                 asyncio.to_thread(
                     client.search,
                     query,
-                    user_id=user_id,
-                    limit=max(limit * 2, limit),
+                    top_k=max(limit * 2, limit),
+                    filters={"user_id": user_id},
                 ),
                 timeout=self._settings.memory_provider_timeout_sec,
             )
@@ -266,13 +277,13 @@ class Mem0MemoryProvider:
         return hits
 
     async def update_memory(self, *, mem0_id: str, content: str) -> bool:
-        client = self._get_client()
+        client = await asyncio.to_thread(self._get_client)
         if client is None or not mem0_id:
             return False
         try:
             await asyncio.wait_for(
-                asyncio.to_thread(client.update, mem0_id, content),
-                timeout=self._settings.memory_provider_timeout_sec,
+                asyncio.to_thread(client.update, mem0_id, text=content),
+                timeout=self._settings.memory_write_timeout_sec,
             )
             return True
         except Exception as exc:  # noqa: BLE001
@@ -280,13 +291,13 @@ class Mem0MemoryProvider:
             return False
 
     async def delete_memory(self, *, mem0_id: str) -> bool:
-        client = self._get_client()
+        client = await asyncio.to_thread(self._get_client)
         if client is None or not mem0_id:
             return False
         try:
             await asyncio.wait_for(
                 asyncio.to_thread(client.delete, mem0_id),
-                timeout=self._settings.memory_provider_timeout_sec,
+                timeout=self._settings.memory_write_timeout_sec,
             )
             return True
         except Exception as exc:  # noqa: BLE001
@@ -294,13 +305,13 @@ class Mem0MemoryProvider:
             return False
 
     async def delete_all_user_memories(self, *, user_id: str) -> bool:
-        client = self._get_client()
+        client = await asyncio.to_thread(self._get_client)
         if client is None:
             return True
         try:
             await asyncio.wait_for(
                 asyncio.to_thread(client.delete_all, user_id=user_id),
-                timeout=self._settings.memory_provider_timeout_sec * 2,
+                timeout=self._settings.memory_write_timeout_sec,
             )
             return True
         except Exception as exc:  # noqa: BLE001
@@ -317,6 +328,7 @@ def _cached_mem0_provider(
     mem0_namespace: str,
     history_db_path: str,
     timeout_sec: float,
+    write_timeout_sec: float,
     gemini_api_key: str,
     pinecone_api_key: str,
 ) -> Mem0MemoryProvider:
@@ -330,6 +342,7 @@ def _cached_mem0_provider(
         mem0_pinecone_namespace=mem0_namespace,
         mem0_history_db_path=history_db_path,
         memory_provider_timeout_sec=timeout_sec,
+        memory_write_timeout_sec=write_timeout_sec,
         gemini_api_key=gemini_api_key,
         pinecone_api_key=pinecone_api_key,
     )
@@ -350,6 +363,7 @@ def build_memory_provider(settings: Settings) -> MemoryProvider:
         settings.mem0_pinecone_namespace,
         settings.mem0_history_db_path,
         settings.memory_provider_timeout_sec,
+        settings.memory_write_timeout_sec,
         settings.gemini_api_key,
         settings.pinecone_api_key,
     )

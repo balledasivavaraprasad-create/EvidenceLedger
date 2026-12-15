@@ -103,7 +103,8 @@ class Settings(BaseSettings):
     memory_max_retrieved_items: int = Field(default=5, ge=1, le=20)
     memory_max_context_tokens: int = Field(default=450, ge=100, le=2000)
     memory_default_ttl_days: int = Field(default=180, ge=1, le=3650)
-    memory_provider_timeout_sec: float = Field(default=2.5, ge=0.2, le=15.0)
+    memory_provider_timeout_sec: float = Field(default=6.0, ge=0.2, le=15.0)
+    memory_write_timeout_sec: float = Field(default=10.0, ge=0.5, le=30.0)
 
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None

@@ -51,6 +51,7 @@ async def test_ensure_indexes_creates_indexes_on_all_five_collections() -> None:
         "watchlist_events",
         "projects",
         "research_runs",
+        "research_checkpoints",
         "paper_sources",
         "paper_access_rights",
         "paper_fulltexts",

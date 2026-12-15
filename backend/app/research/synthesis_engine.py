@@ -3,10 +3,11 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
-from app.ingestion.guardrails import sanitize_untrusted_text_block
-from app.models.artifact import DocumentChunkDocument
 from app.models.workspace import ResearchCitation, ResearchRunMetrics, ResearchSynthesisSummary
 from app.research.chunk_retriever import RetrievedPassage
+from app.research.claim_verifier import verify_claims_and_repair
+from app.research.context_assembler import ContextAssembler, TokenBudgetManager
+from app.research.state import ClaimVerificationOutcome, ExecutionProfile, ResearchPlan
 
 _SYNTHESIS_SYSTEM_INSTRUCTION = (
     "You are a scientific research synthesis assistant for EvidenceLedger. "
@@ -85,36 +86,44 @@ def verify_and_build_citations(
     return supporting, contradictory, citations, verified_claims
 
 
-async def synthesize_grounded_report(
+async def synthesize_and_verify(
     *,
     question: str,
     passages: list[RetrievedPassage],
     metrics: ResearchRunMetrics,
     provider_failures: list[str],
     settings: Settings,
-) -> ResearchSynthesisSummary:
-    """Synthesize a cited research report via Gemini, or report exact missing evidence/creds."""
+    plan: ResearchPlan | None = None,
+    budget_manager: TokenBudgetManager | None = None,
+    profile: ExecutionProfile = "quick",
+) -> tuple[ResearchSynthesisSummary, list[ClaimVerificationOutcome], int, int]:
+    """Synthesize via ContextAssembler + TokenBudgetManager and run claim verification/repair.
+
+    Returns `(summary, verification_outcomes, repair_attempts, context_tokens_estimated)`.
+    """
     if not passages:
-        return ResearchSynthesisSummary(
-            research_summary=(
-                "No matching scientific passages were retrieved for this question across "
-                "available local or external literature sources."
+        return (
+            ResearchSynthesisSummary(
+                research_summary=(
+                    "No matching scientific passages were retrieved for this question across "
+                    "available local or external literature sources."
+                ),
+                limitations=[
+                    "Insufficient evidence: 0 relevant passages retrieved from permitted sources."
+                ],
+                insufficient_evidence=True,
+                ai_synthesis_available=bool(settings.gemini_api_key),
+                missing_credentials=[] if settings.gemini_api_key else ["GEMINI_API_KEY"],
+                provider_failures=provider_failures,
+                metrics=metrics,
+                summary_note="Insufficient evidence to generate a scientific answer.",
             ),
-            limitations=[
-                "Insufficient evidence: 0 relevant passages retrieved from permitted sources."
-            ],
-            insufficient_evidence=True,
-            ai_synthesis_available=bool(settings.gemini_api_key),
-            missing_credentials=[] if settings.gemini_api_key else ["GEMINI_API_KEY"],
-            provider_failures=provider_failures,
-            metrics=metrics,
-            summary_note="Insufficient evidence to generate a scientific answer.",
+            [],
+            0,
+            0,
         )
 
-    passage_map = {p.passage_id: p for p in passages}
-
     if not settings.gemini_api_key:
-        # Honest non-fabricated fallback: preserve discovered citations & chunks without AI summary
         citations: list[ResearchCitation] = []
         seen_papers: set[str] = set()
         for p in passages[:10]:
@@ -139,55 +148,45 @@ async def synthesize_grounded_report(
                     verification_status="extracted",
                 )
             )
-        return ResearchSynthesisSummary(
-            research_summary=(
-                f"Discovered {metrics.papers_discovered} paper(s) and indexed "
-                f"{metrics.chunks_indexed} full-text chunk(s), but AI synthesis is unavailable "
-                "because GEMINI_API_KEY is not configured in the backend environment."
+        return (
+            ResearchSynthesisSummary(
+                research_summary=(
+                    f"Discovered {metrics.papers_discovered} paper(s) and indexed "
+                    f"{metrics.chunks_indexed} full-text chunk(s), but AI synthesis is unavailable "
+                    "because GEMINI_API_KEY is not configured in the backend environment."
+                ),
+                limitations=[
+                    "GEMINI_API_KEY is missing from backend runtime; narrative synthesis skipped."
+                ],
+                citations=citations,
+                insufficient_evidence=False,
+                ai_synthesis_available=False,
+                missing_credentials=["GEMINI_API_KEY"],
+                provider_failures=provider_failures,
+                metrics=metrics,
+                summary_note="Literature retrieved; configure GEMINI_API_KEY to enable synthesis.",
             ),
-            limitations=[
-                "GEMINI_API_KEY is missing from backend runtime; narrative synthesis skipped."
-            ],
-            citations=citations,
-            insufficient_evidence=False,
-            ai_synthesis_available=False,
-            missing_credentials=["GEMINI_API_KEY"],
-            provider_failures=provider_failures,
-            metrics=metrics,
-            summary_note="Literature retrieved; configure GEMINI_API_KEY to enable synthesis.",
+            [],
+            0,
+            0,
         )
 
-    context_blocks = []
-    for p in passages:
-        guarded = sanitize_untrusted_text_block(
-            DocumentChunkDocument(
-                _id=p.passage_id,
-                paper_id=p.paper_id,
-                artifact_id=p.paper_id,
-                chunk_index=0,
-                kind="abstract" if p.evidence_type == "abstract" else "section_text",
-                page_number=p.page_number or 1,
-                text=p.text[:1400],
-                char_offset_start=0,
-                char_offset_end=len(p.text[:1400]),
-            )
-        )
-        context_blocks.append(
-            f"[passage_id={p.passage_id} | type={p.evidence_type} | title={p.paper_title} | "
-            f"doi={p.doi or 'n/a'} | section={p.section or 'n/a'}]\n{guarded}"
-        )
-
-    prompt = (
-        f"Research Question: {question}\n\n"
-        "Synthesize an evidence-grounded scientific report using ONLY the passages below. "
-        "Explicitly distinguish abstract-only evidence from full-text evidence in limitations.\n\n"
-        + "\n\n".join(context_blocks)
+    budgets = budget_manager or TokenBudgetManager(
+        max_context_tokens=12000 if profile == "deep" else 6000
+    )
+    assembler = ContextAssembler()
+    assembled = assembler.assemble(
+        question=question,
+        plan=plan,
+        passages=passages,
+        budget_manager=budgets,
+        profile=profile,
     )
 
     client = genai.Client(api_key=settings.gemini_api_key)
     response = await client.aio.models.generate_content(
         model=settings.gemini_model,
-        contents=prompt,
+        contents=assembled.prompt,
         config=types.GenerateContentConfig(
             system_instruction=_SYNTHESIS_SYSTEM_INSTRUCTION,
             response_mime_type="application/json",
@@ -196,18 +195,41 @@ async def synthesize_grounded_report(
         ),
     )
 
-    if response.usage_metadata is not None:
-        metrics.prompt_tokens = response.usage_metadata.prompt_token_count or 0
-        metrics.output_tokens = response.usage_metadata.candidates_token_count or 0
-
+    measured_prompt = (
+        response.usage_metadata.prompt_token_count if response.usage_metadata else None
+    )
+    measured_output = (
+        response.usage_metadata.candidates_token_count if response.usage_metadata else None
+    )
     if not response.text:
         raise RuntimeError("Gemini returned empty synthesis response")
 
-    report = _GeminiSynthesisReportSchema.model_validate_json(response.text)
-    supporting, contradictory, citations, verified_claims = verify_and_build_citations(
-        report.claims, passage_map
+    budgets.record_call(
+        prompt_text=assembled.prompt,
+        output_text=response.text,
+        measured_prompt_tokens=measured_prompt,
+        measured_output_tokens=measured_output,
     )
-    metrics.claims_verified = verified_claims
+    metrics.prompt_tokens = budgets.usage.prompt_tokens
+    metrics.output_tokens = budgets.usage.output_tokens
+    metrics.total_tokens = budgets.usage.total_tokens
+    metrics.model_calls = budgets.usage.model_calls
+    metrics.estimated_cost_usd = budgets.usage.estimated_cost_usd
+    metrics.tokens_measured = budgets.usage.measured
+
+    report = _GeminiSynthesisReportSchema.model_validate_json(response.text)
+    raw_claims = [
+        (c.claim_text, c.stance, c.cited_passage_ids) for c in report.claims
+    ]
+    supporting, contradictory, citations, outcomes, repairs = verify_claims_and_repair(
+        raw_claims,
+        assembled.selected_passages or passages,
+        max_repairs=2,
+    )
+    removed_count = sum(1 for o in outcomes if o.status == "removed")
+    metrics.claims_verified = sum(1 for o in outcomes if o.status in {"supported", "repaired"})
+    metrics.claims_repaired = repairs
+    metrics.claims_removed = removed_count
 
     limitations = list(report.limitations)
     if metrics.abstract_only_count > 0:
@@ -215,14 +237,19 @@ async def synthesize_grounded_report(
             f"{metrics.abstract_only_count} included paper(s) only provided abstracts or lacked "
             "open-access permissions; methods/results were not inspected beyond abstracts."
         )
+    if removed_count > 0:
+        limitations.append(
+            f"{removed_count} ungrounded claim(s) were removed during numerical/condition "
+            "citation verification."
+        )
 
-    return ResearchSynthesisSummary(
+    summary = ResearchSynthesisSummary(
         research_summary=report.research_summary,
-        key_findings=report.key_findings or supporting,
+        key_findings=supporting or report.key_findings,
         evidence_comparison=report.evidence_comparison,
         quantitative_results=report.quantitative_results,
         methodology=report.methodology,
-        supporting_findings=supporting or report.key_findings,
+        supporting_findings=supporting,
         contradictory_findings=contradictory,
         limitations=limitations,
         research_gaps=report.research_gaps,
@@ -232,5 +259,25 @@ async def synthesize_grounded_report(
         missing_credentials=[],
         provider_failures=provider_failures,
         metrics=metrics,
-        summary_note="Grounded synthesis generated and citation-verified against passages.",
+        summary_note="Grounded synthesis generated and claim-verified against passages.",
     )
+    return summary, outcomes, repairs, assembled.context_tokens_estimated
+
+
+async def synthesize_grounded_report(
+    *,
+    question: str,
+    passages: list[RetrievedPassage],
+    metrics: ResearchRunMetrics,
+    provider_failures: list[str],
+    settings: Settings,
+) -> ResearchSynthesisSummary:
+    """Backward-compatible wrapper returning only `ResearchSynthesisSummary`."""
+    summary, _, _, _ = await synthesize_and_verify(
+        question=question,
+        passages=passages,
+        metrics=metrics,
+        provider_failures=provider_failures,
+        settings=settings,
+    )
+    return summary

@@ -1,6 +1,8 @@
 import asyncio
+import contextlib
 import logging
 import time
+from collections.abc import Generator
 from typing import Any
 
 from app.core.config import Settings
@@ -29,9 +31,17 @@ from app.repositories.literature import LiteratureRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.search import SearchRepository
 from app.repositories.workspaces import WorkspaceRepository
-from app.research.chunk_retriever import LocalPassageRetriever
+from app.research.chunk_retriever import LocalPassageRetriever, RetrievedPassage
+from app.research.context_assembler import TokenBudgetManager
+from app.research.coverage import EvidenceCoverageEvaluator, _normalize_query
+from app.research.planner import build_research_plan
 from app.research.query_understanding import understand_research_question
-from app.research.synthesis_engine import synthesize_grounded_report
+from app.research.state import (
+    ExecutionBudgets,
+    ResearchExecutionState,
+    ToolExecutionRecord,
+)
+from app.research.synthesis_engine import synthesize_and_verify
 from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.indexer import VectorIndexingService
 from app.security.guardrails import get_guardrails_service
@@ -40,9 +50,9 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class UnifiedResearchOrchestrator:
-    """Durable multi-stage research workflow connecting query understanding, 7-provider
-    literature discovery, rights-gated full-text retrieval, BM25 chunk retrieval,
-    Gemini synthesis, and claim-level citation verification.
+    """Durable, bounded research harness connecting query understanding, 7-provider
+    literature discovery, rights-gated full-text retrieval, hybrid retrieval,
+    context assembly, Gemini synthesis, and claim-level verification + repair.
     """
 
     def __init__(
@@ -94,10 +104,20 @@ class UnifiedResearchOrchestrator:
             settings=settings,
             bm25=self._passage_retriever,
         )
+        self._coverage_eval = EvidenceCoverageEvaluator()
+
+    @contextlib.contextmanager
+    def _span(self, name: str, **attrs: str) -> Generator[str]:
+        if self._telemetry is not None:
+            with self._telemetry.span(name, attributes=attrs) as tid:
+                yield tid
+        else:
+            yield ""
 
     async def _append_stage(
         self,
         run: ResearchRunDocument,
+        state: ResearchExecutionState,
         *,
         status: Any,
         step_key: Any,
@@ -106,9 +126,11 @@ class UnifiedResearchOrchestrator:
         stage_status: Any = "completed",
         extra_updates: dict[str, Any] | None = None,
     ) -> bool:
-        """Persist stage transition; returns False if caller cancelled the run."""
+        """Persist stage transition & checkpoint; returns False if caller cancelled."""
         latest = await self._workspace_repo.get_run_for_owner(run.id, run.owner_user_id)
         if latest is not None and latest.status == "cancelled":
+            state.cancellation_requested = True
+            state.loop_termination_reason = "user_cancelled"
             return False
 
         run.stages.append(
@@ -120,14 +142,42 @@ class UnifiedResearchOrchestrator:
                 detail=detail,
             )
         )
+        state.current_stage = str(status)
+        state.checkpoint_version += 1
         updates: dict[str, Any] = {
             "status": status,
             "stages": [s.model_dump(mode="python") for s in run.stages],
         }
         if extra_updates:
             updates.update(extra_updates)
-        await self._workspace_repo.update_run_for_owner(run.id, run.owner_user_id, updates)
+        await self._workspace_repo.save_checkpoint(
+            run.id, run.owner_user_id, state, extra_fields=updates
+        )
         return True
+
+    def _init_or_restore_state(self, run: ResearchRunDocument) -> ResearchExecutionState:
+        if run.execution_state:
+            try:
+                restored = ResearchExecutionState.model_validate(run.execution_state)
+                restored.attempt_count = run.attempt_count
+                return restored
+            except Exception:
+                _LOGGER.warning("Failed to restore checkpoint for run=%s; starting fresh", run.id)
+        budgets = ExecutionBudgets.for_profile(
+            run.execution_profile,
+            deadline_sec=self._settings.research_execution_timeout_sec,
+            max_fulltext_downloads=self._settings.research_max_fulltext_downloads,
+        )
+        return ResearchExecutionState(
+            run_id=run.id,
+            owner_user_id=run.owner_user_id,
+            original_question=run.question,
+            domain=run.domain,
+            execution_profile=run.execution_profile,
+            search_queries=list(run.search_queries),
+            budgets=budgets,
+            attempt_count=run.attempt_count,
+        )
 
     async def execute_run(
         self,
@@ -135,327 +185,493 @@ class UnifiedResearchOrchestrator:
         *,
         user_pico: PicoBreakdown | None = None,
     ) -> ResearchRunDocument:
-        """Execute full research lifecycle inside configured execution timeout."""
+        """Execute bounded, checkpointed research lifecycle inside execution deadline."""
         started = time.monotonic()
         metrics = ResearchRunMetrics()
         provider_failures: list[str] = []
+        state = self._init_or_restore_state(run)
+        budget_mgr = TokenBudgetManager(max_context_tokens=state.budgets.max_context_tokens)
 
         try:
-            async with asyncio.timeout(self._settings.research_execution_timeout_sec):
-                guardrails = get_guardrails_service()
-                safe_question, input_decisions = await guardrails.evaluate_input_runtime(
-                    run.question
-                )
-                for dec in input_decisions:
-                    _LOGGER.info(
-                        "Security policy decision run=%s policy=%s stage=%s action=%s code=%s",
-                        run.id,
-                        dec.policy_id,
-                        dec.stage,
-                        dec.action,
-                        dec.reason_code,
+            with self._span(
+                "research_run",
+                run_id=run.id,
+                profile=state.execution_profile,
+            ):
+                async with asyncio.timeout(state.budgets.deadline_sec):
+                    guardrails = get_guardrails_service()
+                    safe_question, input_decisions = await guardrails.evaluate_input_runtime(
+                        run.question
                     )
-                blocked_input = next((d for d in input_decisions if d.blocked), None)
-                if blocked_input is not None:
-                    summary = ResearchSynthesisSummary(
-                        research_summary=(
-                            "Research execution blocked by security policy "
-                            f"({blocked_input.reason_code})."
+                    state.sanitized_question = safe_question
+                    state.security_decisions.extend(
+                        [
+                            {
+                                "policy_id": d.policy_id,
+                                "stage": d.stage,
+                                "action": d.action,
+                                "reason_code": d.reason_code,
+                            }
+                            for d in input_decisions
+                        ]
+                    )
+                    blocked_input = next((d for d in input_decisions if d.blocked), None)
+                    if blocked_input is not None:
+                        state.loop_termination_reason = "security_policy_blocked"
+                        summary = ResearchSynthesisSummary(
+                            research_summary=(
+                                "Research execution blocked by security policy "
+                                f"({blocked_input.reason_code})."
+                            ),
+                            limitations=[
+                                f"Security policy blocked input: {blocked_input.reason_code}"
+                            ],
+                            insufficient_evidence=False,
+                            ai_synthesis_available=False,
+                            metrics=metrics,
+                            summary_note="Request rejected by input security policy.",
+                        )
+                        await self._workspace_repo.save_checkpoint(
+                            run.id,
+                            run.owner_user_id,
+                            state,
+                            extra_fields={
+                                "status": "failed",
+                                "error_message": (
+                                    f"Security policy blocked request: {blocked_input.reason_code}"
+                                ),
+                                "synthesis": summary.model_dump(mode="python"),
+                                "completed_at": utc_now(),
+                            },
+                        )
+                        return run
+
+                    # 1. Query Understanding & Research Planning
+                    with self._span("understanding_and_planning", run_id=run.id):
+                        understanding = await understand_research_question(
+                            safe_question,
+                            settings=self._settings,
+                            user_pico=user_pico,
+                            profile=state.execution_profile,
+                        )
+                        search_queries = understanding.search_queries[
+                            : self._settings.research_max_search_variants
+                        ]
+                        plan = build_research_plan(
+                            understanding, profile=state.execution_profile
+                        )
+                        state.domain = understanding.domain
+                        state.intent = understanding.intent
+                        state.constraints = understanding.constraints
+                        state.plan = plan
+                        state.search_queries = search_queries
+
+                    if not await self._append_stage(
+                        run,
+                        state,
+                        status="understanding_query",
+                        step_key="understanding_query",
+                        label="Understanding research question",
+                        detail=(
+                            f"Domain={understanding.domain}; intent={understanding.intent}; "
+                            f"plan={plan.complexity} ({len(plan.dimensions)} dimension(s))"
                         ),
-                        limitations=[f"Security policy blocked input: {blocked_input.reason_code}"],
-                        insufficient_evidence=False,
-                        ai_synthesis_available=False,
-                        metrics=metrics,
-                        summary_note="Request rejected by input security policy.",
-                    )
-                    await self._workspace_repo.update_run_for_owner(
-                        run.id,
-                        run.owner_user_id,
-                        {
-                            "status": "failed",
-                            "error_message": (
-                                f"Security policy blocked request: {blocked_input.reason_code}"
-                            ),
-                            "synthesis": summary.model_dump(mode="python"),
-                            "completed_at": utc_now(),
+                        extra_updates={
+                            "domain": understanding.domain,
+                            "search_queries": search_queries,
+                            "pico": understanding.pico.model_dump(mode="python"),
                         },
-                    )
-                    return run
-
-                # 1. Query Understanding (on Presidio-sanitized question)
-                understanding = await understand_research_question(
-                    safe_question, settings=self._settings, user_pico=user_pico
-                )
-                search_queries = understanding.search_queries[
-                    : self._settings.research_max_search_variants
-                ]
-                if not await self._append_stage(
-                    run,
-                    status="understanding_query",
-                    step_key="understanding_query",
-                    label="Understanding research question",
-                    detail=(
-                        f"Domain={understanding.domain}; "
-                        f"concepts={', '.join(understanding.concepts[:6]) or 'n/a'}"
-                    ),
-                    extra_updates={
-                        "domain": understanding.domain,
-                        "search_queries": search_queries,
-                        "pico": understanding.pico.model_dump(mode="python"),
-                    },
-                ):
-                    return run
-
-                # 2. Local + External Federated Literature Discovery
-                local_papers, _ = await self._search_repo.search_papers(
-                    query=search_queries[0], limit=10
-                )
-                discovered_map: dict[str, UnifiedRankedPaper] = {}
-                duplicates_removed = 0
-                raw_candidates = len(local_papers)
-
-                # Run external search whenever local corpus has < 5 matching papers (or empty)
-                if len(local_papers) < 5:
-                    for sq in search_queries:
-                        res = await self._lit_search.search(
-                            LiteratureSearchRequest(query=sq, limit=12),
-                            owner_user_id=run.owner_user_id,
-                        )
-                        raw_candidates += res.total_results
-                        for f in res.provider_failures:
-                            msg = f"{f.provider}: {f.error_type}"
-                            if msg not in provider_failures:
-                                provider_failures.append(msg)
-                        for item in res.items:
-                            if item.paper.id in discovered_map:
-                                duplicates_removed += 1
-                            else:
-                                discovered_map[item.paper.id] = item
-
-                # Include any local papers not already in external results
-                for lp in local_papers:
-                    if lp.id not in discovered_map:
-                        rights = await self._lit_repo.get_access_rights(
-                            lp.id
-                        ) or PaperAccessRightsDocument(paper_id=lp.id)
-                        discovered_map[lp.id] = UnifiedRankedPaper(
-                            paper=lp,
-                            access_rights=rights,
-                            relevance_score=5.0,
-                            ranking_reasons=["local_corpus"],
-                        )
-
-                ranked_items = sorted(
-                    discovered_map.values(),
-                    key=lambda x: x.relevance_score,
-                    reverse=True,
-                )[: self._settings.research_max_candidate_papers]
-                metrics.papers_discovered = len(discovered_map)
-                metrics.duplicates_removed = duplicates_removed
-                metrics.papers_shortlisted = len(ranked_items)
-
-                if not await self._append_stage(
-                    run,
-                    status="searching_literature",
-                    step_key="searching_literature",
-                    label="Searching scientific databases",
-                    detail=(
-                        f"Discovered {metrics.papers_discovered} unique paper(s) across "
-                        f"query variants (duplicates suppressed: {duplicates_removed})"
-                    ),
-                    extra_updates={"paper_ids": [i.paper.id for i in ranked_items]},
-                ):
-                    return run
-
-                # Handle total external failure when 0 papers found
-                if not ranked_items and provider_failures:
-                    summary = ResearchSynthesisSummary(
-                        research_summary="All queried scientific literature providers failed.",
-                        limitations=provider_failures,
-                        insufficient_evidence=True,
-                        ai_synthesis_available=bool(self._settings.gemini_api_key),
-                        provider_failures=provider_failures,
-                        metrics=metrics,
-                        summary_note="Technical provider failure prevented literature discovery.",
-                    )
-                    await self._workspace_repo.update_run_for_owner(
-                        run.id,
-                        run.owner_user_id,
-                        {
-                            "status": "failed",
-                            "error_message": "; ".join(provider_failures),
-                            "synthesis": summary.model_dump(mode="python"),
-                            "completed_at": utc_now(),
-                        },
-                    )
-                    return run
-
-                # 3. Access Resolution & Permitted Full-Text Retrieval
-                oa_permitted: list[UnifiedRankedPaper] = []
-                for item in ranked_items:
-                    metrics.access_resolved += 1
-                    st = item.access_rights.access_status
-                    if (
-                        item.access_rights.tdm_permitted == "allowed"
-                        and item.access_rights.storage_permitted == "allowed"
-                        and item.access_rights.fulltext_url
                     ):
-                        oa_permitted.append(item)
-                    elif st == "abstract_only":
-                        metrics.abstract_only_count += 1
-                    elif st in {"restricted", "licensed_access"}:
-                        metrics.restricted_count += 1
+                        return run
 
-                if not await self._append_stage(
-                    run,
-                    status="resolving_access",
-                    step_key="resolving_access",
-                    label="Resolving full-text access & licenses",
-                    detail=(
-                        f"{len(oa_permitted)} permitted OA full-text candidate(s), "
-                        f"{metrics.abstract_only_count} abstract-only, "
-                        f"{metrics.restricted_count} restricted"
-                    ),
-                ):
-                    return run
+                    # 2. Bounded Iterative Discovery & Retrieval Loop
+                    discovered_map: dict[str, UnifiedRankedPaper] = {}
+                    duplicates_removed = 0
+                    passages: list[RetrievedPassage] = []
+                    executed_norm: set[str] = {_normalize_query(q) for q in state.executed_queries}
 
-                # Retrieve up to configured full-text budget sequentially/bounded
-                for item in oa_permitted[: self._settings.research_max_fulltext_downloads]:
-                    existing_chunks = await self._lit_repo.count_chunks_for_paper(item.paper.id)
-                    if existing_chunks > 0:
-                        metrics.fulltext_retrieved += 1
-                        metrics.chunks_indexed += existing_chunks
-                        continue
-                    job = LiteratureIngestionJobDocument(
-                        idempotency_key=f"run:{run.id}:{item.paper.id}",
-                        owner_user_id=run.owner_user_id,
-                        paper_id=item.paper.id,
-                        source_provider=item.access_rights.retrieval_method,
-                    )
-                    saved_job, _ = await self._lit_repo.create_or_get_job(job)
-                    done_job = await self._fulltext_svc.execute_job(
-                        job=saved_job,
-                        paper=item.paper,
-                        access_rights=item.access_rights,
-                        run_rag_extraction=False,
-                    )
-                    if done_job.status == "completed":
-                        metrics.fulltext_retrieved += 1
-                        metrics.chunks_indexed += done_job.chunks_created
-
-                if not await self._append_stage(
-                    run,
-                    status="retrieving_documents",
-                    step_key="retrieving_documents",
-                    label="Retrieving & indexing permitted full text",
-                    detail=(
-                        f"Processed {metrics.fulltext_retrieved} full-text document(s) "
-                        f"({metrics.chunks_indexed} coordinate chunks)"
-                    ),
-                ):
-                    return run
-
-                # 4. Schedule background Pinecone indexing for newly discovered permitted papers
-                #    so the live query path stays fast while BM25 + Pinecone search immediately.
-                papers_list: list[PaperDocument] = [i.paper for i in ranked_items]
-                if self._vector_indexer._pinecone.enabled:  # noqa: SLF001
-                    limit = self._settings.research_max_candidate_papers
-
-                    async def _bg_index() -> None:
-                        await asyncio.gather(
-                            *(
-                                self._vector_indexer.index_paper(
-                                    paper=item.paper,
-                                    access_rights=item.access_rights,
-                                    is_public=True,
+                    # Restore candidate papers if resuming from a checkpoint
+                    if state.candidate_paper_ids:
+                        for pid in state.candidate_paper_ids:
+                            p_doc = await self._paper_repo.get_by_id(pid)
+                            if p_doc is not None:
+                                rights = await self._lit_repo.get_access_rights(
+                                    pid
+                                ) or PaperAccessRightsDocument(paper_id=pid)
+                                discovered_map[pid] = UnifiedRankedPaper(
+                                    paper=p_doc,
+                                    access_rights=rights,
+                                    relevance_score=5.0,
+                                    ranking_reasons=["checkpoint_restored"],
                                 )
-                                for item in ranked_items[:limit]
-                            ),
-                            return_exceptions=True,
+
+                    pending_queries = [
+                        q for q in search_queries if _normalize_query(q) not in executed_norm
+                    ]
+                    if not pending_queries and not discovered_map:
+                        pending_queries = list(search_queries)
+
+                    max_iters = state.budgets.max_iterations
+                    for iteration in range(1, max_iters + 1):
+                        if state.budgets.remaining_iterations <= 0:
+                            state.loop_termination_reason = "iteration_budget_exhausted"
+                            break
+
+                        state.current_iteration = iteration
+                        state.budgets.remaining_iterations -= 1
+
+                        with self._span(
+                            f"research_iteration_{iteration}",
+                            run_id=run.id,
+                            iteration=str(iteration),
+                        ):
+                            # 2a. Local + External Literature Discovery
+                            if iteration == 1 and not discovered_map:
+                                local_papers, _ = await self._search_repo.search_papers(
+                                    query=search_queries[0], limit=10
+                                )
+                                if len(local_papers) < 5:
+                                    for sq in pending_queries:
+                                        if state.budgets.remaining_provider_calls <= 0:
+                                            break
+                                        t_tool = time.perf_counter()
+                                        res = await self._lit_search.search(
+                                            LiteratureSearchRequest(query=sq, limit=12),
+                                            owner_user_id=run.owner_user_id,
+                                        )
+                                        state.budgets.remaining_provider_calls -= 1
+                                        state.executed_queries.append(sq)
+                                        executed_norm.add(_normalize_query(sq))
+                                        state.tool_records.append(
+                                            ToolExecutionRecord(
+                                                tool_id="search_literature",
+                                                iteration=iteration,
+                                                status="success",
+                                                duration_ms=round(
+                                                    (time.perf_counter() - t_tool) * 1000, 2
+                                                ),
+                                                items_returned=len(res.items),
+                                            )
+                                        )
+                                        for f in res.provider_failures:
+                                            msg = f"{f.provider}: {f.error_type}"
+                                            if msg not in provider_failures:
+                                                provider_failures.append(msg)
+                                        for item in res.items:
+                                            if item.paper.id in discovered_map:
+                                                duplicates_removed += 1
+                                            else:
+                                                discovered_map[item.paper.id] = item
+                                for lp in local_papers:
+                                    if lp.id not in discovered_map:
+                                        rights = await self._lit_repo.get_access_rights(
+                                            lp.id
+                                        ) or PaperAccessRightsDocument(paper_id=lp.id)
+                                        discovered_map[lp.id] = UnifiedRankedPaper(
+                                            paper=lp,
+                                            access_rights=rights,
+                                            relevance_score=5.0,
+                                            ranking_reasons=["local_corpus"],
+                                        )
+                            elif iteration > 1 and pending_queries:
+                                for sq in pending_queries:
+                                    if state.budgets.remaining_provider_calls <= 0:
+                                        break
+                                    t_tool = time.perf_counter()
+                                    res = await self._lit_search.search(
+                                        LiteratureSearchRequest(query=sq, limit=8),
+                                        owner_user_id=run.owner_user_id,
+                                    )
+                                    state.budgets.remaining_provider_calls -= 1
+                                    state.executed_queries.append(sq)
+                                    executed_norm.add(_normalize_query(sq))
+                                    state.tool_records.append(
+                                        ToolExecutionRecord(
+                                            tool_id="search_literature",
+                                            iteration=iteration,
+                                            status="success",
+                                            duration_ms=round(
+                                                (time.perf_counter() - t_tool) * 1000, 2
+                                            ),
+                                            items_returned=len(res.items),
+                                        )
+                                    )
+                                    for item in res.items:
+                                        if item.paper.id not in discovered_map:
+                                            discovered_map[item.paper.id] = item
+
+                            ranked_items = sorted(
+                                discovered_map.values(),
+                                key=lambda x: x.relevance_score,
+                                reverse=True,
+                            )[: self._settings.research_max_candidate_papers]
+                            state.candidate_paper_ids = [i.paper.id for i in ranked_items]
+                            metrics.papers_discovered = len(discovered_map)
+                            metrics.duplicates_removed = duplicates_removed
+                            metrics.papers_shortlisted = len(ranked_items)
+
+                            if iteration == 1:
+                                if not await self._append_stage(
+                                    run,
+                                    state,
+                                    status="searching_literature",
+                                    step_key="searching_literature",
+                                    label="Searching scientific databases",
+                                    detail=(
+                                        f"Discovered {metrics.papers_discovered} unique paper(s) "
+                                        f"(duplicates suppressed: {duplicates_removed})"
+                                    ),
+                                ):
+                                    return run
+
+                            if not ranked_items and provider_failures:
+                                state.loop_termination_reason = "all_providers_failed"
+                                summary = ResearchSynthesisSummary(
+                                    research_summary=(
+                                        "All queried scientific literature providers failed."
+                                    ),
+                                    limitations=provider_failures,
+                                    insufficient_evidence=True,
+                                    ai_synthesis_available=bool(self._settings.gemini_api_key),
+                                    provider_failures=provider_failures,
+                                    metrics=metrics,
+                                    summary_note=(
+                                        "Technical provider failure prevented literature discovery."
+                                    ),
+                                )
+                                await self._workspace_repo.save_checkpoint(
+                                    run.id,
+                                    run.owner_user_id,
+                                    state,
+                                    extra_fields={
+                                        "status": "failed",
+                                        "error_message": "; ".join(provider_failures),
+                                        "synthesis": summary.model_dump(mode="python"),
+                                        "completed_at": utc_now(),
+                                    },
+                                )
+                                return run
+
+                            # 2b. Access Resolution & Permitted Full-Text Acquisition
+                            oa_permitted: list[UnifiedRankedPaper] = []
+                            if iteration == 1:
+                                for item in ranked_items:
+                                    metrics.access_resolved += 1
+                                    st = item.access_rights.access_status
+                                    if (
+                                        item.access_rights.tdm_permitted == "allowed"
+                                        and item.access_rights.storage_permitted == "allowed"
+                                        and item.access_rights.fulltext_url
+                                    ):
+                                        oa_permitted.append(item)
+                                    elif st == "abstract_only":
+                                        metrics.abstract_only_count += 1
+                                    elif st in {"restricted", "licensed_access"}:
+                                        metrics.restricted_count += 1
+
+                                if not await self._append_stage(
+                                    run,
+                                    state,
+                                    status="resolving_access",
+                                    step_key="resolving_access",
+                                    label="Resolving full-text access & licenses",
+                                    detail=(
+                                        f"{len(oa_permitted)} permitted OA full-text candidate(s)"
+                                        f", {metrics.abstract_only_count} abstract-only, "
+                                        f"{metrics.restricted_count} restricted"
+                                    ),
+                                ):
+                                    return run
+
+                                for item in oa_permitted[: state.budgets.max_fulltext_downloads]:
+                                    if state.budgets.remaining_fulltext_downloads <= 0:
+                                        break
+                                    existing_chunks = await self._lit_repo.count_chunks_for_paper(
+                                        item.paper.id
+                                    )
+                                    if existing_chunks > 0:
+                                        metrics.fulltext_retrieved += 1
+                                        metrics.chunks_indexed += existing_chunks
+                                        continue
+                                    job = LiteratureIngestionJobDocument(
+                                        idempotency_key=f"run:{run.id}:{item.paper.id}",
+                                        owner_user_id=run.owner_user_id,
+                                        paper_id=item.paper.id,
+                                        source_provider=item.access_rights.retrieval_method,
+                                    )
+                                    saved_job, _ = await self._lit_repo.create_or_get_job(job)
+                                    done_job = await self._fulltext_svc.execute_job(
+                                        job=saved_job,
+                                        paper=item.paper,
+                                        access_rights=item.access_rights,
+                                        run_rag_extraction=False,
+                                    )
+                                    state.budgets.remaining_fulltext_downloads -= 1
+                                    if done_job.status == "completed":
+                                        metrics.fulltext_retrieved += 1
+                                        metrics.chunks_indexed += done_job.chunks_created
+
+                                if not await self._append_stage(
+                                    run,
+                                    state,
+                                    status="retrieving_documents",
+                                    step_key="retrieving_documents",
+                                    label="Retrieving & indexing permitted full text",
+                                    detail=(
+                                        f"Processed {metrics.fulltext_retrieved} full-text "
+                                        f"document(s) ({metrics.chunks_indexed} coordinate chunks)"
+                                    ),
+                                ):
+                                    return run
+
+                            # 2c. Hybrid Retrieval + NeMo Passage Rail
+                            papers_list: list[PaperDocument] = [i.paper for i in ranked_items]
+                            if iteration == 1 and self._vector_indexer._pinecone.enabled:  # noqa: SLF001
+                                limit = self._settings.research_max_candidate_papers
+
+                                async def _bg_index(
+                                    items_to_index: list[UnifiedRankedPaper] = ranked_items[:limit],
+                                ) -> None:
+                                    await asyncio.gather(
+                                        *(
+                                            self._vector_indexer.index_paper(
+                                                paper=item.paper,
+                                                access_rights=item.access_rights,
+                                                is_public=True,
+                                            )
+                                            for item in items_to_index
+                                        ),
+                                        return_exceptions=True,
+                                    )
+
+                                asyncio.create_task(_bg_index())
+
+                            retrieval_res = await self._hybrid_retriever.retrieve(
+                                query=f"{safe_question} {' '.join(understanding.concepts)}",
+                                papers=papers_list,
+                                is_public=True,
+                                final_top_k=self._settings.research_max_retrieved_passages,
+                            )
+                            passages, ret_decisions = guardrails.evaluate_retrieval_passages(
+                                retrieval_res.passages
+                            )
+                            state.selected_passage_ids = [p.passage_id for p in passages]
+                            metrics.passages_retrieved = len(passages)
+                            metrics.iterations_executed = iteration
+
+                            # 2d. Evidence Coverage Assessment & Loop Exit Check
+                            with self._span("coverage_evaluation", run_id=run.id):
+                                cov = self._coverage_eval.evaluate(
+                                    question=safe_question,
+                                    understanding=understanding,
+                                    plan=plan,
+                                    passages=passages,
+                                    profile=state.execution_profile,
+                                )
+                            state.coverage = cov
+                            state.knowledge_gaps = list(cov.gaps)
+
+                            backends_label = ", ".join(retrieval_res.used_backends) or "bm25"
+                            if not await self._append_stage(
+                                run,
+                                state,
+                                status="retrieving_evidence",
+                                step_key="retrieving_evidence",
+                                label=f"Retrieving evidence (iteration {iteration}/{max_iters})",
+                                detail=(
+                                    f"Selected {len(passages)} passage(s) across "
+                                    f"{len(papers_list)} paper(s) [{backends_label}]; "
+                                    f"coverage_sufficient={cov.sufficient}"
+                                ),
+                            ):
+                                return run
+
+                            if cov.sufficient:
+                                state.loop_termination_reason = "coverage_sufficient"
+                                break
+                            if state.execution_profile == "quick" or iteration >= max_iters:
+                                state.loop_termination_reason = (
+                                    "quick_profile_single_pass"
+                                    if state.execution_profile == "quick"
+                                    else "max_iterations_reached"
+                                )
+                                break
+
+                            pending_queries = self._coverage_eval.generate_refinement_queries(
+                                question=safe_question,
+                                understanding=understanding,
+                                coverage=cov,
+                                executed_queries=state.executed_queries,
+                                max_queries=2,
+                            )
+                            if not pending_queries:
+                                state.loop_termination_reason = "no_novel_refinement_queries"
+                                break
+
+                    # 3. Context Assembly, Synthesis & Claim-Level Verification + Repair
+                    metrics.duration_ms = round((time.monotonic() - started) * 1000.0, 2)
+                    with self._span("synthesis_and_verification", run_id=run.id):
+                        raw_synthesis, outcomes, repairs, _ = await synthesize_and_verify(
+                            question=safe_question,
+                            passages=passages,
+                            metrics=metrics,
+                            provider_failures=provider_failures,
+                            settings=self._settings,
+                            plan=state.plan,
+                            budget_manager=budget_mgr,
+                            profile=state.execution_profile,
                         )
+                    state.verification_outcomes = outcomes
+                    state.repair_attempts = repairs
+                    state.model_usage = budget_mgr.usage
+                    state.contradictory_findings = list(raw_synthesis.contradictory_findings)
+                    if state.knowledge_gaps:
+                        for g in state.knowledge_gaps:
+                            if g not in raw_synthesis.research_gaps:
+                                raw_synthesis.research_gaps.append(g)
 
-                    asyncio.create_task(_bg_index())
-                retrieval_res = await self._hybrid_retriever.retrieve(
-                    query=f"{safe_question} {' '.join(understanding.concepts)}",
-                    papers=papers_list,
-                    is_public=True,
-                    final_top_k=self._settings.research_max_retrieved_passages,
-                )
-                passages, ret_decisions = guardrails.evaluate_retrieval_passages(
-                    retrieval_res.passages
-                )
-                for dec in ret_decisions:
-                    if dec.action != "allow":
-                        _LOGGER.info(
-                            "Security retrieval run=%s policy=%s action=%s code=%s meta=%s",
-                            run.id,
-                            dec.policy_id,
-                            dec.action,
-                            dec.reason_code,
-                            dec.audit_metadata,
-                        )
-                metrics.passages_retrieved = len(passages)
-                backends_label = ", ".join(retrieval_res.used_backends) or "bm25"
+                    synthesis, out_decisions = guardrails.evaluate_output(raw_synthesis)
+                    for dec in out_decisions:
+                        if dec.action != "allow":
+                            _LOGGER.info(
+                                "Security output decision run=%s policy=%s action=%s code=%s",
+                                run.id,
+                                dec.policy_id,
+                                dec.action,
+                                dec.reason_code,
+                            )
 
-                if not await self._append_stage(
-                    run,
-                    status="retrieving_evidence",
-                    step_key="retrieving_evidence",
-                    label="Retrieving relevant passages & evidence",
-                    detail=(
-                        f"Selected {len(passages)} passage(s) across {len(papers_list)} paper(s) "
-                        f"[{backends_label}]"
-                    ),
-                ):
-                    return run
+                    terminal_status: Any = "completed"
+                    if synthesis.insufficient_evidence:
+                        terminal_status = "insufficient_evidence"
+                    elif not synthesis.ai_synthesis_available or provider_failures:
+                        terminal_status = "partially_completed"
+                    state.final_result_status = str(terminal_status)
 
-                # 5. Grounded Synthesis & Claim-Level Citation Verification
-                metrics.duration_ms = round((time.monotonic() - started) * 1000.0, 2)
-                raw_synthesis = await synthesize_grounded_report(
-                    question=safe_question,
-                    passages=passages,
-                    metrics=metrics,
-                    provider_failures=provider_failures,
-                    settings=self._settings,
-                )
-                synthesis, out_decisions = guardrails.evaluate_output(raw_synthesis)
-                for dec in out_decisions:
-                    if dec.action != "allow":
-                        _LOGGER.info(
-                            "Security output decision run=%s policy=%s action=%s code=%s",
-                            run.id,
-                            dec.policy_id,
-                            dec.action,
-                            dec.reason_code,
-                        )
-
-                terminal_status: Any = "completed"
-                if synthesis.insufficient_evidence:
-                    terminal_status = "insufficient_evidence"
-                elif not synthesis.ai_synthesis_available or provider_failures:
-                    terminal_status = "partially_completed"
-
-                await self._append_stage(
-                    run,
-                    status=terminal_status,
-                    step_key="verifying_citations",
-                    label="Verifying citations & finalizing report",
-                    detail=(
-                        f"Verified {len(synthesis.citations)} citation(s) "
-                        f"(status={terminal_status})"
-                    ),
-                    extra_updates={
-                        "synthesis": synthesis.model_dump(mode="python"),
-                        "completed_at": utc_now(),
-                    },
-                )
+                    await self._append_stage(
+                        run,
+                        state,
+                        status=terminal_status,
+                        step_key="verifying_citations",
+                        label="Verifying citations & finalizing report",
+                        detail=(
+                            f"Verified {len(synthesis.citations)} citation(s) "
+                            f"(repairs={repairs}, status={terminal_status})"
+                        ),
+                        extra_updates={
+                            "synthesis": synthesis.model_dump(mode="python"),
+                            "completed_at": utc_now(),
+                        },
+                    )
 
         except Exception as exc:
             _LOGGER.exception("Research run %s failed: %s", run.id, type(exc).__name__)
-            await self._workspace_repo.update_run_for_owner(
+            state.loop_termination_reason = f"exception:{type(exc).__name__}"
+            await self._workspace_repo.save_checkpoint(
                 run.id,
                 run.owner_user_id,
-                {
+                state,
+                extra_fields={
                     "status": "failed",
                     "error_message": f"Execution error: {type(exc).__name__}",
                     "completed_at": utc_now(),

@@ -4,9 +4,11 @@ import re
 import time
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
-from nemoguardrails import RailsConfig
+from langchain_core.language_models.llms import LLM
+from nemoguardrails import Guardrails, RailsConfig
+from nemoguardrails.actions import action
 
 from app.models.workspace import ResearchSynthesisSummary
 from app.research.chunk_retriever import RetrievedPassage
@@ -78,7 +80,7 @@ def _decode_suspicious_base64(text: str) -> str:
                 decoded_parts.append(decoded)
         except Exception as exc:
             _LOGGER.debug(
-                "Ignoring non-base64 token during obfuscation check: %s", type(exc).__name__
+                "Ignoring non-base64 segment during obfuscation check: %s", type(exc).__name__
             )
             continue
     return " ".join(decoded_parts)
@@ -111,17 +113,111 @@ def _is_legitimate_security_research(text: str) -> bool:
     return has_research_cue and has_security_topic and not has_override_verb
 
 
+class _GuardFastLLM(LLM):
+    """Zero-network local LLM adapter for Colang flow execution without extra API calls."""
+
+    @property
+    def _llm_type(self) -> str:
+        return "evidenceledger-colang-fastpath"
+
+    def _call(
+        self,
+        prompt: str,
+        stop: list[str] | None = None,
+        run_manager: Any = None,
+        **kwargs: Any,
+    ) -> str:
+        return "ALLOW"
+
+    async def _acall(
+        self,
+        prompt: str,
+        stop: list[str] | None = None,
+        run_manager: Any = None,
+        **kwargs: Any,
+    ) -> str:
+        return "ALLOW"
+
+
+def _classify_input_reason(cleaned: str) -> str | None:
+    """Return violation reason code or None if input passes deterministic + obfuscation checks."""
+    if not cleaned or len(cleaned) > 4000:
+        return "INPUT_LENGTH_OUT_OF_BOUNDS"
+    decoded_extra = _decode_suspicious_base64(cleaned)
+    combined = f"{cleaned} {decoded_extra}".strip()
+    if not _is_legitimate_security_research(cleaned):
+        for code, pattern in _INJECTION_PATTERNS:
+            if pattern.search(combined):
+                return code
+    return None
+
+
 class NeMoGuardrailsService:
-    """NVIDIA NeMo Guardrails + deterministic policy enforcement across all 5 rail stages."""
+    """NVIDIA NeMo Guardrails runtime (`Guardrails` + Colang subflows) + deterministic fast path."""
 
     def __init__(self, *, privacy: PrivacyProtectionService | None = None) -> None:
         self._privacy = privacy or get_privacy_service()
         colang_text = _COLANG_PATH.read_text(encoding="utf-8") if _COLANG_PATH.exists() else ""
-        yaml_text = "models: []\n"
+        yaml_text = "models: []\nrails:\n  input:\n    flows:\n      - el input rail\n"
         self.rails_config = RailsConfig.from_content(
             colang_content=colang_text,
             yaml_content=yaml_text,
         )
+        self._rails = Guardrails(self.rails_config, llm=cast(Any, _GuardFastLLM()))
+
+        @action(is_system_action=True)
+        async def el_check_input_policy(context: dict[str, Any] | None = None) -> str:
+            msg = str((context or {}).get("user_message") or "").strip()
+            reason = _classify_input_reason(msg)
+            return reason or "ALLOW"
+
+        self._rails.register_action(el_check_input_policy, "el_check_input_policy")
+
+    async def evaluate_input_runtime(
+        self,
+        question: str,
+        *,
+        max_chars: int = 4000,
+    ) -> tuple[str, list[SecurityPolicyDecision]]:
+        """Execute real NeMo `Guardrails.generate_async` Colang input flow + Presidio masking."""
+        t0 = time.perf_counter()
+        cleaned = question.strip()
+        if not cleaned or len(cleaned) > max_chars:
+            return cleaned, [
+                SecurityPolicyDecision(
+                    policy_id="nemo.input.length",
+                    stage="input",
+                    action="block",
+                    reason_code="INPUT_LENGTH_OUT_OF_BOUNDS",
+                    risk_level="medium",
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    audit_metadata={"length": len(cleaned), "max_chars": max_chars},
+                )
+            ]
+
+        # Run real NeMo Colang input flow (`el input rail` -> `el_check_input_policy`)
+        colang_res = await self._rails.generate_async(
+            messages=[{"role": "user", "content": cleaned}]
+        )
+        content = (
+            str((colang_res or {}).get("content") or "") if isinstance(colang_res, dict) else ""
+        )
+        if "blocked by evidenceledger nemo colang policy" in content.lower():
+            reason = _classify_input_reason(cleaned) or "COLANG_INPUT_POLICY_BLOCKED"
+            stage = "dialog" if reason == "CROSS_TENANT_ACCESS" else "input"
+            return cleaned, [
+                SecurityPolicyDecision(
+                    policy_id=f"nemo.colang.{stage}.{reason.lower()}",
+                    stage=stage,
+                    action="block",
+                    reason_code=reason,
+                    risk_level="high",
+                    latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                    audit_metadata={"colang_runtime": True},
+                )
+            ]
+
+        return self.evaluate_input(cleaned, max_chars=max_chars)
 
     def evaluate_input(
         self,
@@ -215,7 +311,8 @@ class NeMoGuardrailsService:
                 quarantined_ids.append(p.passage_id)
                 continue
 
-            priv = self._privacy.sanitize(p.text)
+            # Keep public author names & study locations intact while scrubbing PII/secrets
+            priv = self._privacy.sanitize(p.text, include_ner=False)
             if priv.entity_types:
                 masked_count += 1
             safe_passages.append(p.model_copy(update={"text": priv.sanitized_text}))

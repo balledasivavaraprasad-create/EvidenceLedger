@@ -79,6 +79,23 @@ class MalwareScannerService:
             return False, reply.split(":", 1)[-1].replace("FOUND", "").strip()
         raise RuntimeError(f"Unexpected clamd response: {reply}")
 
+    async def ping_clamd(self) -> dict[str, object]:
+        """Verify persistent ClamAV `clamd` health and signature readiness via zPING."""
+        host = getattr(self._settings, "clamav_host", "127.0.0.1")
+        port = getattr(self._settings, "clamav_port", 3310)
+        timeout = getattr(self._settings, "clamav_timeout_sec", 5.0)
+        try:
+            def _ping() -> str:
+                with socket.create_connection((host, port), timeout=timeout) as sock:
+                    sock.settimeout(timeout)
+                    sock.sendall(b"zPING\0")
+                    return sock.recv(64).decode("utf-8", errors="replace").strip("\0\r\n ")
+
+            pong = await asyncio.to_thread(_ping)
+            return {"reachable": pong == "PONG", "response": pong, "host": host, "port": port}
+        except Exception as exc:
+            return {"reachable": False, "error": type(exc).__name__, "host": host, "port": port}
+
     async def scan_bytes(
         self,
         raw_bytes: bytes,

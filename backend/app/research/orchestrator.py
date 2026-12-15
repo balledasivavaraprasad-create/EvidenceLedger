@@ -143,7 +143,9 @@ class UnifiedResearchOrchestrator:
         try:
             async with asyncio.timeout(self._settings.research_execution_timeout_sec):
                 guardrails = get_guardrails_service()
-                safe_question, input_decisions = guardrails.evaluate_input(run.question)
+                safe_question, input_decisions = await guardrails.evaluate_input_runtime(
+                    run.question
+                )
                 for dec in input_decisions:
                     _LOGGER.info(
                         "Security policy decision run=%s policy=%s stage=%s action=%s code=%s",

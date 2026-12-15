@@ -21,11 +21,13 @@ from app.ingestion.workflow import build_ingestion_workflow
 from app.literature.adapters.provider_registry import LiteratureProviderRegistry
 from app.literature.services.fulltext_retrieval import FulltextRetrievalService
 from app.literature.services.literature_search import UnifiedLiteratureSearchService
+from app.memory.orchestrator import MemoryOrchestrator
 from app.models.user import UserDocument
 from app.repositories.artifacts import ArtifactRepository
 from app.repositories.auth import AuthRepository
 from app.repositories.evidence import EvidenceRepository
 from app.repositories.literature import LiteratureRepository
+from app.repositories.memory import MemoryRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.runs import ExtractionRunRepository
 from app.repositories.search import SearchRepository
@@ -361,3 +363,22 @@ def get_fulltext_retrieval_service(
 
 
 FulltextRetrievalDep = Annotated[FulltextRetrievalService, Depends(get_fulltext_retrieval_service)]
+
+
+def get_memory_repository(db: DatabaseDep) -> MemoryRepository:
+    """Construct `MemoryRepository` bound to the current application database."""
+    return MemoryRepository(db)
+
+
+MemoryRepoDep = Annotated[MemoryRepository, Depends(get_memory_repository)]
+
+
+def get_memory_orchestrator(
+    repo: MemoryRepoDep,
+    settings: SettingsDep,
+) -> MemoryOrchestrator:
+    """Construct `MemoryOrchestrator` wired to MongoDB repository and Mem0 provider."""
+    return MemoryOrchestrator(repo=repo, settings=settings)
+
+
+MemoryOrchDep = Annotated[MemoryOrchestrator, Depends(get_memory_orchestrator)]

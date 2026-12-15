@@ -58,6 +58,8 @@ async def test_ensure_indexes_creates_indexes_on_all_five_collections() -> None:
         "research_searches",
         "literature_ingestion_jobs",
         "provider_health",
+        "memories",
+        "memory_settings",
     }
     for col in collections.values():
         col.create_indexes.assert_awaited_once()

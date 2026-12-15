@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 
 from app.core.config import Settings
 from app.inference.gateway import InferenceRequest, get_inference_gateway
+from app.models.memory import MemoryRecordDocument
 from app.models.workspace import ResearchCitation, ResearchRunMetrics, ResearchSynthesisSummary
 from app.research.chunk_retriever import RetrievedPassage
 from app.research.claim_verifier import (
@@ -98,6 +99,7 @@ async def synthesize_and_verify(
     plan: ResearchPlan | None = None,
     budget_manager: TokenBudgetManager | None = None,
     profile: ExecutionProfile = "quick",
+    memory_items: list[MemoryRecordDocument] | None = None,
 ) -> tuple[ResearchSynthesisSummary, list[ClaimVerificationOutcome], int, int]:
     """Synthesize via ContextAssembler + TokenBudgetManager and run claim verification/repair.
 
@@ -183,6 +185,8 @@ async def synthesize_and_verify(
         passages=passages,
         budget_manager=budgets,
         profile=profile,
+        memory_items=memory_items,
+        max_memory_tokens=settings.memory_max_context_tokens,
     )
 
     gateway = get_inference_gateway(settings)

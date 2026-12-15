@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
   Bell,
+  Brain,
   Compass,
   FolderKanban,
   GitCompare,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: "/app/projects", label: "Projects", icon: FolderKanban },
   { to: "/app/evidence", label: "Evidence & Compare", icon: GitCompare },
   { to: "/app/history", label: "Research History", icon: History },
+  { to: "/app/memory", label: "Memory & Continuity", icon: Brain },
 ];
 
 const ACCOUNT_ITEMS = [

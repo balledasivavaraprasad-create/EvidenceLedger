@@ -96,6 +96,15 @@ class Settings(BaseSettings):
     chunk_target_tokens: int = Field(default=450, ge=150, le=1200)
     chunk_overlap_tokens: int = Field(default=64, ge=0, le=300)
 
+    enable_memory: bool = True
+    enable_mem0: bool = True
+    mem0_pinecone_namespace: str = "mem0-personal-memory"
+    mem0_history_db_path: str = "./data/mem0_history.db"
+    memory_max_retrieved_items: int = Field(default=5, ge=1, le=20)
+    memory_max_context_tokens: int = Field(default=450, ge=100, le=2000)
+    memory_default_ttl_days: int = Field(default=180, ge=1, le=3650)
+    memory_provider_timeout_sec: float = Field(default=2.5, ge=0.2, le=15.0)
+
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_base_url: str = "https://cloud.langfuse.com"

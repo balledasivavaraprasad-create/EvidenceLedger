@@ -350,6 +350,8 @@ export interface ResearchCitation {
   verification_status: ReviewStatus;
 }
 
+export type ExecutionProfile = "quick" | "deep";
+
 export interface ResearchRunMetrics {
   papers_discovered: number;
   duplicates_removed: number;
@@ -361,9 +363,16 @@ export interface ResearchRunMetrics {
   chunks_indexed: number;
   passages_retrieved: number;
   claims_verified: number;
+  claims_repaired?: number;
+  claims_removed?: number;
+  iterations_executed?: number;
+  model_calls?: number;
   duration_ms: number;
   prompt_tokens: number;
   output_tokens: number;
+  total_tokens?: number;
+  estimated_cost_usd?: number;
+  tokens_measured?: boolean;
 }
 
 export interface ResearchSynthesisSummary {
@@ -410,12 +419,16 @@ export interface ResearchRunDocument {
   project_id?: string | null;
   question: string;
   domain?: "biomedical" | "ai_cs" | "interdisciplinary";
+  execution_profile?: ExecutionProfile;
   search_queries?: string[];
   pico: PicoBreakdown;
   status: ResearchRunStatus;
   stages: ResearchRunStageEvent[];
   paper_ids: string[];
   evidence_record_ids: string[];
+  current_iteration?: number;
+  loop_termination_reason?: string;
+  knowledge_gaps?: string[];
   synthesis?: ResearchSynthesisSummary | null;
   error_message?: string | null;
   created_at: string;
@@ -521,6 +534,7 @@ export interface StartResearchRunRequest {
   project_id?: string | null;
   question: string;
   pico?: PicoBreakdown | null;
+  execution_profile?: ExecutionProfile;
 }
 
 export interface CreateWatchlistRequest {

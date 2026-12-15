@@ -68,6 +68,30 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
 
+    enable_pinecone: bool = False
+    pinecone_api_key: str | None = None
+    pinecone_dense_index: str = "evidenceledger-dense"
+    pinecone_sparse_index: str = "evidenceledger-sparse"
+    pinecone_cloud: str = "aws"
+    pinecone_region: str = "us-east-1"
+    embedding_model: str = "gemini-embedding-001"
+    embedding_dimension: int = Field(default=768, ge=128, le=3072)
+    embedding_model_version: str = "gemini-embedding-001-v1"
+    sparse_embedding_model: str = "pinecone-sparse-english-v0"
+    rerank_model: str = "bge-reranker-v2-m3"
+    enable_reranking: bool = True
+    retrieval_dense_top_k: int = Field(default=50, ge=5, le=100)
+    retrieval_sparse_top_k: int = Field(default=50, ge=5, le=100)
+    retrieval_fusion_top_k: int = Field(default=30, ge=5, le=100)
+    retrieval_rerank_top_k: int = Field(default=20, ge=5, le=50)
+    retrieval_final_top_k: int = Field(default=10, ge=3, le=30)
+    retrieval_rrf_k: int = Field(default=60, ge=1, le=200)
+    retrieval_dense_weight: float = Field(default=1.0, ge=0.0, le=5.0)
+    retrieval_sparse_weight: float = Field(default=1.0, ge=0.0, le=5.0)
+    retrieval_bm25_weight: float = Field(default=0.75, ge=0.0, le=5.0)
+    chunk_target_tokens: int = Field(default=450, ge=150, le=1200)
+    chunk_overlap_tokens: int = Field(default=64, ge=0, le=300)
+
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_base_url: str = "https://cloud.langfuse.com"
@@ -118,6 +142,20 @@ class Settings(BaseSettings):
             self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32
         ):
             raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+        if self.enable_pinecone:
+            required = {
+                "pinecone_api_key": self.pinecone_api_key,
+                "pinecone_dense_index": self.pinecone_dense_index,
+                "pinecone_sparse_index": self.pinecone_sparse_index,
+                "pinecone_cloud": self.pinecone_cloud,
+                "pinecone_region": self.pinecone_region,
+                "embedding_model": self.embedding_model,
+            }
+            missing = [k for k, v in required.items() if not (v and str(v).strip())]
+            if missing:
+                raise ValueError(
+                    f"ENABLE_PINECONE=true requires non-empty settings: {', '.join(missing)}"
+                )
         return self
 
 

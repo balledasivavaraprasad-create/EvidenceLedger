@@ -312,11 +312,18 @@ export interface ResearchRunStageEvent {
   seq: number;
   step_key:
     | "parsing_question"
+    | "understanding_query"
     | "extracting_pico"
     | "searching_sources"
+    | "searching_literature"
+    | "ranking_papers"
+    | "resolving_access"
+    | "retrieving_documents"
     | "processing_papers"
+    | "processing_documents"
     | "retrieving_evidence"
     | "comparing_studies"
+    | "generating_synthesis"
     | "verifying_citations"
     | "preparing_synthesis";
   label: string;
@@ -328,27 +335,84 @@ export interface ResearchRunStageEvent {
 export interface ResearchCitation {
   paper_id: string;
   paper_title: string;
+  doi?: string | null;
+  pmid?: string | null;
+  pmcid?: string | null;
+  source_url?: string | null;
   evidence_record_id?: string | null;
+  chunk_id?: string | null;
+  supporting_passage?: string;
   location_label: string;
+  section?: string;
+  page_number?: number | null;
+  evidence_type?: "full_text" | "abstract";
+  verified?: boolean;
   verification_status: ReviewStatus;
 }
 
+export interface ResearchRunMetrics {
+  papers_discovered: number;
+  duplicates_removed: number;
+  papers_shortlisted: number;
+  access_resolved: number;
+  fulltext_retrieved: number;
+  abstract_only_count: number;
+  restricted_count: number;
+  chunks_indexed: number;
+  passages_retrieved: number;
+  claims_verified: number;
+  duration_ms: number;
+  prompt_tokens: number;
+  output_tokens: number;
+}
+
 export interface ResearchSynthesisSummary {
+  research_summary?: string;
+  key_findings?: string[];
+  evidence_comparison?: string[];
+  quantitative_results?: string[];
+  methodology?: string[];
   supporting_findings: string[];
   contradictory_findings: string[];
   limitations: string[];
+  research_gaps?: string[];
   citations: ResearchCitation[];
   insufficient_evidence: boolean;
+  ai_synthesis_available?: boolean;
+  missing_credentials?: string[];
+  provider_failures?: string[];
+  metrics?: ResearchRunMetrics;
   summary_note: string;
 }
+
+export type ResearchRunStatus =
+  | "queued"
+  | "waiting"
+  | "understanding_query"
+  | "searching_literature"
+  | "ranking_papers"
+  | "resolving_access"
+  | "retrieving_documents"
+  | "processing_documents"
+  | "retrieving_evidence"
+  | "generating_synthesis"
+  | "verifying_citations"
+  | "running"
+  | "completed"
+  | "insufficient_evidence"
+  | "partially_completed"
+  | "failed"
+  | "cancelled";
 
 export interface ResearchRunDocument {
   _id: string;
   owner_user_id: string;
   project_id?: string | null;
   question: string;
+  domain?: "biomedical" | "ai_cs" | "interdisciplinary";
+  search_queries?: string[];
   pico: PicoBreakdown;
-  status: "waiting" | "running" | "completed" | "failed" | "cancelled" | "partially_completed";
+  status: ResearchRunStatus;
   stages: ResearchRunStageEvent[];
   paper_ids: string[];
   evidence_record_ids: string[];

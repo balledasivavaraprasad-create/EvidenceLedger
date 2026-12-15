@@ -65,6 +65,14 @@ class PaperIdentifiers(StrictModel):
         cleaned = _OPENALEX_PREFIX_RE.sub("", value.strip()).strip().upper()
         return cleaned or None
 
+    @field_validator("pmid", "pmcid", "semantic_scholar_id")
+    @classmethod
+    def _clean_optional_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
 
 class RetractionStatus(StrictModel):
     """Retraction and correction tracking state."""

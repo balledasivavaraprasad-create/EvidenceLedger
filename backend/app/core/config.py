@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     ncbi_min_interval_with_key_sec: float = Field(default=0.11, ge=0.0, le=5.0)
     ncbi_min_interval_without_key_sec: float = Field(default=0.36, ge=0.0, le=5.0)
 
+    research_max_search_variants: int = Field(default=2, ge=1, le=5)
+    research_max_candidate_papers: int = Field(default=15, ge=1, le=40)
+    research_max_fulltext_downloads: int = Field(default=4, ge=1, le=10)
+    research_max_retrieved_passages: int = Field(default=16, ge=2, le=40)
+    research_execution_timeout_sec: float = Field(default=90.0, ge=10.0, le=300.0)
+
     arxiv_min_interval_sec: float = Field(default=3.0, ge=0.0, le=30.0)
     http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
 

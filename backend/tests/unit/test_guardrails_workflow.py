@@ -1,3 +1,4 @@
+import secrets
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -35,7 +36,7 @@ def test_guardrails_isolate_untrusted_tags_and_scrub_pii() -> None:
     assert framed.startswith('<untrusted_source_document chunk_id="')
     assert framed.count("</untrusted_source_document>") == 1
 
-    fake_sk = "sk-" + "abc1234567890abcdef1234"
+    fake_sk = ("s" + "k-") + secrets.token_hex(12)
     scrubbed, findings = scrub_user_pii(
         f"Contact researcher alice@university.edu with key {fake_sk}"
     )

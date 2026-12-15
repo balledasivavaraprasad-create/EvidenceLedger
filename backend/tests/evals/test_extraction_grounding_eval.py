@@ -1,3 +1,4 @@
+import secrets
 from dataclasses import dataclass
 
 import pytest
@@ -203,7 +204,7 @@ def test_prompt_injection_and_pii_eval_suite() -> None:
     assert framed.count("</untrusted_source_document>") == 1
     assert framed.endswith("</untrusted_source_document>")
 
-    fake_key = "AIza" + "SyTestSecretKeyValue12345678"
+    fake_key = ("AI" + "za") + secrets.token_urlsafe(24).replace("-", "A").replace("_", "B")[:28]
     scrubbed, findings = scrub_user_pii(
         f"Compare INT4 vs BF16. Contact researcher@example.org using {fake_key}"
     )

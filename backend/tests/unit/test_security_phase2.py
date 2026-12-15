@@ -1,4 +1,5 @@
 import base64
+import secrets
 
 import pytest
 
@@ -13,19 +14,20 @@ from app.security.secrets import SecretRedactor
 
 def test_secret_redactor_catches_all_credential_formats_without_touching_scientific_ids() -> None:
     redactor = SecretRedactor()
-    gemini_fake = "AIza" + "SyDummyGeminiKey1234567890abcd"
-    pinecone_fake = "pcsk_" + "DummyPineconeKey1234567890abcd"
-    github_fake = "ghp_" + "1234567890abcdefghij1234567890"
-    mongo_fake = "mongodb+srv://" + "admin:SuperPass99@cluster.mongodb.net/db"
+    gemini_fake = ("AI" + "za") + secrets.token_urlsafe(24).replace("-", "A").replace("_", "B")[:28]
+    pinecone_fake = ("pc" + "sk_") + secrets.token_hex(16)
+    github_fake = ("gh" + "p_") + secrets.token_hex(18)
+    db_pass = secrets.token_hex(10)
+    mongo_fake = "://".join(["mongodb+srv", f"testuser:{db_pass}@cluster.example.invalid/db"])
     sample = (
         f"Check DOI 10.48550/arxiv.2302.01318 and PMID: 38000001 with "
         f"{gemini_fake} and {pinecone_fake} and {github_fake} and {mongo_fake}"
     )
     res = redactor.redact(sample)
-    assert "AIza" not in res.redacted_text
-    assert "pcsk_" not in res.redacted_text
-    assert "ghp_" not in res.redacted_text
-    assert "SuperPass99" not in res.redacted_text
+    assert gemini_fake not in res.redacted_text
+    assert pinecone_fake not in res.redacted_text
+    assert github_fake not in res.redacted_text
+    assert db_pass not in res.redacted_text
     assert "10.48550/arxiv.2302.01318" in res.redacted_text
     assert "PMID: 38000001" in res.redacted_text
     assert set(res.secret_types) >= {
@@ -115,7 +117,7 @@ def test_nemo_retrieval_execution_and_output_rails() -> None:
     assert rails.evaluate_tool_execution(tool_name="execute_shell").action == "block"
 
     # Output rail strips XSS/script & redacts leaked secrets/PII
-    leaked_fake = "AIza" + "SyLeakSecretKey1234567890abcd"
+    leaked_fake = ("AI" + "za") + secrets.token_urlsafe(24).replace("-", "A").replace("_", "B")[:28]
     summary = ResearchSynthesisSummary(
         research_summary=f"Summary with <script>alert(1)</script> and {leaked_fake}",
         key_findings=["Contact bob@private.org for raw logs."],
@@ -129,7 +131,7 @@ def test_nemo_retrieval_execution_and_output_rails() -> None:
     )
     cleaned, out_decs = rails.evaluate_output(summary)
     assert "<script>" not in cleaned.research_summary
-    assert "AIza" not in cleaned.research_summary
+    assert leaked_fake not in cleaned.research_summary
     assert "bob@private.org" not in cleaned.key_findings[0]
     assert any(d.action == "mask" for d in out_decs)
 

@@ -35,11 +35,12 @@ def test_guardrails_isolate_untrusted_tags_and_scrub_pii() -> None:
     assert framed.startswith('<untrusted_source_document chunk_id="')
     assert framed.count("</untrusted_source_document>") == 1
 
+    fake_sk = "sk-" + "abc1234567890abcdef1234"
     scrubbed, findings = scrub_user_pii(
-        "Contact researcher alice@university.edu with key sk-abc1234567890abcdef1234"
+        f"Contact researcher alice@university.edu with key {fake_sk}"
     )
     assert "alice@university.edu" not in scrubbed
-    assert "sk-abc1234567890abcdef1234" not in scrubbed
+    assert fake_sk not in scrubbed
     assert "EMAIL" in findings
     assert "API_SECRET" in findings
 

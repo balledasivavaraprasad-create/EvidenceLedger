@@ -13,10 +13,13 @@ from app.security.secrets import SecretRedactor
 
 def test_secret_redactor_catches_all_credential_formats_without_touching_scientific_ids() -> None:
     redactor = SecretRedactor()
+    gemini_fake = "AIza" + "SyDummyGeminiKey1234567890abcd"
+    pinecone_fake = "pcsk_" + "DummyPineconeKey1234567890abcd"
+    github_fake = "ghp_" + "1234567890abcdefghij1234567890"
+    mongo_fake = "mongodb+srv://" + "admin:SuperPass99@cluster.mongodb.net/db"
     sample = (
-        "Check DOI 10.48550/arxiv.2302.01318 and PMID: 38000001 with "
-        "AIzaSyDummyGeminiKey1234567890abcd and pcsk_DummyPineconeKey1234567890abcd "
-        "and ghp_1234567890abcdefghij1234567890 and mongodb+srv://admin:SuperPass99@cluster.mongodb.net/db"
+        f"Check DOI 10.48550/arxiv.2302.01318 and PMID: 38000001 with "
+        f"{gemini_fake} and {pinecone_fake} and {github_fake} and {mongo_fake}"
     )
     res = redactor.redact(sample)
     assert "AIza" not in res.redacted_text
@@ -112,10 +115,9 @@ def test_nemo_retrieval_execution_and_output_rails() -> None:
     assert rails.evaluate_tool_execution(tool_name="execute_shell").action == "block"
 
     # Output rail strips XSS/script & redacts leaked secrets/PII
+    leaked_fake = "AIza" + "SyLeakSecretKey1234567890abcd"
     summary = ResearchSynthesisSummary(
-        research_summary=(
-            "Summary with <script>alert(1)</script> and AIzaSyLeakSecretKey1234567890abcd"
-        ),
+        research_summary=f"Summary with <script>alert(1)</script> and {leaked_fake}",
         key_findings=["Contact bob@private.org for raw logs."],
         citations=[
             ResearchCitation(

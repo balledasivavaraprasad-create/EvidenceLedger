@@ -10,6 +10,7 @@ from pydantic import Field
 
 from app.core.config import Settings
 from app.models.common import StrictModel
+from app.security.privacy import get_privacy_service
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -79,7 +80,7 @@ class EmbeddingService:
         pending_texts: list[str] = []
 
         for i, text in enumerate(texts):
-            truncated = text[:8000]
+            truncated = get_privacy_service().sanitize(text[:8000]).sanitized_text
             key = self._cache_key("dense", self._settings.embedding_model, task_type, truncated)
             cached = self._dense_cache.get(key)
             if cached is not None:
@@ -133,7 +134,7 @@ class EmbeddingService:
         pending_texts: list[str] = []
 
         for i, text in enumerate(texts):
-            truncated = text[:4000]
+            truncated = get_privacy_service().sanitize(text[:4000]).sanitized_text
             key = self._cache_key(
                 "sparse", self._settings.sparse_embedding_model, input_type, truncated
             )

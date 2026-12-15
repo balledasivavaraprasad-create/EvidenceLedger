@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -307,10 +308,48 @@ class Mem0MemoryProvider:
             return False
 
 
+@lru_cache(maxsize=4)
+def _cached_mem0_provider(
+    pinecone_index: str,
+    embedding_model: str,
+    embedding_dimension: int,
+    gemini_model: str,
+    mem0_namespace: str,
+    history_db_path: str,
+    timeout_sec: float,
+    gemini_api_key: str,
+    pinecone_api_key: str,
+) -> Mem0MemoryProvider:
+    settings = Settings(
+        enable_memory=True,
+        enable_mem0=True,
+        pinecone_dense_index=pinecone_index,
+        embedding_model=embedding_model,
+        embedding_dimension=embedding_dimension,
+        gemini_model=gemini_model,
+        mem0_pinecone_namespace=mem0_namespace,
+        mem0_history_db_path=history_db_path,
+        memory_provider_timeout_sec=timeout_sec,
+        gemini_api_key=gemini_api_key,
+        pinecone_api_key=pinecone_api_key,
+    )
+    return Mem0MemoryProvider(settings)
+
+
 def build_memory_provider(settings: Settings) -> MemoryProvider:
     """Construct the configured MemoryProvider, defaulting to graceful disabled fallback."""
     if not settings.enable_memory or not settings.enable_mem0:
         return NullMemoryProvider()
     if not settings.gemini_api_key or not settings.pinecone_api_key:
         return NullMemoryProvider()
-    return Mem0MemoryProvider(settings)
+    return _cached_mem0_provider(
+        settings.pinecone_dense_index,
+        settings.embedding_model,
+        settings.embedding_dimension,
+        settings.gemini_model,
+        settings.mem0_pinecone_namespace,
+        settings.mem0_history_db_path,
+        settings.memory_provider_timeout_sec,
+        settings.gemini_api_key,
+        settings.pinecone_api_key,
+    )

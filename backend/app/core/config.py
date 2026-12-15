@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     sparse_embedding_model: str = "pinecone-sparse-english-v0"
     rerank_model: str = "bge-reranker-v2-m3"
     enable_reranking: bool = True
+    enable_clamav: bool = False
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_sec: float = Field(default=5.0, ge=0.5, le=60.0)
     retrieval_dense_top_k: int = Field(default=50, ge=5, le=100)
     retrieval_sparse_top_k: int = Field(default=50, ge=5, le=100)
     retrieval_fusion_top_k: int = Field(default=30, ge=5, le=100)

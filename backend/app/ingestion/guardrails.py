@@ -1,4 +1,3 @@
-import importlib
 import logging
 import re
 
@@ -12,6 +11,7 @@ from app.models.evidence import (
     ReviewHistory,
     SourceCoordinate,
 )
+from app.security.privacy import get_privacy_service
 
 _LOGGER = logging.getLogger(__name__)
 _CLOSING_TAG_RE = re.compile(r"</\s*untrusted_source_document\s*>", re.IGNORECASE)
@@ -36,35 +36,29 @@ def sanitize_untrusted_text_block(chunk: DocumentChunkDocument) -> str:
 
 
 def scrub_user_pii(text: str) -> tuple[str, list[str]]:
-    """Redact emails, secrets, and phone numbers via Presidio (if present) + regex guards."""
-    findings: list[str] = []
-    cleaned = text
-
-    # Attempt optional official Microsoft Presidio analyzer if installed & initialized cleanly
+    """Redact secrets and PII via cached Presidio PrivacyProtectionService + regex guards."""
     try:
-        analyzer_mod = importlib.import_module("presidio_analyzer")
-        anon_mod = importlib.import_module("presidio_anonymizer")
-        analyzer = analyzer_mod.AnalyzerEngine()
-        results = analyzer.analyze(text=cleaned, language="en")
-        if results:
-            findings.extend(sorted({str(r.entity_type) for r in results}))
-            anonymizer = anon_mod.AnonymizerEngine()
-            cleaned = anonymizer.anonymize(text=cleaned, analyzer_results=results).text
+        res = get_privacy_service().sanitize(text)
+        findings = set(res.entity_types)
+        if "EMAIL_ADDRESS" in findings:
+            findings.add("EMAIL")
+        if res.secret_types:
+            findings.add("API_SECRET")
+        return res.sanitized_text, sorted(findings)
     except Exception as exc:
-        # Presidio / spaCy model optional; deterministic patterns below always execute
-        _LOGGER.debug("Presidio analyzer skipped; using regex PII fallback: %s", type(exc).__name__)
-
-    if _SECRET_TOKEN_RE.search(cleaned):
-        findings.append("API_SECRET")
-        cleaned = _SECRET_TOKEN_RE.sub("<REDACTED_SECRET>", cleaned)
-    if _EMAIL_RE.search(cleaned):
-        findings.append("EMAIL")
-        cleaned = _EMAIL_RE.sub("<REDACTED_EMAIL>", cleaned)
-    if _PHONE_RE.search(cleaned):
-        findings.append("PHONE_NUMBER")
-        cleaned = _PHONE_RE.sub("<REDACTED_PHONE>", cleaned)
-
-    return cleaned, sorted(set(findings))
+        _LOGGER.warning("PrivacyProtectionService fallback triggered: %s", type(exc).__name__)
+        findings_fb: list[str] = []
+        cleaned = text
+        if _SECRET_TOKEN_RE.search(cleaned):
+            findings_fb.append("API_SECRET")
+            cleaned = _SECRET_TOKEN_RE.sub("<REDACTED_SECRET>", cleaned)
+        if _EMAIL_RE.search(cleaned):
+            findings_fb.append("EMAIL")
+            cleaned = _EMAIL_RE.sub("<REDACTED_EMAIL>", cleaned)
+        if _PHONE_RE.search(cleaned):
+            findings_fb.append("PHONE_NUMBER")
+            cleaned = _PHONE_RE.sub("<REDACTED_PHONE>", cleaned)
+        return cleaned, sorted(set(findings_fb))
 
 
 def _format_numeric_variants(value: float) -> list[str]:

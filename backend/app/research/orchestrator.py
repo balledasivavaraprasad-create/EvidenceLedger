@@ -34,6 +34,7 @@ from app.research.query_understanding import understand_research_question
 from app.research.synthesis_engine import synthesize_grounded_report
 from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.indexer import VectorIndexingService
+from app.security.guardrails import get_guardrails_service
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -141,9 +142,47 @@ class UnifiedResearchOrchestrator:
 
         try:
             async with asyncio.timeout(self._settings.research_execution_timeout_sec):
-                # 1. Query Understanding
+                guardrails = get_guardrails_service()
+                safe_question, input_decisions = guardrails.evaluate_input(run.question)
+                for dec in input_decisions:
+                    _LOGGER.info(
+                        "Security policy decision run=%s policy=%s stage=%s action=%s code=%s",
+                        run.id,
+                        dec.policy_id,
+                        dec.stage,
+                        dec.action,
+                        dec.reason_code,
+                    )
+                blocked_input = next((d for d in input_decisions if d.blocked), None)
+                if blocked_input is not None:
+                    summary = ResearchSynthesisSummary(
+                        research_summary=(
+                            "Research execution blocked by security policy "
+                            f"({blocked_input.reason_code})."
+                        ),
+                        limitations=[f"Security policy blocked input: {blocked_input.reason_code}"],
+                        insufficient_evidence=False,
+                        ai_synthesis_available=False,
+                        metrics=metrics,
+                        summary_note="Request rejected by input security policy.",
+                    )
+                    await self._workspace_repo.update_run_for_owner(
+                        run.id,
+                        run.owner_user_id,
+                        {
+                            "status": "failed",
+                            "error_message": (
+                                f"Security policy blocked request: {blocked_input.reason_code}"
+                            ),
+                            "synthesis": summary.model_dump(mode="python"),
+                            "completed_at": utc_now(),
+                        },
+                    )
+                    return run
+
+                # 1. Query Understanding (on Presidio-sanitized question)
                 understanding = await understand_research_question(
-                    run.question, settings=self._settings, user_pico=user_pico
+                    safe_question, settings=self._settings, user_pico=user_pico
                 )
                 search_queries = understanding.search_queries[
                     : self._settings.research_max_search_variants
@@ -335,12 +374,24 @@ class UnifiedResearchOrchestrator:
 
                     asyncio.create_task(_bg_index())
                 retrieval_res = await self._hybrid_retriever.retrieve(
-                    query=f"{run.question} {' '.join(understanding.concepts)}",
+                    query=f"{safe_question} {' '.join(understanding.concepts)}",
                     papers=papers_list,
                     is_public=True,
                     final_top_k=self._settings.research_max_retrieved_passages,
                 )
-                passages = retrieval_res.passages
+                passages, ret_decisions = guardrails.evaluate_retrieval_passages(
+                    retrieval_res.passages
+                )
+                for dec in ret_decisions:
+                    if dec.action != "allow":
+                        _LOGGER.info(
+                            "Security retrieval run=%s policy=%s action=%s code=%s meta=%s",
+                            run.id,
+                            dec.policy_id,
+                            dec.action,
+                            dec.reason_code,
+                            dec.audit_metadata,
+                        )
                 metrics.passages_retrieved = len(passages)
                 backends_label = ", ".join(retrieval_res.used_backends) or "bm25"
 
@@ -358,13 +409,23 @@ class UnifiedResearchOrchestrator:
 
                 # 5. Grounded Synthesis & Claim-Level Citation Verification
                 metrics.duration_ms = round((time.monotonic() - started) * 1000.0, 2)
-                synthesis = await synthesize_grounded_report(
-                    question=run.question,
+                raw_synthesis = await synthesize_grounded_report(
+                    question=safe_question,
                     passages=passages,
                     metrics=metrics,
                     provider_failures=provider_failures,
                     settings=self._settings,
                 )
+                synthesis, out_decisions = guardrails.evaluate_output(raw_synthesis)
+                for dec in out_decisions:
+                    if dec.action != "allow":
+                        _LOGGER.info(
+                            "Security output decision run=%s policy=%s action=%s code=%s",
+                            run.id,
+                            dec.policy_id,
+                            dec.action,
+                            dec.reason_code,
+                        )
 
                 terminal_status: Any = "completed"
                 if synthesis.insufficient_evidence:

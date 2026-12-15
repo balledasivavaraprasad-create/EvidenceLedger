@@ -21,6 +21,7 @@ from app.ingestion.parser import (
 from app.models.artifact import DocumentChunkDocument, MatchVerification, SourceArtifactDocument
 from app.models.paper import PaperDocument
 from app.repositories.artifacts import ArtifactRepository
+from app.security.scanner import MalwareScannerService
 
 
 def _verify_text_matches_paper(text: str, paper: PaperDocument) -> MatchVerification:
@@ -126,6 +127,15 @@ class ArtifactAcquisitionService:
             raise ValueError(f"Paper {paper.id} has no resolvable open-access artifact URL")
 
         raw_bytes, artifact_type, final_url = await self.download_verified_bytes(candidate_url)
+        scan_res = await MalwareScannerService(self._settings).scan_bytes(
+            raw_bytes,
+            declared_kind=artifact_type,
+            max_bytes=self._settings.max_artifact_bytes,
+        )
+        if not scan_res.clean:
+            raise SsrfBlockedError(
+                f"Artifact quarantined by security scanner ({scan_res.threat_name})"
+            )
         sha256_hex = hashlib.sha256(raw_bytes).hexdigest()
         ext = ".pdf" if artifact_type == "pdf" else ".xml"
 

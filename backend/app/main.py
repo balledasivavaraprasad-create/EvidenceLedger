@@ -22,6 +22,7 @@ from app.core.telemetry import TelemetryManager
 from app.ingestion.providers.base import AsyncRateLimiter
 from app.literature.adapters.provider_registry import LiteratureProviderRegistry
 from app.repositories.indexes import ensure_indexes
+from app.research.durable_worker import DurableResearchWorker
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,19 +57,33 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         app_instance.state.literature_registry = literature_registry
 
         client: MongoClientType | None = None
+        research_worker: DurableResearchWorker | None = None
         if init_db:
             client = build_mongo_client(resolved_settings)
             app_instance.state.mongo_client = client
+            db = client.get_database(resolved_settings.mongodb_db_name)
             try:
-                await ensure_indexes(client.get_database(resolved_settings.mongodb_db_name))
+                await ensure_indexes(db)
             except PyMongoError as exc:
                 _LOGGER.warning("Deferred MongoDB index initialization: %s", type(exc).__name__)
+            research_worker = DurableResearchWorker(
+                db=db,
+                settings=resolved_settings,
+                registry=literature_registry,
+                http_client=http_client,
+                telemetry=telemetry,
+            )
+            await research_worker.start()
+            app_instance.state.research_worker = research_worker
         else:
             app_instance.state.mongo_client = None
+            app_instance.state.research_worker = None
 
         try:
             yield
         finally:
+            if research_worker is not None:
+                await research_worker.stop()
             await literature_registry.close_all()
             telemetry.shutdown()
             await http_client.aclose()

@@ -17,7 +17,9 @@ from app.literature.models.records import (
 from app.literature.schemas.literature import LiteratureSearchRequest, UnifiedRankedPaper
 from app.literature.services.fulltext_retrieval import FulltextRetrievalService
 from app.literature.services.literature_search import UnifiedLiteratureSearchService
+from app.memory.orchestrator import MemoryOrchestrator
 from app.models.common import utc_now
+from app.models.memory import MemoryRecordDocument
 from app.models.paper import PaperDocument
 from app.models.workspace import (
     PicoBreakdown,
@@ -28,6 +30,7 @@ from app.models.workspace import (
 )
 from app.repositories.artifacts import ArtifactRepository
 from app.repositories.literature import LiteratureRepository
+from app.repositories.memory import MemoryRepository
 from app.repositories.papers import PaperRepository
 from app.repositories.search import SearchRepository
 from app.repositories.workspaces import WorkspaceRepository
@@ -82,6 +85,8 @@ class UnifiedResearchOrchestrator:
         self._lit_repo = LiteratureRepository(db)
         self._artifact_repo = ArtifactRepository(db)
         self._search_repo = SearchRepository(db)
+        self._memory_repo = MemoryRepository(db)
+        self._memory_orch = MemoryOrchestrator(repo=self._memory_repo, settings=settings)
 
         self._lit_search = UnifiedLiteratureSearchService(
             registry=registry,
@@ -247,6 +252,51 @@ class UnifiedResearchOrchestrator:
             attempt_count=run.attempt_count,
         )
 
+    async def _build_continuity_memories(
+        self, run: ResearchRunDocument
+    ) -> list[MemoryRecordDocument]:
+        """Load recent user runs for continuity and revalidate paper retraction/rights."""
+        prior_runs = await self._workspace_repo.list_runs_for_owner(run.owner_user_id)
+        continuity_items: list[MemoryRecordDocument] = []
+        for prev in prior_runs:
+            if prev.id == run.id or prev.synthesis is None:
+                continue
+            if prev.project_id and run.project_id and prev.project_id != run.project_id:
+                continue
+            valid_titles: list[str] = []
+            for cite in prev.synthesis.citations[:4]:
+                paper = await self._paper_repo.get_by_id(cite.paper_id)
+                if paper is None or paper.retraction.is_retracted:
+                    continue
+                rights = await self._lit_repo.get_access_rights(cite.paper_id)
+                if rights is not None and (
+                    rights.storage_permitted == "denied"
+                    or rights.ai_processing_permitted == "denied"
+                ):
+                    continue
+                valid_titles.append(cite.paper_title)
+            summary_snippet = prev.synthesis.research_summary[:260].strip()
+            cites_str = "; ".join(valid_titles) if valid_titles else "none revalidated"
+            text = (
+                f"Prior run ({prev.id}): Q='{prev.question[:120]}' | "
+                f"Summary='{summary_snippet}' | Validated papers=[{cites_str}]"
+            )
+            continuity_items.append(
+                MemoryRecordDocument(
+                    memory_id=f"continuity-{prev.id}",
+                    owner_user_id=run.owner_user_id,
+                    category="research_history",
+                    content=text,
+                    sanitized_content=text,
+                    source_run_id=prev.id,
+                    project_id=prev.project_id,
+                    consent_source="explicit_prompt_command",
+                )
+            )
+            if len(continuity_items) >= 2:
+                break
+        return continuity_items
+
     async def execute_run(
         self,
         run: ResearchRunDocument,
@@ -313,6 +363,20 @@ class UnifiedResearchOrchestrator:
                             },
                         )
                         return run
+
+                    memory_ctx = await self._memory_orch.retrieve_for_query(
+                        owner_user_id=run.owner_user_id,
+                        query=safe_question,
+                        project_id=run.project_id,
+                    )
+                    memory_items = list(memory_ctx.items)
+                    if memory_ctx.continuity_requested:
+                        continuity_items = await self._build_continuity_memories(run)
+                        seen_mem_ids = {m.memory_id for m in memory_items}
+                        for c_item in continuity_items:
+                            if c_item.memory_id not in seen_mem_ids:
+                                memory_items.append(c_item)
+                                seen_mem_ids.add(c_item.memory_id)
 
                     # 1. Query Understanding & Research Planning
                     with self._span("understanding_and_planning", run_id=run.id):
@@ -725,6 +789,7 @@ class UnifiedResearchOrchestrator:
                             plan=state.plan,
                             budget_manager=budget_mgr,
                             profile=state.execution_profile,
+                            memory_items=memory_items,
                         )
                     state.verification_outcomes = outcomes
                     state.repair_attempts = repairs

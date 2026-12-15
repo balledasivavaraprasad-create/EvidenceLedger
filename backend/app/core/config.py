@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
 
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None

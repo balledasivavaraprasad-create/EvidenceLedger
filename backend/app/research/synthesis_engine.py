@@ -1,11 +1,10 @@
 from google import genai
 from google.genai import types
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from app.core.config import Settings
 from app.ingestion.guardrails import sanitize_untrusted_text_block
 from app.models.artifact import DocumentChunkDocument
-from app.models.common import StrictModel
 from app.models.workspace import ResearchCitation, ResearchRunMetrics, ResearchSynthesisSummary
 from app.research.chunk_retriever import RetrievedPassage
 
@@ -20,13 +19,13 @@ _SYNTHESIS_SYSTEM_INSTRUCTION = (
 )
 
 
-class _SynthesizedClaimItem(StrictModel):
+class _SynthesizedClaimItem(BaseModel):
     claim_text: str = Field(min_length=1)
     stance: str = "supporting"
     cited_passage_ids: list[str] = Field(default_factory=list)
 
 
-class _GeminiSynthesisReportSchema(StrictModel):
+class _GeminiSynthesisReportSchema(BaseModel):
     research_summary: str = ""
     key_findings: list[str] = Field(default_factory=list)
     evidence_comparison: list[str] = Field(default_factory=list)

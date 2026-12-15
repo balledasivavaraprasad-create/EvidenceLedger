@@ -18,6 +18,7 @@ from app.comparability.engine import assess_compatibility
 from app.literature.adapters.provider_registry import LiteratureProviderRegistry
 from app.models.common import StrictModel, utc_now
 from app.models.workspace import (
+    ExecutionProfile,
     PicoBreakdown,
     ResearchCitation,
     ResearchProjectDocument,
@@ -78,6 +79,7 @@ class StartResearchRunRequest(StrictModel):
     project_id: str | None = None
     question: str = Field(min_length=5, max_length=1000)
     pico: PicoBreakdown | None = None
+    execution_profile: ExecutionProfile = "quick"
 
 
 @router.post("/research/pico/parse", response_model=PicoBreakdown)
@@ -199,6 +201,7 @@ async def start_research_run(
             project_id=payload.project_id,
             question=payload.question.strip(),
             domain=understanding.domain,
+            execution_profile=payload.execution_profile,
             search_queries=understanding.search_queries,
             pico=pico,
             status="queued",

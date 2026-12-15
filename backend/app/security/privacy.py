@@ -86,9 +86,20 @@ class _AadhaarRecognizer(PatternRecognizer):
         return is_valid_verhoeff(pattern_text)
 
 
-def _build_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine]:
+def _build_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine, bool]:
+    ner_model_loaded = False
+    try:
+        nlp_engine: SpacyNlpEngine = SpacyNlpEngine(
+            models=[{"lang_code": "en", "model_name": "en_core_web_sm"}]
+        )
+        nlp_engine.load()
+        ner_model_loaded = True
+    except Exception:
+        nlp_engine = _BlankEnNlpEngine()
+        nlp_engine.load()
+
     registry = RecognizerRegistry()
-    registry.load_predefined_recognizers(languages=["en"])
+    registry.load_predefined_recognizers(languages=["en"], nlp_engine=nlp_engine)
     # Remove noisy recognizers that false-positive on scientific numbers/IDs
     for noisy in ("UK_NHS", "US_BANK_NUMBER", "US_DRIVER_LICENSE", "URL", "DATE_TIME"):
         try:
@@ -125,14 +136,13 @@ def _build_presidio_engines() -> tuple[AnalyzerEngine, AnonymizerEngine]:
     registry.add_recognizer(in_phone_rec)
     registry.add_recognizer(intl_phone_rec)
 
-    nlp_engine = _BlankEnNlpEngine()
     analyzer = AnalyzerEngine(
         nlp_engine=nlp_engine,
         registry=registry,
         supported_languages=["en"],
     )
     anonymizer = AnonymizerEngine()
-    return analyzer, anonymizer
+    return analyzer, anonymizer, ner_model_loaded
 
 
 class PrivacySanitizationResult(StrictModel):
@@ -148,10 +158,16 @@ class PrivacySanitizationResult(StrictModel):
         return sorted(set(self.entity_counts.keys()) | set(self.secret_types))
 
 
+_BIBLIOGRAPHIC_LINE_RE = re.compile(
+    r"\b(?:et\s+al\.|authors?:|cited\s+by|published\s+in|preprint|proceedings)\b",
+    re.IGNORECASE,
+)
+
+
 class PrivacyProtectionService:
     """Central privacy service reusing loaded Presidio models & protecting scientific spans."""
 
-    _TARGET_ENTITIES = [
+    _PATTERN_ENTITIES = [
         "EMAIL_ADDRESS",
         "PHONE_NUMBER",
         "CREDIT_CARD",
@@ -162,12 +178,17 @@ class PrivacyProtectionService:
         "IN_PAN",
         "IN_PHONE",
     ]
+    _NER_ENTITIES = [
+        "PERSON",
+        "LOCATION",
+    ]
+    _TARGET_ENTITIES = _PATTERN_ENTITIES + _NER_ENTITIES
 
     def __init__(self, *, secret_redactor: SecretRedactor | None = None) -> None:
         self._secrets = secret_redactor or get_secret_redactor()
-        self._analyzer, self._anonymizer = _build_presidio_engines()
-        # Pre-warm tldextract / phonenumbers / regex compilation once at init
-        self.sanitize("warmup@example.com")
+        self._analyzer, self._anonymizer, self.ner_model_loaded = _build_presidio_engines()
+        # Pre-warm tldextract / phonenumbers / spaCy NER / regex compilation once at init
+        self.sanitize("warmup@example.com", include_ner=self.ner_model_loaded)
 
     def _protected_spans(self, text: str) -> list[tuple[int, int]]:
         spans: list[tuple[int, int]] = []
@@ -176,7 +197,13 @@ class PrivacyProtectionService:
                 spans.append((m.start(), m.end()))
         return spans
 
-    def sanitize(self, text: str) -> PrivacySanitizationResult:
+    @staticmethod
+    def _is_bibliographic_context(text: str, start: int, end: int) -> bool:
+        window_start = max(0, start - 32)
+        window_end = min(len(text), end + 32)
+        return bool(_BIBLIOGRAPHIC_LINE_RE.search(text[window_start:window_end]))
+
+    def sanitize(self, text: str, *, include_ner: bool = True) -> PrivacySanitizationResult:
         """Redact secrets first, then mask PII via Presidio while preserving scientific IDs."""
         if not text:
             return PrivacySanitizationResult(sanitized_text="")
@@ -185,24 +212,33 @@ class PrivacyProtectionService:
         sec_res = self._secrets.redact(text)
         cleaned = sec_res.redacted_text
         protected = self._protected_spans(cleaned)
+        target_entities = (
+            self._TARGET_ENTITIES
+            if (include_ner and self.ner_model_loaded)
+            else self._PATTERN_ENTITIES
+        )
 
         raw_results = self._analyzer.analyze(
             text=cleaned,
             language="en",
-            entities=self._TARGET_ENTITIES,
+            entities=target_entities,
             score_threshold=0.55,
         )
         filtered = [
             r
             for r in raw_results
             if not any(r.start < p_end and r.end > p_start for p_start, p_end in protected)
+            and not (
+                r.entity_type in self._NER_ENTITIES
+                and self._is_bibliographic_context(cleaned, r.start, r.end)
+            )
         ]
 
         counts: dict[str, int] = {}
         if filtered:
             operators = {
                 ent: OperatorConfig("replace", {"new_value": f"<{ent}>"})
-                for ent in self._TARGET_ENTITIES
+                for ent in target_entities
             }
             cleaned = self._anonymizer.anonymize(
                 text=cleaned,

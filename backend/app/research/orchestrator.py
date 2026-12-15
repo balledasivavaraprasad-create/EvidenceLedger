@@ -32,6 +32,7 @@ from app.repositories.workspaces import WorkspaceRepository
 from app.research.chunk_retriever import LocalPassageRetriever
 from app.research.query_understanding import understand_research_question
 from app.research.synthesis_engine import synthesize_grounded_report
+from app.retrieval.hybrid import HybridRetriever
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -84,6 +85,11 @@ class UnifiedResearchOrchestrator:
             workflow=None,
         )
         self._passage_retriever = LocalPassageRetriever(db)
+        self._hybrid_retriever = HybridRetriever(
+            db=db,
+            settings=settings,
+            bm25=self._passage_retriever,
+        )
 
     async def _append_stage(
         self,
@@ -305,14 +311,17 @@ class UnifiedResearchOrchestrator:
                 ):
                     return run
 
-                # 4. BM25 Passage Retrieval over document_chunks & abstracts
+                # 4. Hybrid Passage Retrieval (Dense + Sparse + BM25 + RRF + Rerank)
                 papers_list: list[PaperDocument] = [i.paper for i in ranked_items]
-                passages = await self._passage_retriever.retrieve(
+                retrieval_res = await self._hybrid_retriever.retrieve(
                     query=f"{run.question} {' '.join(understanding.concepts)}",
                     papers=papers_list,
-                    max_passages=self._settings.research_max_retrieved_passages,
+                    is_public=True,
+                    final_top_k=self._settings.research_max_retrieved_passages,
                 )
+                passages = retrieval_res.passages
                 metrics.passages_retrieved = len(passages)
+                backends_label = ", ".join(retrieval_res.used_backends) or "bm25"
 
                 if not await self._append_stage(
                     run,
@@ -320,7 +329,8 @@ class UnifiedResearchOrchestrator:
                     step_key="retrieving_evidence",
                     label="Retrieving relevant passages & evidence",
                     detail=(
-                        f"Selected {len(passages)} passage(s) across {len(papers_list)} paper(s)"
+                        f"Selected {len(passages)} passage(s) across {len(papers_list)} paper(s) "
+                        f"[{backends_label}]"
                     ),
                 ):
                     return run

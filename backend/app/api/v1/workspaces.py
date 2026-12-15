@@ -26,7 +26,10 @@ from app.models.workspace import (
     ResearchRunStageEvent,
     ResearchSynthesisSummary,
 )
-from app.research.query_understanding import understand_research_question
+from app.research.query_understanding import (
+    _deterministic_understand,
+    understand_research_question,
+)
 from app.research.state import ExecutionBudgets, ResearchExecutionState
 
 router = APIRouter(tags=["workspaces"])
@@ -181,10 +184,10 @@ async def start_research_run(
         if project is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
 
-    understanding = await understand_research_question(
-        payload.question, settings=settings, user_pico=payload.pico
+    understanding = _deterministic_understand(
+        payload.question, profile=payload.execution_profile
     )
-    pico = understanding.pico
+    pico = payload.pico or understanding.pico
 
     mongo_client = getattr(request.app.state, "mongo_client", None)
     http_client = getattr(request.app.state, "http_client", None)

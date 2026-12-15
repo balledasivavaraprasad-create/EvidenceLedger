@@ -341,7 +341,10 @@ async def understand_research_question(
     """Understand research question deterministically, refining with Gemini if configured."""
     base = _deterministic_understand(question, profile=profile)
 
-    if settings.gemini_api_key and (not base.technique_or_intervention or not base.outcomes):
+    needs_llm = not base.technique_or_intervention or (
+        not base.outcomes and base.intent not in {"exact_paper_lookup", "concept_explanation"}
+    )
+    if settings.gemini_api_key and needs_llm:
         try:
             client = genai.Client(api_key=settings.gemini_api_key)
             resp = await client.aio.models.generate_content(

@@ -158,6 +158,12 @@ export function ResearchSynthesisPage() {
                 Research Run · {run._id}
               </span>
               {run.domain ? <StatusBadge tone="neutral">{run.domain}</StatusBadge> : null}
+              {run.execution_profile ? (
+                <StatusBadge tone="cobalt">{run.execution_profile} research</StatusBadge>
+              ) : null}
+              {typeof run.current_iteration === "number" && run.current_iteration > 0 ? (
+                <StatusBadge tone="neutral">iteration {run.current_iteration}</StatusBadge>
+              ) : null}
             </div>
             <h1 className="font-sans text-xl font-semibold text-[#0E141B] sm:text-2xl">
               {run.question}
@@ -203,6 +209,9 @@ export function ResearchSynthesisPage() {
             { label: "Chunks Indexed", val: metrics.chunks_indexed },
             { label: "Passages Retrieved", val: metrics.passages_retrieved },
             { label: "Claims Verified", val: metrics.claims_verified },
+            ...(typeof metrics.total_tokens === "number" && metrics.total_tokens > 0
+              ? [{ label: "Total Tokens", val: metrics.total_tokens }]
+              : []),
           ].map((m) => (
             <div
               key={m.label}
@@ -222,6 +231,11 @@ export function ResearchSynthesisPage() {
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="font-sans text-sm font-semibold text-[#0E141B]">
             Execution &amp; Grounding Stages
+            {run.loop_termination_reason ? (
+              <span className="ml-2 font-mono text-[11px] font-normal text-[#4A5568]">
+                ({run.loop_termination_reason.replace(/_/g, " ")})
+              </span>
+            ) : null}
           </h2>
           {isActive ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#2563EB]">

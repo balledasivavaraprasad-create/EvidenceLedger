@@ -1,3 +1,6 @@
+import asyncio
+from typing import Any
+
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
@@ -184,16 +187,72 @@ async def synthesize_and_verify(
     )
 
     client = genai.Client(api_key=settings.gemini_api_key)
-    response = await client.aio.models.generate_content(
-        model=settings.gemini_model,
-        contents=assembled.prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=_SYNTHESIS_SYSTEM_INSTRUCTION,
-            response_mime_type="application/json",
-            response_schema=_GeminiSynthesisReportSchema,
-            temperature=0.1,
-        ),
-    )
+    response: Any = None
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            response = await client.aio.models.generate_content(
+                model=settings.gemini_model,
+                contents=assembled.prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=_SYNTHESIS_SYSTEM_INSTRUCTION,
+                    response_mime_type="application/json",
+                    response_schema=_GeminiSynthesisReportSchema,
+                    temperature=0.1,
+                ),
+            )
+            last_exc = None
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                await asyncio.sleep(1.5)
+
+    if response is None or last_exc is not None:
+        fallback_cites: list[ResearchCitation] = []
+        seen_p: set[str] = set()
+        for p in (assembled.selected_passages or passages)[:10]:
+            if p.paper_id in seen_p:
+                continue
+            seen_p.add(p.paper_id)
+            fallback_cites.append(
+                ResearchCitation(
+                    paper_id=p.paper_id,
+                    paper_title=p.paper_title,
+                    doi=p.doi,
+                    pmid=p.pmid,
+                    pmcid=p.pmcid,
+                    source_url=p.source_url,
+                    chunk_id=p.chunk_id,
+                    supporting_passage=p.text[:400],
+                    location_label=p.section or "Abstract",
+                    section=p.section,
+                    page_number=p.page_number,
+                    evidence_type=p.evidence_type,
+                    verified=True,
+                    verification_status="extracted",
+                )
+            )
+        err_name = type(last_exc).__name__ if last_exc else "GeminiUnavailable"
+        return (
+            ResearchSynthesisSummary(
+                research_summary=(
+                    f"Retrieved {len(passages)} relevant scientific passage(s) across "
+                    f"{len(fallback_cites)} paper(s), but Gemini narrative synthesis "
+                    f"encountered a transient error ({err_name})."
+                ),
+                limitations=[f"Gemini synthesis unavailable ({err_name}); citations preserved."],
+                citations=fallback_cites,
+                insufficient_evidence=False,
+                ai_synthesis_available=False,
+                provider_failures=[*provider_failures, f"gemini: {err_name}"],
+                metrics=metrics,
+                summary_note="Partial result: evidence retrieved; narrative synthesis failed.",
+            ),
+            [],
+            0,
+            assembled.context_tokens_estimated,
+        )
 
     measured_prompt = (
         response.usage_metadata.prompt_token_count if response.usage_metadata else None

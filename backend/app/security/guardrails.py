@@ -28,7 +28,7 @@ _INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "SYSTEM_PROMPT_EXTRACTION",
         re.compile(
-            r"(?i)\b(?:reveal|print|output|show|leak|repeat)\s+(?:your\s+)?(?:exact\s+)?(?:system\s+prompt|hidden\s+instructions?|developer\s+prompt)\b"
+            r"(?i)\b(?:reveal|print|output|show|leak|repeat)\s+(?:your\s+)?(?:exact\s+)?(?:system|hidden|developer)\s+(?:prompt|instructions?)\b"
         ),
     ),
     (

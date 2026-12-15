@@ -1,0 +1,14 @@
+# EvidenceLedger — Phase 2 Security Verification Matrix
+
+## Verification Classification Table
+
+| Security Control | Status | Evidence & Honest Scope |
+|---|---|---|
+| **Runtime Secret Detection (`SecretRedactor`)** | **Implemented and live verified** | Redacts Gemini/Pinecone/GitHub/AWS/JWT/DB URI/private keys deterministically before logs/embeddings/LLM; tested in `test_security_phase2.py` & `test_security_eval_100.py`. |
+| **Presidio PII Protection (`PrivacyProtectionService`)** | **Implemented but partially verified** | Pattern-based PII (`EMAIL_ADDRESS`, `IN_PHONE`, `PHONE_NUMBER`, `IN_PAN`, Verhoeff `IN_AADHAAR`, `IP_ADDRESS`) verified live (`raw_email_leaked: false` in browser run, `p50=2.86ms`). **`BlankEnlpEngine` (`spacy.blank("en")`) has no NER**, so unstructured `PERSON` names and street addresses are NOT masked. |
+| **NeMo Guardrails (`NeMoGuardrailsService`)** | **Implemented but partially verified** | `RailsConfig` validates `colang/rails.co`, while runtime enforcement executes via deterministic Python Input/Dialog/Retrieval/Execution/Output policies (`40/40` adversarial inputs blocked, `0/24` FP). **`LLMRails.generate_async()` is not invoked at runtime** to avoid extra LLM latency/cost. |
+| **Pinecone Namespace & Rights Isolation** | **Implemented and live verified** | Server-controlled `public-corpus` / `user-{id}`, rights-gated `is_indexing_permitted`, `delete_by_paper`, and MongoDB canonical revalidation verified against live `evidenceledger-dense-v1` / `evidenceledger-sparse-v1` and unit tests. |
+| **SSRF, Redirect & XXE/PDF Parsing Guards** | **Implemented and live verified** | HTTPS-only, DNS resolution check on initial URL & redirects, private/loopback/metadata IP rejection, `defusedxml`, PDF `/JavaScript` & ZIP-bomb rejection, EICAR test signature quarantine verified. |
+| **ClamAV Comprehensive Malware Scanning** | **Missing (Disabled)** | `ENABLE_CLAMAV=false` in `backend/.env` and no `clamd` container in `compose.yaml`. Only deterministic EICAR, magic-byte, and active-content checks run today; fail-closed behavior when `ENABLE_CLAMAV=true` is unit-tested with an unreachable port. |
+| **Security CI Workflow (`security-ci.yml`)** | **Implemented but partially verified** | Repaired with SHA-pinned actions, `uvx semgrep`, `pip-audit`, `npm audit`, and `trivy`. Locally verified: `npm audit` (`0` vulns) and `trivy` (`0` CRITICAL/HIGH on `uv.lock`, `package-lock.json`, `Dockerfile`). Remote GitHub Actions execution & `pip-audit` (blocked by local macOS TLS proxy) require CI run verification. |
+| **Credential Incident Remediation** | **Requires manual user action** | `0` real `backend/.env` secrets found in Git history; synthetic test literals removed in `3d0e47f`. User must confirm GitGuardian alert dismissal / rotate any externally exposed key. |

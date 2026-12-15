@@ -39,9 +39,16 @@ from app.research.query_understanding import understand_research_question
 from app.research.state import (
     ExecutionBudgets,
     ResearchExecutionState,
-    ToolExecutionRecord,
 )
 from app.research.synthesis_engine import synthesize_and_verify
+from app.research.tools import (
+    GenericToolOutput,
+    HybridRetrieveInput,
+    RegisteredTool,
+    ResearchToolRegistry,
+    SearchLiteratureInput,
+    ToolMetadata,
+)
 from app.retrieval.hybrid import HybridRetriever
 from app.retrieval.indexer import VectorIndexingService
 from app.security.guardrails import get_guardrails_service
@@ -105,6 +112,65 @@ class UnifiedResearchOrchestrator:
             bm25=self._passage_retriever,
         )
         self._coverage_eval = EvidenceCoverageEvaluator()
+        self._tool_registry = self._build_tool_registry()
+
+    def _build_tool_registry(self) -> ResearchToolRegistry:
+        reg = ResearchToolRegistry()
+
+        async def _handle_search(args: Any) -> GenericToolOutput:
+            res = await self._lit_search.search(
+                LiteratureSearchRequest(query=args.query, limit=args.limit),
+                owner_user_id=None,
+            )
+            return GenericToolOutput(items_returned=len(res.items), payload=res)
+
+        async def _handle_retrieve(args: Any) -> GenericToolOutput:
+            # Payload passed through invoke raw_args context via _pending_retrieve_ctx
+            ctx = getattr(self, "_retrieve_ctx", {})
+            res = await self._hybrid_retriever.retrieve(
+                query=args.query,
+                papers=ctx.get("papers", []),
+                is_public=True,
+                final_top_k=args.top_k,
+                profile=ctx.get("profile", "quick"),
+            )
+            return GenericToolOutput(items_returned=len(res.passages), payload=res)
+
+        reg.register(
+            RegisteredTool(
+                metadata=ToolMetadata(
+                    tool_id="search_literature",
+                    purpose="Federated 7-provider scientific literature search",
+                    required_permissions=["authenticated_researcher"],
+                    side_effect="read_only",
+                    timeout_sec=25.0,
+                    max_retries=0,
+                    budget_category="provider",
+                    security_requirements=["presidio_sanitized_query", "ssrf_guard"],
+                ),
+                input_schema=SearchLiteratureInput,
+                output_schema=GenericToolOutput,
+                handler=_handle_search,
+            )
+        )
+        reg.register(
+            RegisteredTool(
+                metadata=ToolMetadata(
+                    tool_id="retrieve_passages",
+                    purpose="Rights-aware hybrid Pinecone + BM25 passage retrieval",
+                    required_permissions=["authenticated_researcher"],
+                    side_effect="read_only",
+                    timeout_sec=20.0,
+                    max_retries=0,
+                    budget_category="retrieval",
+                    security_requirements=["namespace_isolation", "retraction_filter"],
+                ),
+                input_schema=HybridRetrieveInput,
+                output_schema=GenericToolOutput,
+                handler=_handle_retrieve,
+            )
+        )
+        return reg
 
     @contextlib.contextmanager
     def _span(self, name: str, **attrs: str) -> Generator[str]:
@@ -160,6 +226,7 @@ class UnifiedResearchOrchestrator:
             try:
                 restored = ResearchExecutionState.model_validate(run.execution_state)
                 restored.attempt_count = run.attempt_count
+                restored.worker_id = run.worker_id
                 return restored
             except Exception:
                 _LOGGER.warning("Failed to restore checkpoint for run=%s; starting fresh", run.id)
@@ -176,6 +243,7 @@ class UnifiedResearchOrchestrator:
             execution_profile=run.execution_profile,
             search_queries=list(run.search_queries),
             budgets=budgets,
+            worker_id=run.worker_id,
             attempt_count=run.attempt_count,
         )
 
@@ -327,32 +395,34 @@ class UnifiedResearchOrchestrator:
                         ):
                             # 2a. Local + External Literature Discovery
                             if iteration == 1 and not discovered_map:
+                                local_q = (
+                                    understanding.technique_or_intervention or search_queries[0]
+                                )
                                 local_papers, _ = await self._search_repo.search_papers(
-                                    query=search_queries[0], limit=10
+                                    query=local_q, limit=12
+                                )
+                                ext_queries = (
+                                    pending_queries[:1]
+                                    if state.execution_profile == "quick"
+                                    else pending_queries
                                 )
                                 if len(local_papers) < 5:
-                                    for sq in pending_queries:
+                                    for sq in ext_queries:
                                         if state.budgets.remaining_provider_calls <= 0:
                                             break
-                                        t_tool = time.perf_counter()
-                                        res = await self._lit_search.search(
-                                            LiteratureSearchRequest(query=sq, limit=12),
-                                            owner_user_id=run.owner_user_id,
+                                        tool_out, rec = await self._tool_registry.invoke(
+                                            "search_literature",
+                                            {"query": sq, "limit": 12},
+                                            iteration=iteration,
+                                            budget_remaining=state.budgets.remaining_provider_calls,
                                         )
                                         state.budgets.remaining_provider_calls -= 1
                                         state.executed_queries.append(sq)
                                         executed_norm.add(_normalize_query(sq))
-                                        state.tool_records.append(
-                                            ToolExecutionRecord(
-                                                tool_id="search_literature",
-                                                iteration=iteration,
-                                                status="success",
-                                                duration_ms=round(
-                                                    (time.perf_counter() - t_tool) * 1000, 2
-                                                ),
-                                                items_returned=len(res.items),
-                                            )
-                                        )
+                                        state.tool_records.append(rec)
+                                        if tool_out is None or tool_out.payload is None:
+                                            continue
+                                        res = tool_out.payload
                                         for f in res.provider_failures:
                                             msg = f"{f.provider}: {f.error_type}"
                                             if msg not in provider_failures:
@@ -377,25 +447,19 @@ class UnifiedResearchOrchestrator:
                                 for sq in pending_queries:
                                     if state.budgets.remaining_provider_calls <= 0:
                                         break
-                                    t_tool = time.perf_counter()
-                                    res = await self._lit_search.search(
-                                        LiteratureSearchRequest(query=sq, limit=8),
-                                        owner_user_id=run.owner_user_id,
+                                    tool_out, rec = await self._tool_registry.invoke(
+                                        "search_literature",
+                                        {"query": sq, "limit": 8},
+                                        iteration=iteration,
+                                        budget_remaining=state.budgets.remaining_provider_calls,
                                     )
                                     state.budgets.remaining_provider_calls -= 1
                                     state.executed_queries.append(sq)
                                     executed_norm.add(_normalize_query(sq))
-                                    state.tool_records.append(
-                                        ToolExecutionRecord(
-                                            tool_id="search_literature",
-                                            iteration=iteration,
-                                            status="success",
-                                            duration_ms=round(
-                                                (time.perf_counter() - t_tool) * 1000, 2
-                                            ),
-                                            items_returned=len(res.items),
-                                        )
-                                    )
+                                    state.tool_records.append(rec)
+                                    if tool_out is None or tool_out.payload is None:
+                                        continue
+                                    res = tool_out.payload
                                     for item in res.items:
                                         if item.paper.id not in discovered_map:
                                             discovered_map[item.paper.id] = item
@@ -483,6 +547,10 @@ class UnifiedResearchOrchestrator:
                                 ):
                                     return run
 
+                                skip_slow_pdf = (
+                                    state.execution_profile == "quick"
+                                    and plan.complexity == "simple"
+                                )
                                 for item in oa_permitted[: state.budgets.max_fulltext_downloads]:
                                     if state.budgets.remaining_fulltext_downloads <= 0:
                                         break
@@ -492,6 +560,8 @@ class UnifiedResearchOrchestrator:
                                     if existing_chunks > 0:
                                         metrics.fulltext_retrieved += 1
                                         metrics.chunks_indexed += existing_chunks
+                                        continue
+                                    if skip_slow_pdf:
                                         continue
                                     job = LiteratureIngestionJobDocument(
                                         idempotency_key=f"run:{run.id}:{item.paper.id}",
@@ -546,12 +616,38 @@ class UnifiedResearchOrchestrator:
 
                                 asyncio.create_task(_bg_index())
 
-                            retrieval_res = await self._hybrid_retriever.retrieve(
-                                query=f"{safe_question} {' '.join(understanding.concepts)}",
-                                papers=papers_list,
-                                is_public=True,
-                                final_top_k=self._settings.research_max_retrieved_passages,
+                            is_simple_quick = (
+                                state.execution_profile == "quick"
+                                and plan.complexity == "simple"
                             )
+                            target_k = (
+                                6
+                                if is_simple_quick
+                                else (10 if state.execution_profile == "quick" else 16)
+                            )
+                            self._retrieve_ctx = {
+                                "papers": papers_list,
+                                "profile": state.execution_profile,
+                            }
+                            ret_out, ret_rec = await self._tool_registry.invoke(
+                                "retrieve_passages",
+                                {
+                                    "query": f"{safe_question} {' '.join(understanding.concepts)}",
+                                    "top_k": target_k,
+                                },
+                                iteration=iteration,
+                            )
+                            state.tool_records.append(ret_rec)
+                            if ret_out is not None and ret_out.payload is not None:
+                                retrieval_res = ret_out.payload
+                            else:
+                                retrieval_res = await self._hybrid_retriever.retrieve(
+                                    query=f"{safe_question} {' '.join(understanding.concepts)}",
+                                    papers=papers_list,
+                                    is_public=True,
+                                    final_top_k=target_k,
+                                    profile=state.execution_profile,
+                                )
                             passages, ret_decisions = guardrails.evaluate_retrieval_passages(
                                 retrieval_res.passages
                             )
@@ -644,7 +740,10 @@ class UnifiedResearchOrchestrator:
                     terminal_status: Any = "completed"
                     if synthesis.insufficient_evidence:
                         terminal_status = "insufficient_evidence"
-                    elif not synthesis.ai_synthesis_available or provider_failures:
+                    elif not synthesis.ai_synthesis_available or (
+                        provider_failures
+                        and (len(synthesis.citations) < 3 or not state.coverage.sufficient)
+                    ):
                         terminal_status = "partially_completed"
                     state.final_result_status = str(terminal_status)
 

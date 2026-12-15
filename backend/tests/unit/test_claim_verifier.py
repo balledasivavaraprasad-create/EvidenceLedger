@@ -37,3 +37,27 @@ def test_claim_verifier_supports_repairs_and_removes_ungrounded_numbers() -> Non
     assert repairs == 1
     assert [o.status for o in outcomes] == ["supported", "repaired", "removed", "supported"]
     assert len(citations) == 2
+
+
+def test_claim_verifier_rejects_negation_flip_unit_mismatch_and_universal_generalisation() -> None:
+    p = RetrievedPassage(
+        passage_id="p3:0",
+        paper_id="p3",
+        paper_title="Quantization Study",
+        text="INT4 quantization achieves 2.1x speedup on Llama-3-8B in single-batch settings.",
+        evidence_type="full_text",
+    )
+    bad_claims = [
+        # Reversed meaning / negation flip
+        ("INT4 quantization does not improve speedup on Llama-3-8B.", "supporting", ["p3:0"]),
+        # Unit mismatch (2.1 ms vs 2.1x)
+        ("INT4 quantization achieves 2.1 ms latency on Llama-3-8B.", "supporting", ["p3:0"]),
+        # Unsupported universal generalisation
+        ("INT4 quantization always achieves 2.1x speedup in all models.", "supporting", ["p3:0"]),
+    ]
+    sup, contra, cites, outcomes, repairs = verify_claims_and_repair(bad_claims, [p], max_repairs=2)
+    assert sup == []
+    assert contra == []
+    assert cites == []
+    assert repairs == 0
+    assert [o.status for o in outcomes] == ["removed", "removed", "removed"]

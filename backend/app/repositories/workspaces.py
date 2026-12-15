@@ -168,10 +168,15 @@ class WorkspaceRepository:
         if extra_fields:
             payload.update(extra_fields)
 
-        await self._runs.update_one(
-            {"_id": run_id, "owner_user_id": owner_user_id},
-            {"$set": payload},
-        )
+        query: dict[str, Any] = {
+            "_id": run_id,
+            "owner_user_id": owner_user_id,
+        }
+        if state.worker_id:
+            query["worker_id"] = state.worker_id
+        res = await self._runs.update_one(query, {"$set": payload})
+        if res.matched_count == 0:
+            return
         try:
             checkpoints_col = self._db["research_checkpoints"]
         except KeyError:

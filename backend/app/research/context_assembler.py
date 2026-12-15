@@ -79,11 +79,26 @@ class TokenBudgetManager:
         self._max_context_tokens = max_context_tokens
         self.usage = ModelUsageSummary()
 
-    def allocate(self, *, profile: ExecutionProfile) -> TokenBudgetAllocation:
+    def allocate(
+        self, *, profile: ExecutionProfile, simple: bool = False
+    ) -> TokenBudgetAllocation:
+        if profile == "quick" and simple:
+            total = min(self._max_context_tokens, 2400)
+            output_reserve = 700
+            system_tok = 250
+            plan_tok = 150
+            evidence_tok = max(600, total - output_reserve - system_tok - plan_tok)
+            return TokenBudgetAllocation(
+                total_budget_tokens=total,
+                system_tokens=system_tok,
+                question_and_plan_tokens=plan_tok,
+                output_reserve_tokens=output_reserve,
+                evidence_tokens=evidence_tok,
+            )
         total = self._max_context_tokens
-        output_reserve = 1800 if profile == "deep" else 1200
-        system_tok = 350
-        plan_tok = 550 if profile == "deep" else 350
+        output_reserve = 1600 if profile == "deep" else 1000
+        system_tok = 250
+        plan_tok = 400 if profile == "deep" else 250
         evidence_tok = max(800, total - output_reserve - system_tok - plan_tok)
         return TokenBudgetAllocation(
             total_budget_tokens=total,
@@ -181,11 +196,12 @@ class ContextAssembler:
         budget_manager: TokenBudgetManager,
         profile: ExecutionProfile = "quick",
     ) -> AssembledContext:
-        allocation = budget_manager.allocate(profile=profile)
+        is_simple = plan is not None and plan.complexity == "simple"
+        allocation = budget_manager.allocate(profile=profile, simple=is_simple)
         selected, dropped = self.select_passages(
             passages,
             max_per_paper=3 if profile == "deep" else 2,
-            max_total=16 if profile == "deep" else 10,
+            max_total=14 if profile == "deep" else (5 if is_simple else 8),
         )
 
         plan_block = ""

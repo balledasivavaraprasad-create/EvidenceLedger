@@ -137,7 +137,11 @@ class VectorIndexingService:
         force: bool = False,
     ) -> VectorIndexState:
         """Idempotently chunk, embed, and upsert permitted content for a single paper."""
-        namespace = resolve_server_namespace(is_public=is_public, owner_user_id=owner_user_id)
+        namespace = resolve_server_namespace(
+            is_public=is_public,
+            owner_user_id=owner_user_id,
+            public_namespace=self._settings.pinecone_public_namespace,
+        )
         state_id = f"{namespace}:{paper.id}"
 
         if paper.retraction.is_retracted:
@@ -311,7 +315,7 @@ class VectorIndexingService:
 
         async def _process(doc: dict[str, Any]) -> None:
             paper = PaperDocument.model_validate(doc)
-            namespace = "public-corpus"
+            namespace = self._settings.pinecone_public_namespace
             state_id = f"{namespace}:{paper.id}"
             existing = await self._state_col.find_one({"_id": state_id})
             if (
@@ -340,6 +344,8 @@ class VectorIndexingService:
         await asyncio.gather(*(_process(d) for d in paper_docs))
 
         if verify_visibility and sample_ids and self._pinecone.enabled:
-            visible = await self.verify_visibility(ids=sample_ids[:50], namespace="public-corpus")
+            visible = await self.verify_visibility(
+                ids=sample_ids[:50], namespace=self._settings.pinecone_public_namespace
+            )
             report.visible_verified = len(visible)
         return report

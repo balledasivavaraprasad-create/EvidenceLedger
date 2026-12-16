@@ -284,6 +284,29 @@ def _set_session_cookies(
         samesite=settings.cookie_samesite,
         path="/",
     )
+    response.headers["X-CSRF-Token"] = csrf
+
+
+@router.get("/csrf")
+async def get_csrf_token(
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> dict[str, str]:
+    """Return active double-submit CSRF token for cross-origin SPAs (cookie + header)."""
+    csrf = request.cookies.get("el_csrf") or generate_csrf_token()
+    if not request.cookies.get("el_csrf"):
+        response.set_cookie(
+            key="el_csrf",
+            value=csrf,
+            max_age=settings.jwt_refresh_ttl_days * 86400,
+            httponly=False,
+            secure=settings.cookie_secure,
+            samesite=settings.cookie_samesite,
+            path="/",
+        )
+    response.headers["X-CSRF-Token"] = csrf
+    return {"csrf_token": csrf}
 
 
 def _clear_session_cookies(response: Response, settings: SettingsDep) -> None:
@@ -377,6 +400,18 @@ async def check_username_availability(
     return UsernameAvailabilityResponse(available=True, normalized=normalized)
 
 
+def _enforce_staging_allowlist(email: str, settings: SettingsDep) -> None:
+    """Enforce server-side tester allowlist when STAGING_ALLOWED_EMAILS is configured."""
+    if not settings.staging_allowed_emails:
+        return
+    allowed = {e.strip().lower() for e in settings.staging_allowed_emails if e.strip()}
+    if allowed and email.strip().lower() not in allowed:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Restricted staging access: email is not on the approved tester allowlist.",
+        )
+
+
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(
     payload: RegisterRequest,
@@ -384,7 +419,8 @@ async def register_user(
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RegisterResponse:
-    """Register a researcher account, issue verification token, and deliver via SMTP."""
+    """Register a researcher account, issue verification token, and deliver via HTTPS/SMTP."""
+    _enforce_staging_allowlist(payload.email, settings)
     normalized_username = normalize_username(payload.username)
     first = payload.first_name.strip()
     last = payload.last_name.strip()
@@ -544,6 +580,7 @@ async def login_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email/username or password",
         )
+    _enforce_staging_allowlist(user.email, settings)
 
     if not user.email_verified:
         raise HTTPException(

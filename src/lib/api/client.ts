@@ -33,10 +33,53 @@ export function buildApiUrl(path: string): string {
 }
 
 let inFlightRefresh: Promise<boolean> | null = null;
+let inFlightCsrf: Promise<string | null> | null = null;
+let inMemoryCsrfToken: string | null = null;
 let onSessionExpiredCallback: (() => void) | null = null;
 
 export function registerSessionExpiredHandler(handler: (() => void) | null): void {
   onSessionExpiredCallback = handler;
+}
+
+function captureCsrfFromResponse(response: Response): void {
+  const headerToken = response.headers.get("X-CSRF-Token");
+  if (headerToken) {
+    inMemoryCsrfToken = headerToken;
+  }
+}
+
+async function resolveCsrfToken(): Promise<string | null> {
+  const cookieVal = getCookieValue("el_csrf");
+  if (cookieVal) {
+    inMemoryCsrfToken = cookieVal;
+    return cookieVal;
+  }
+  if (inMemoryCsrfToken) return inMemoryCsrfToken;
+  if (!API_BASE) return null;
+  if (inFlightCsrf) return inFlightCsrf;
+
+  inFlightCsrf = (async () => {
+    try {
+      const resp = await fetch(buildApiUrl("/api/v1/auth/csrf"), {
+        method: "GET",
+        credentials: "include",
+      });
+      captureCsrfFromResponse(resp);
+      if (resp.ok) {
+        const data = (await resp.json()) as { csrf_token?: string };
+        if (data.csrf_token) {
+          inMemoryCsrfToken = data.csrf_token;
+        }
+      }
+      return inMemoryCsrfToken;
+    } catch {
+      return null;
+    } finally {
+      inFlightCsrf = null;
+    }
+  })();
+
+  return inFlightCsrf;
 }
 
 async function performSingleFlightRefresh(): Promise<boolean> {
@@ -45,7 +88,7 @@ async function performSingleFlightRefresh(): Promise<boolean> {
   inFlightRefresh = (async () => {
     try {
       const headers = new Headers();
-      const csrf = getCookieValue("el_csrf");
+      const csrf = await resolveCsrfToken();
       if (csrf) {
         headers.set("X-CSRF-Token", csrf);
       }
@@ -54,6 +97,7 @@ async function performSingleFlightRefresh(): Promise<boolean> {
         credentials: "include",
         headers,
       });
+      captureCsrfFromResponse(response);
       return response.ok;
     } catch {
       return false;
@@ -106,24 +150,26 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const onExternalAbort = () => controller.abort();
   signal?.addEventListener("abort", onExternalAbort, { once: true });
 
-  const execute = () => {
+  const execute = async () => {
     const headers = new Headers();
     if (body !== undefined) {
       headers.set("Content-Type", "application/json");
     }
     if (MUTATING_METHODS.has(method)) {
-      const csrf = getCookieValue("el_csrf");
+      const csrf = await resolveCsrfToken();
       if (csrf) {
         headers.set("X-CSRF-Token", csrf);
       }
     }
-    return fetch(buildApiUrl(path), {
+    const resp = await fetch(buildApiUrl(path), {
       method,
       credentials: "include",
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
+    captureCsrfFromResponse(resp);
+    return resp;
   };
 
   try {

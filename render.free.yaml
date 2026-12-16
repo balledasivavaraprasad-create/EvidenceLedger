@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: evidenceledger-backend-free
+    name: evidenceledger-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
-    region: oregon
+    region: singapore
     healthCheckPath: /api/v1/health/ready
     envVars:
       - key: APP_ENV
@@ -28,6 +28,8 @@ services:
         value: evidenceledger-dense-v1
       - key: PINECONE_SPARSE_INDEX
         value: evidenceledger-sparse-v1
+      - key: PINECONE_PUBLIC_NAMESPACE
+        value: public-corpus-free
       - key: EMBEDDING_MODEL
         value: gemini-embedding-001
       - key: EMBEDDING_DIMENSION
@@ -75,6 +77,12 @@ services:
       - key: SMTP_PASSWORD
         sync: false
       - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: STAGING_ALLOWED_EMAILS
         sync: false
       - key: OPENALEX_API_KEY
         sync: false

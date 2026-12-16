@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     pinecone_api_key: str | None = None
     pinecone_dense_index: str = "evidenceledger-dense-v1"
     pinecone_sparse_index: str = "evidenceledger-sparse-v1"
+    pinecone_public_namespace: str = "public-corpus"
     pinecone_cloud: str = "aws"
     pinecone_region: str = "us-east-1"
     embedding_model: str = "gemini-embedding-001"
@@ -132,6 +133,9 @@ class Settings(BaseSettings):
     smtp_from_email: str = "balledasivavaraprasad@gmail.com"
     smtp_from_name: str = "EvidenceLedger"
     smtp_use_tls: bool = True
+    resend_api_key: str | None = None
+    resend_from_email: str | None = None
+    staging_allowed_emails: list[str] = Field(default_factory=list)
 
     @field_validator("mongodb_db_name")
     @classmethod

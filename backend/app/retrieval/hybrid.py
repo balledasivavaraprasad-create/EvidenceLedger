@@ -250,7 +250,11 @@ class HybridRetriever:
         target_k = final_top_k or self._settings.retrieval_final_top_k
         paper_map = {p.id: p for p in papers if not p.retraction.is_retracted}
         paper_ids = list(paper_map.keys())
-        namespace = resolve_server_namespace(is_public=is_public, owner_user_id=owner_user_id)
+        namespace = resolve_server_namespace(
+            is_public=is_public,
+            owner_user_id=owner_user_id,
+            public_namespace=self._settings.pinecone_public_namespace,
+        )
         cache = get_retrieval_cache()
         cache_key = cache.make_key(
             layer="hybrid_retrieval",

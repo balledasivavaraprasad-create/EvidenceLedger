@@ -12,6 +12,7 @@ services:
       ENABLE_CLAMAV: "false"
       REQUIRE_CLAMAV_FOR_UPLOADS: "true"
       MEMORY_LAZY_WARMUP: "true"
+      PINECONE_PUBLIC_NAMESPACE: public-corpus-free
       MEM0_PINECONE_NAMESPACE: mem0-personal-memory-free
       ARTIFACT_STORAGE_DIR: /tmp/evidenceledger_artifacts
       MEM0_HISTORY_DB_PATH: /tmp/mem0_history.db

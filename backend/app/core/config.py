@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     pinecone_api_key: str | None = None
     pinecone_dense_index: str = "evidenceledger-dense-v1"
     pinecone_sparse_index: str = "evidenceledger-sparse-v1"
+    pinecone_public_namespace: str = "public-corpus"
     pinecone_cloud: str = "aws"
     pinecone_region: str = "us-east-1"
     embedding_model: str = "gemini-embedding-001"

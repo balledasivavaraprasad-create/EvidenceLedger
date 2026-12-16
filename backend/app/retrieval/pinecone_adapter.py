@@ -22,10 +22,15 @@ class VectorSearchHit(StrictModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-def resolve_server_namespace(*, is_public: bool, owner_user_id: str | None = None) -> str:
+def resolve_server_namespace(
+    *,
+    is_public: bool,
+    owner_user_id: str | None = None,
+    public_namespace: str = "public-corpus",
+) -> str:
     """Compute server-controlled Pinecone namespace (never trust frontend-supplied namespaces)."""
     if is_public:
-        return "public-corpus"
+        return public_namespace.strip() or "public-corpus"
     if not owner_user_id:
         raise ValueError("Private vector namespace requires owner_user_id")
     return f"user-{owner_user_id}"

@@ -28,6 +28,8 @@ services:
         value: evidenceledger-dense-v1
       - key: PINECONE_SPARSE_INDEX
         value: evidenceledger-sparse-v1
+      - key: PINECONE_PUBLIC_NAMESPACE
+        value: public-corpus-free
       - key: EMBEDDING_MODEL
         value: gemini-embedding-001
       - key: EMBEDDING_DIMENSION

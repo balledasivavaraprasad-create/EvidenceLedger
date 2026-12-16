@@ -1,0 +1,20 @@
+services:
+  clamav:
+    profiles: ["paid"]
+
+  backend:
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      ENABLE_CLAMAV: "false"
+      REQUIRE_CLAMAV_FOR_UPLOADS: "true"
+      MEMORY_LAZY_WARMUP: "true"
+      PINECONE_PUBLIC_NAMESPACE: public-corpus-free
+      MEM0_PINECONE_NAMESPACE: mem0-personal-memory-free
+      ARTIFACT_STORAGE_DIR: /tmp/evidenceledger_artifacts
+      MEM0_HISTORY_DB_PATH: /tmp/mem0_history.db
+      RESEARCH_MAX_CANDIDATE_PAPERS: "10"
+      RESEARCH_MAX_FULLTEXT_DOWNLOADS: "2"

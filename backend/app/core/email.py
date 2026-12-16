@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Literal
 
+import httpx
+
 from app.core.config import Settings
 
 _LOGGER = logging.getLogger(__name__)
@@ -51,6 +53,46 @@ def _send_smtp_blocking(
             server.send_message(msg)
 
 
+async def _send_resend_https(
+    *,
+    settings: Settings,
+    to_email: str,
+    subject: str,
+    text_body: str,
+    html_body: str,
+) -> EmailDeliveryResult:
+    from_addr = (settings.resend_from_email or settings.smtp_from_email).strip()
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            resp = await client.post(
+                "https://api.resend.com/emails",
+                headers={
+                    "Authorization": f"Bearer {settings.resend_api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "from": f"{settings.smtp_from_name} <{from_addr}>",
+                    "to": [to_email],
+                    "subject": subject,
+                    "text": text_body,
+                    "html": html_body,
+                },
+            )
+            resp.raise_for_status()
+        return EmailDeliveryResult(
+            sent=True,
+            status="sent",
+            note=f"Verification message sent via HTTPS (Resend) from {from_addr}.",
+        )
+    except Exception as exc:  # noqa: BLE001
+        _LOGGER.warning("HTTPS email delivery failed (%s)", type(exc).__name__)
+        return EmailDeliveryResult(
+            sent=False,
+            status="smtp_error",
+            note="Email delivery failed via HTTPS provider.",
+        )
+
+
 async def send_transactional_email(
     *,
     settings: Settings,
@@ -59,7 +101,15 @@ async def send_transactional_email(
     text_body: str,
     html_body: str,
 ) -> EmailDeliveryResult:
-    """Send transactional email via configured Gmail/SMTP server cleanly."""
+    """Send transactional email via HTTPS (Resend) when configured, else SMTP."""
+    if settings.resend_api_key:
+        return await _send_resend_https(
+            settings=settings,
+            to_email=to_email,
+            subject=subject,
+            text_body=text_body,
+            html_body=html_body,
+        )
     if not settings.smtp_password or not settings.smtp_host:
         return EmailDeliveryResult(
             sent=False,

@@ -1,8 +1,56 @@
 import pytest
+from fastapi import HTTPException
 
+from app.api.v1.auth import _enforce_staging_allowlist
 from app.core.config import Settings
+from app.core.email import send_transactional_email
 from app.retrieval.pinecone_adapter import resolve_server_namespace
 from app.security.scanner import MalwareScannerService
+
+
+def test_staging_allowlist_enforces_server_side_restriction() -> None:
+    s = Settings(staging_allowed_emails=["tester@example.edu"])
+    _enforce_staging_allowlist("Tester@Example.edu", s)
+    with pytest.raises(HTTPException) as exc:
+        _enforce_staging_allowlist("uninvited@example.com", s)
+    assert exc.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_https_resend_email_delivery_succeeds_without_smtp(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _FakeResp:
+        def raise_for_status(self) -> None:
+            return None
+
+    class _FakeClient:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        async def __aenter__(self) -> "_FakeClient":
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+        async def post(self, url: str, **kwargs: object) -> _FakeResp:
+            assert url == "https://api.resend.com/emails"
+            return _FakeResp()
+
+    monkeypatch.setattr("app.core.email.httpx.AsyncClient", _FakeClient)
+    res = await send_transactional_email(
+        settings=Settings(
+            resend_api_key="synthetic-resend-key",
+            resend_from_email="onboarding@resend.dev",
+        ),
+        to_email="tester@example.edu",
+        subject="Verify",
+        text_body="Code",
+        html_body="<p>Code</p>",
+    )
+    assert res.sent is True
+    assert res.status == "sent"
 
 
 def test_pinecone_public_namespace_isolation() -> None:

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from app.research.chunk_retriever import RetrievedPassage
 from app.research.claim_verifier import verify_claims_and_repair
 from app.research.coverage import EvidenceCoverageEvaluator
@@ -5,13 +7,15 @@ from app.research.planner import build_research_plan
 from app.research.query_understanding import StructuredQueryUnderstanding
 
 
-def _p(pid: str, text: str, *, ev_type: str = "full_text") -> RetrievedPassage:
+def _p(
+    pid: str, text: str, *, ev_type: Literal["full_text", "abstract"] = "full_text"
+) -> RetrievedPassage:
     return RetrievedPassage(
         passage_id=pid,
         paper_id=f"paper-{pid}",
         paper_title=f"Study {pid}",
         text=text,
-        evidence_type=ev_type,  # type: ignore[arg-type]
+        evidence_type=ev_type,
         score=0.9,
     )
 

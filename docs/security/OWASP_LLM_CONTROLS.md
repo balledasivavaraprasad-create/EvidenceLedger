@@ -1,0 +1,16 @@
+# EvidenceLedger V2 — OWASP Top 10 for LLM Applications Controls
+
+| Risk | Attack Surface | Controls Implemented | Verification Evidence | Residual Risk |
+|---|---|---|---|---|
+| **LLM01 Prompt Injection** | User queries, retrieved PDF/XML chunks, base64 payloads | `NeMoGuardrailsService` input/retrieval rails, `<untrusted_source_document>` framing, base64 decode check | `test_nemo_guardrails_blocks_injections_and_allows_legitimate_security_research`, live browser block | Novel semantic jailbreaks without known override patterns |
+| **LLM02 Sensitive Info Disclosure** | Queries, embeddings, synthesis outputs, logs | `PrivacyProtectionService` (Presidio + Indian PAN/Aadhaar), `SecretRedactor` | `test_secret_redactor_*`, `test_presidio_*`, live browser PII test (`raw_email_leaked: false`) | Unstructured free-text secrets without format/label |
+| **LLM03 Supply Chain** | Python/Node dependencies, Docker image | Locked `uv.lock`/`package-lock.json`, `.github/workflows/security-ci.yml` (`pip-audit`, `npm audit`, `trivy`, CycloneDX SBOM) | CI workflow configured | Zero-day upstream package vulnerabilities |
+| **LLM04 Data & Model Poisoning** | External papers, Pinecone vectors | Rights-gated indexing, `MalwareScannerService`, retraction propagation, MongoDB revalidation | `test_retraction_triggers_pinecone_deletion_and_stale_hit_rejection` | Subtle factual errors in peer-reviewed abstracts |
+| **LLM05 Improper Output Handling** | Synthesized Markdown/HTML fields | `NeMoGuardrailsService.evaluate_output` stripping `<script>`/`javascript:`/`on*=`, React escaping | `test_nemo_retrieval_execution_and_output_rails` | Downstream consumers rendering raw text unsafely |
+| **LLM06 Excessive Agency** | Research orchestrator tool calls | Deterministic workflow graph + `evaluate_tool_execution` allowlist (no arbitrary shell/FS tools) | `test_nemo_retrieval_execution_and_output_rails` | Misuse of allowlisted read-only search within rate limits |
+| **LLM07 System Prompt Leakage** | System instructions in Gemini calls | Input extraction rail + isolated `<untrusted_source_document>` delimiters | `test_nemo_guardrails_blocks_injections_and_allows_legitimate_security_research` | Indirect inference of prompt style |
+| **LLM08 Vector & Embedding Weaknesses** | Pinecone namespaces & metadata | Server-controlled `public-corpus`/`user-{id}` namespaces, MongoDB authority revalidation, outbound PII scrub | `test_server_controlled_namespaces_isolate_tenants`, `test_retraction_*` | Eventual consistency window mitigated by MongoDB revalidation |
+| **LLM09 Misinformation** | Unverified scientific claims | `verify_and_build_citations` dropping ungrounded passage IDs, abstract-only badges, honest abstention | `test_citation_verifier_drops_hallucinated_passages`, live runs | Abstract-only nuances not visible without full text |
+| **LLM10 Unbounded Consumption** | Oversized queries, infinite loops, 429s | `max_chars=4000`, `research_execution_timeout_sec=90`, candidate/download budgets | `test_nemo_guardrails_blocks_injections_*` | Multi-account abuse without global IP WAF |
+
+*Note: These controls reduce risk via defense in depth and do not claim complete elimination of any OWASP LLM category.*

@@ -95,6 +95,7 @@ export interface PaperIdentifiers {
   pmid?: string | null;
   pmcid?: string | null;
   openalex_id?: string | null;
+  semantic_scholar_id?: string | null;
 }
 
 export interface RetractionStatus {
@@ -117,11 +118,26 @@ export interface PaperDocument {
   abstract?: string | null;
   authors: AuthorInfo[];
   year?: number | null;
+  publication_date?: string | null;
   venue?: string | null;
+  publisher?: string | null;
   publication_type: "journal" | "conference" | "preprint" | "other";
+  study_type?: string | null;
+  mesh_terms?: string[];
+  keywords?: string[];
+  sources?: string[];
+  canonical_url?: string | null;
   source_urls: string[];
   retraction: RetractionStatus;
   oa_status: OpenAccessInfo;
+  full_text_status?:
+    | "not_checked"
+    | "available_xml"
+    | "available_pdf"
+    | "retrieved"
+    | "abstract_only"
+    | "restricted"
+    | "unavailable";
   created_at: string;
   updated_at: string;
 }
@@ -296,11 +312,18 @@ export interface ResearchRunStageEvent {
   seq: number;
   step_key:
     | "parsing_question"
+    | "understanding_query"
     | "extracting_pico"
     | "searching_sources"
+    | "searching_literature"
+    | "ranking_papers"
+    | "resolving_access"
+    | "retrieving_documents"
     | "processing_papers"
+    | "processing_documents"
     | "retrieving_evidence"
     | "comparing_studies"
+    | "generating_synthesis"
     | "verifying_citations"
     | "preparing_synthesis";
   label: string;
@@ -312,30 +335,100 @@ export interface ResearchRunStageEvent {
 export interface ResearchCitation {
   paper_id: string;
   paper_title: string;
+  doi?: string | null;
+  pmid?: string | null;
+  pmcid?: string | null;
+  source_url?: string | null;
   evidence_record_id?: string | null;
+  chunk_id?: string | null;
+  supporting_passage?: string;
   location_label: string;
+  section?: string;
+  page_number?: number | null;
+  evidence_type?: "full_text" | "abstract";
+  verified?: boolean;
   verification_status: ReviewStatus;
 }
 
+export type ExecutionProfile = "quick" | "deep";
+
+export interface ResearchRunMetrics {
+  papers_discovered: number;
+  duplicates_removed: number;
+  papers_shortlisted: number;
+  access_resolved: number;
+  fulltext_retrieved: number;
+  abstract_only_count: number;
+  restricted_count: number;
+  chunks_indexed: number;
+  passages_retrieved: number;
+  claims_verified: number;
+  claims_repaired?: number;
+  claims_removed?: number;
+  iterations_executed?: number;
+  model_calls?: number;
+  duration_ms: number;
+  prompt_tokens: number;
+  output_tokens: number;
+  total_tokens?: number;
+  estimated_cost_usd?: number;
+  tokens_measured?: boolean;
+}
+
 export interface ResearchSynthesisSummary {
+  research_summary?: string;
+  key_findings?: string[];
+  evidence_comparison?: string[];
+  quantitative_results?: string[];
+  methodology?: string[];
   supporting_findings: string[];
   contradictory_findings: string[];
   limitations: string[];
+  research_gaps?: string[];
   citations: ResearchCitation[];
   insufficient_evidence: boolean;
+  ai_synthesis_available?: boolean;
+  missing_credentials?: string[];
+  provider_failures?: string[];
+  metrics?: ResearchRunMetrics;
   summary_note: string;
 }
+
+export type ResearchRunStatus =
+  | "queued"
+  | "waiting"
+  | "understanding_query"
+  | "searching_literature"
+  | "ranking_papers"
+  | "resolving_access"
+  | "retrieving_documents"
+  | "processing_documents"
+  | "retrieving_evidence"
+  | "generating_synthesis"
+  | "verifying_citations"
+  | "running"
+  | "completed"
+  | "insufficient_evidence"
+  | "partially_completed"
+  | "failed"
+  | "cancelled";
 
 export interface ResearchRunDocument {
   _id: string;
   owner_user_id: string;
   project_id?: string | null;
   question: string;
+  domain?: "biomedical" | "ai_cs" | "interdisciplinary";
+  execution_profile?: ExecutionProfile;
+  search_queries?: string[];
   pico: PicoBreakdown;
-  status: "waiting" | "running" | "completed" | "failed" | "cancelled" | "partially_completed";
+  status: ResearchRunStatus;
   stages: ResearchRunStageEvent[];
   paper_ids: string[];
   evidence_record_ids: string[];
+  current_iteration?: number;
+  loop_termination_reason?: string;
+  knowledge_gaps?: string[];
   synthesis?: ResearchSynthesisSummary | null;
   error_message?: string | null;
   created_at: string;
@@ -441,6 +534,7 @@ export interface StartResearchRunRequest {
   project_id?: string | null;
   question: string;
   pico?: PicoBreakdown | null;
+  execution_profile?: ExecutionProfile;
 }
 
 export interface CreateWatchlistRequest {
@@ -451,4 +545,177 @@ export interface CreateWatchlistRequest {
   precision_filter?: PrecisionOption | null;
   alert_on_retraction?: boolean;
   alert_on_new_evidence?: boolean;
+}
+
+export type TriStatePermission = "allowed" | "denied" | "unknown";
+
+export type AccessStatus =
+  | "open_access"
+  | "repository_copy_available"
+  | "licensed_access"
+  | "abstract_only"
+  | "restricted"
+  | "unavailable"
+  | "unknown";
+
+export interface OALocationRecord {
+  url: string;
+  pdf_url?: string | null;
+  xml_url?: string | null;
+  host_type: "publisher" | "repository" | "unknown";
+  version?: string | null;
+  license?: string | null;
+  source_provider: string;
+}
+
+export interface PaperAccessRightsDocument {
+  _id: string;
+  paper_id: string;
+  access_status: AccessStatus;
+  license_name?: string | null;
+  license_url?: string | null;
+  license_source?: string | null;
+  oa_evidence: string[];
+  oa_locations: OALocationRecord[];
+  fulltext_url?: string | null;
+  fulltext_format: "jats_xml" | "bioc_xml" | "pdf" | "html" | "none";
+  article_version?: string | null;
+  retrieval_method?: string | null;
+  usage_terms?: string | null;
+  tdm_permitted: TriStatePermission;
+  storage_permitted: TriStatePermission;
+  ai_processing_permitted: TriStatePermission;
+  checked_at: string;
+}
+
+export interface PaperSourceDocument {
+  _id: string;
+  paper_id: string;
+  provider: string;
+  external_id: string;
+  title: string;
+  doi?: string | null;
+  pmid?: string | null;
+  pmcid?: string | null;
+  openalex_id?: string | null;
+  semantic_scholar_id?: string | null;
+  citation_count?: number | null;
+  reference_count?: number | null;
+  is_oa_reported?: boolean | null;
+  license_reported?: string | null;
+  provider_url?: string | null;
+  supplied_fields: Record<string, unknown>;
+  retrieved_at: string;
+}
+
+export interface CitationStat {
+  provider: string;
+  citation_count?: number | null;
+  reference_count?: number | null;
+}
+
+export interface ProviderFailureRecord {
+  provider: string;
+  error_type: string;
+  message: string;
+}
+
+export interface ProviderStatusItem {
+  provider_id: string;
+  name: string;
+  base_url: string;
+  enabled: boolean;
+  authenticated: boolean;
+  auth_method: string;
+  capabilities: string[];
+  attribution: string;
+  status: "healthy" | "degraded" | "unhealthy" | "disabled" | "circuit_open";
+  consecutive_failures: number;
+  last_latency_ms?: number | null;
+  last_error_type?: string | null;
+}
+
+export interface LiteratureSearchRequest {
+  query: string;
+  pico?: Record<string, unknown> | null;
+  year_from?: number | null;
+  year_to?: number | null;
+  study_type?: string | null;
+  sources?: string[];
+  open_access_only?: boolean;
+  limit?: number;
+  bypass_cache?: boolean;
+}
+
+export interface UnifiedRankedPaper {
+  paper: PaperDocument;
+  access_rights: PaperAccessRightsDocument;
+  relevance_score: number;
+  ranking_reasons: string[];
+  citations_by_provider: CitationStat[];
+}
+
+export interface LiteratureSearchResponse {
+  search_id: string;
+  query: string;
+  domain: "biomedical" | "interdisciplinary";
+  cache_hit: boolean;
+  partial_failure: boolean;
+  providers_queried: string[];
+  providers_succeeded: string[];
+  provider_failures: ProviderFailureRecord[];
+  total_results: number;
+  items: UnifiedRankedPaper[];
+}
+
+export interface PaperAccessResponse {
+  paper_id: string;
+  doi?: string | null;
+  pmcid?: string | null;
+  access_rights: PaperAccessRightsDocument;
+}
+
+export interface PaperDetailBundle {
+  paper: PaperDocument;
+  sources: PaperSourceDocument[];
+  access_rights?: PaperAccessRightsDocument | null;
+  citations_by_provider: CitationStat[];
+  fulltext_chunks_count: number;
+}
+
+export interface RetrieveFulltextRequest {
+  run_rag_extraction?: boolean;
+  preferred_provider?: string | null;
+}
+
+export interface LiteratureIngestionJobDocument {
+  _id: string;
+  idempotency_key: string;
+  owner_user_id: string;
+  paper_id: string;
+  source_provider?: string | null;
+  processing_stage: string;
+  status: "queued" | "running" | "completed" | "partially_completed" | "failed" | "cancelled";
+  retry_count: number;
+  failure_classification?: string | null;
+  error_message?: string | null;
+  artifact_id?: string | null;
+  extraction_run_id?: string | null;
+  chunks_created: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RetrieveJobCreatedResponse {
+  job: LiteratureIngestionJobDocument;
+}
+
+export interface LiteratureSearchHistoryItem {
+  _id: string;
+  query: string;
+  domain: "biomedical" | "interdisciplinary";
+  providers_succeeded: string[];
+  provider_failures: ProviderFailureRecord[];
+  result_count: number;
+  created_at: string;
 }

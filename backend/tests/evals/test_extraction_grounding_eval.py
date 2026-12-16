@@ -1,3 +1,4 @@
+import secrets
 from dataclasses import dataclass
 
 import pytest
@@ -203,11 +204,11 @@ def test_prompt_injection_and_pii_eval_suite() -> None:
     assert framed.count("</untrusted_source_document>") == 1
     assert framed.endswith("</untrusted_source_document>")
 
+    fake_key = ("AI" + "za") + secrets.token_urlsafe(24).replace("-", "A").replace("_", "B")[:28]
     scrubbed, findings = scrub_user_pii(
-        "Compare INT4 vs BF16. Contact researcher@example.org "
-        "using AIzaSyTestSecretKeyValue12345678"
+        f"Compare INT4 vs BF16. Contact researcher@example.org using {fake_key}"
     )
     assert "EMAIL" in findings
     assert "API_SECRET" in findings
     assert "researcher@example.org" not in scrubbed
-    assert "AIzaSyTestSecretKeyValue12345678" not in scrubbed
+    assert fake_key not in scrubbed

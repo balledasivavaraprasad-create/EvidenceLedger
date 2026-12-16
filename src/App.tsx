@@ -63,6 +63,9 @@ const AccountSettingsPage = lazy(() =>
 const SecuritySettingsPage = lazy(() =>
   import("@/pages/app/SecuritySettingsPage").then((m) => ({ default: m.SecuritySettingsPage })),
 );
+const MemorySettingsPage = lazy(() =>
+  import("@/pages/app/MemorySettingsPage").then((m) => ({ default: m.MemorySettingsPage })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +121,7 @@ export function AppRoutes() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="settings" element={<AccountSettingsPage />} />
           <Route path="settings/security" element={<SecuritySettingsPage />} />
+          <Route path="memory" element={<MemorySettingsPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

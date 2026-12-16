@@ -1,0 +1,2394 @@
+[
+  {
+    "id": "EL-EVAL-001",
+    "split": "dev",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "How does PagedAttention reduce KV-cache memory fragmentation in vLLM?",
+    "expected_evidence": "Block-table virtual paging eliminates external fragmentation",
+    "relevant_paper_ids": [
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-002",
+    "split": "dev",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "What memory-bandwidth bottleneck does FlashAttention-2 address on Ampere GPUs?",
+    "expected_evidence": "IO-aware tiling in SRAM avoids HBM round-trips",
+    "relevant_paper_ids": [
+      "paper-fa2-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-003",
+    "split": "dev",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "How does FlashAttention-3 utilize Hopper WGMMA and TMA asynchronicity?",
+    "expected_evidence": "Overlaps warp-group matmul with TMA transfers and FP8",
+    "relevant_paper_ids": [
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-004",
+    "split": "held_out",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "What trade-offs exist between tensor parallelism and pipeline parallelism for 70B models?",
+    "expected_evidence": "All-reduce interconnect bandwidth vs pipeline bubble overhead",
+    "relevant_paper_ids": [
+      "paper-megatron-2021"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-005",
+    "split": "held_out",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "How does continuous iteration-level batching improve serving throughput?",
+    "expected_evidence": "Reclaims finished sequence slots per decode step",
+    "relevant_paper_ids": [
+      "paper-orca-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-006",
+    "split": "held_out",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "Why does Ring Attention scale context length across multiple devices?",
+    "expected_evidence": "Overlaps KV-block ring communication with blockwise attention",
+    "relevant_paper_ids": [
+      "paper-ring-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-007",
+    "split": "held_out",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "How does Chunked Prefill prevent decode stalls under mixed workloads?",
+    "expected_evidence": "Caps prefill token chunks per iteration to bound ITL",
+    "relevant_paper_ids": [
+      "paper-sarathi-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-008",
+    "split": "held_out",
+    "domain": "systems",
+    "category": "computer_science",
+    "question": "What causes memory-bandwidth saturation during autoregressive LLM decoding?",
+    "expected_evidence": "Batch-size-1 weight reads per generated token have low arithmetic intensity",
+    "relevant_paper_ids": [
+      "paper-roofline-llm"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-009",
+    "split": "dev",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "How does speculative decoding preserve the target model output distribution?",
+    "expected_evidence": "Rejection sampling against target logits guarantees exact distribution match",
+    "relevant_paper_ids": [
+      "paper-specdec-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-010",
+    "split": "dev",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "How does Medusa accelerate decoding without a separate draft model?",
+    "expected_evidence": "Adds parallel decoding heads on top of the last hidden state",
+    "relevant_paper_ids": [
+      "paper-medusa-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-011",
+    "split": "dev",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "What distinguishes Eagle-2 dynamic draft trees from fixed Medusa trees?",
+    "expected_evidence": "Context-dependent confidence-pruned draft tree construction",
+    "relevant_paper_ids": [
+      "paper-eagle2-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-012",
+    "split": "held_out",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "How does Grouped-Query Attention (GQA) balance KV-cache size and quality?",
+    "expected_evidence": "Shares K/V heads across query-head groups",
+    "relevant_paper_ids": [
+      "paper-gqa-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-013",
+    "split": "held_out",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "How does AWQ protect salient weights during 4-bit weight-only quantization?",
+    "expected_evidence": "Per-channel scaling guided by activation magnitude",
+    "relevant_paper_ids": [
+      "paper-awq-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-014",
+    "split": "held_out",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "What outlier-suppression mechanism does SmoothQuant use for W8A8?",
+    "expected_evidence": "Migrates activation quantization difficulty into weights",
+    "relevant_paper_ids": [
+      "paper-smoothquant-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-015",
+    "split": "held_out",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "How does H2O (Heavy-Hitter Oracle) evict KV-cache tokens without losing accuracy?",
+    "expected_evidence": "Retains recent tokens plus cumulative attention heavy hitters",
+    "relevant_paper_ids": [
+      "paper-h2o-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-016",
+    "split": "held_out",
+    "domain": "llm_inference",
+    "category": "artificial_intelligence",
+    "question": "What makes Multi-Head Latent Attention (MLA) in DeepSeek-V2 KV-cache efficient?",
+    "expected_evidence": "Low-rank joint KV compression into a latent vector",
+    "relevant_paper_ids": [
+      "paper-deepseek-v2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-017",
+    "split": "dev",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "What are the primary endpoints and inclusion criteria in SPRINT vs ACCORD BP trials?",
+    "expected_evidence": "Intensive <120 mmHg vs standard <140 mmHg systolic BP",
+    "relevant_paper_ids": [
+      "paper-sprint-2015",
+      "paper-accord-2010"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-018",
+    "split": "dev",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "How does AlphaFold-Multimer evaluate interface confidence via ipTM?",
+    "expected_evidence": "Interface predicted TM-score estimates inter-chain accuracy",
+    "relevant_paper_ids": [
+      "paper-af-multimer"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-019",
+    "split": "dev",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "What limitations exist when deploying clinical LLMs on MIMIC-IV discharge summaries?",
+    "expected_evidence": "Dataset shift, de-identification artifacts, and retrospective bias",
+    "relevant_paper_ids": [
+      "paper-mimic4-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-020",
+    "split": "held_out",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "How do mRNA-1273 and BNT162b2 differ in lipid nanoparticle formulation and storage?",
+    "expected_evidence": "Ionizable lipid composition and cold-chain temperature bounds",
+    "relevant_paper_ids": [
+      "paper-mrna-lnp"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-021",
+    "split": "held_out",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "What bias risks arise in sepsis early-warning ML models using EHR timestamps?",
+    "expected_evidence": "Order-entry leakage and treatment-confounding bias",
+    "relevant_paper_ids": [
+      "paper-sepsis-ehr"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-022",
+    "split": "held_out",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "How does ESMFold predict protein structure without multiple sequence alignments?",
+    "expected_evidence": "Uses protein language model representations directly",
+    "relevant_paper_ids": [
+      "paper-esmfold-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-023",
+    "split": "held_out",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "What evidence supports GLP-1 receptor agonists for cardiovascular risk reduction?",
+    "expected_evidence": "Randomized MACE hazard ratio reductions in high-risk T2D cohorts",
+    "relevant_paper_ids": [
+      "paper-glp1-mace"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-024",
+    "split": "held_out",
+    "domain": "clinical_ml",
+    "category": "biomedical",
+    "question": "Why do single-cell foundation models sometimes underperform simple linear baselines?",
+    "expected_evidence": "Batch-effect confounding and zero-inflated gene expression",
+    "relevant_paper_ids": [
+      "paper-scfm-bench"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-025",
+    "split": "dev",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "How do physics-informed neural networks (PINNs) enforce PDE boundary conditions?",
+    "expected_evidence": "Soft residual penalties vs hard ansatz boundary enforcement",
+    "relevant_paper_ids": [
+      "paper-pinn-2019"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-026",
+    "split": "dev",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "What energy-per-token gains are reported for FP8 vs BF16 LLM inference?",
+    "expected_evidence": "Reduced HBM traffic and higher tensor-core FLOPs/W",
+    "relevant_paper_ids": [
+      "paper-fp8-energy"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-027",
+    "split": "dev",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "How do graph neural networks accelerate molecular dynamics force-field prediction?",
+    "expected_evidence": "Equivariant message passing over atomic neighborhoods",
+    "relevant_paper_ids": [
+      "paper-nequip-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-028",
+    "split": "held_out",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "What statistical calibration methods are used for LLM clinical uncertainty estimation?",
+    "expected_evidence": "Conformal prediction sets and temperature-scaled logits",
+    "relevant_paper_ids": [
+      "paper-conformal-llm"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-029",
+    "split": "held_out",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "How does differential privacy (DP-SGD) affect clinical language model utility?",
+    "expected_evidence": "Per-sample gradient clipping trades perplexity for epsilon guarantees",
+    "relevant_paper_ids": [
+      "paper-dpsgd-llm"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-030",
+    "split": "held_out",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "What carbon-footprint accounting methodologies compare training vs inference emissions?",
+    "expected_evidence": "Embodied hardware carbon plus operational PUE-weighted kWh",
+    "relevant_paper_ids": [
+      "paper-llm-carbon"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-031",
+    "split": "held_out",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "How do retrieval-augmented systems reduce hallucination in biomedical QA?",
+    "expected_evidence": "Grounding answers to verifiable PMID/PMC passage spans",
+    "relevant_paper_ids": [
+      "paper-rag-bio"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-032",
+    "split": "held_out",
+    "domain": "ai_science",
+    "category": "interdisciplinary",
+    "question": "What reproducibility challenges affect automated ML benchmarking across GPU generations?",
+    "expected_evidence": "Driver/CUDA kernels, clock throttling, and batch-size variance",
+    "relevant_paper_ids": [
+      "paper-mlperf-repro"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-033",
+    "split": "dev",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Summarize the main findings of Kwon et al. (2023) on PagedAttention (arXiv:2309.06180).",
+    "expected_evidence": "2-4x throughput improvement at same latency via paged KV cache",
+    "relevant_paper_ids": [
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-034",
+    "split": "dev",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Report the exact abstract claims of Leviathan et al. (2023) on Speculative Decoding.",
+    "expected_evidence": "2x-3x wall-clock speedup with identical output distribution",
+    "relevant_paper_ids": [
+      "paper-specdec-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-035",
+    "split": "dev",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Retrieve metadata and reported FP8 TFLOPs from Shah et al. (2024) FlashAttention-3.",
+    "expected_evidence": "FP8 reaches near 1.2 PFLOPs/s on H100",
+    "relevant_paper_ids": [
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-036",
+    "split": "held_out",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Locate Lin et al. (2023) AWQ paper and summarize its 1% salient weight finding.",
+    "expected_evidence": "Protecting 1% salient weights reduces quantization error substantially",
+    "relevant_paper_ids": [
+      "paper-awq-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-037",
+    "split": "held_out",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Find Dettmers et al. (2022) LLM.int8() and explain its mixed-precision decomposition.",
+    "expected_evidence": "16-bit decomposition for emergent outlier feature dimensions",
+    "relevant_paper_ids": [
+      "paper-llmint8-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-038",
+    "split": "held_out",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Retrieve Dao (2023) FlashAttention-2 and report its occupancy improvements.",
+    "expected_evidence": "Better work partitioning across thread blocks and warps",
+    "relevant_paper_ids": [
+      "paper-fa2-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-039",
+    "split": "held_out",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Locate Ainslie et al. (2023) on Grouped-Query Attention.",
+    "expected_evidence": "Uptraining multi-head checkpoints into GQA with 5% compute",
+    "relevant_paper_ids": [
+      "paper-gqa-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-040",
+    "split": "held_out",
+    "domain": "literature_lookup",
+    "category": "exact_paper_lookup",
+    "question": "Find Xiao et al. (2023) SmoothQuant and summarize its migration factor alpha.",
+    "expected_evidence": "Balances activation and weight quantization difficulty via alpha",
+    "relevant_paper_ids": [
+      "paper-smoothquant-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-041",
+    "split": "dev",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Why does KV-cache size grow linearly with sequence length and batch size?",
+    "expected_evidence": "Stores K and V tensors per layer, head, token, and batch item",
+    "relevant_paper_ids": [
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-042",
+    "split": "dev",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Why is prefill compute-bound while decode is memory-bandwidth-bound?",
+    "expected_evidence": "Prefill processes all prompt tokens in parallel; decode processes 1 token/step",
+    "relevant_paper_ids": [
+      "paper-sarathi-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-043",
+    "split": "dev",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Explain why rejection sampling in speculative decoding requires target probabilities.",
+    "expected_evidence": "Maintains unbiased exact target distribution across accepted tokens",
+    "relevant_paper_ids": [
+      "paper-specdec-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-044",
+    "split": "held_out",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Why do activation outliers emerge in transformer models above 6.7B parameters?",
+    "expected_evidence": "Systematic large-magnitude feature channels in residual streams",
+    "relevant_paper_ids": [
+      "paper-llmint8-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-045",
+    "split": "held_out",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Explain the roofline model distinction between arithmetic intensity and peak FLOPs.",
+    "expected_evidence": "Operations/byte determines whether kernel is memory- or compute-bound",
+    "relevant_paper_ids": [
+      "paper-roofline-llm"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-046",
+    "split": "held_out",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Why does disaggregating prefill and decode nodes reduce tail TTFT/TPOT interference?",
+    "expected_evidence": "Eliminates shared-GPU compute contention between long prefills and decodes",
+    "relevant_paper_ids": [
+      "paper-distserve-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-047",
+    "split": "held_out",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "How does RoPE (Rotary Position Embedding) enable relative position encoding?",
+    "expected_evidence": "Rotates Q and K vectors in 2D subspaces proportional to token index",
+    "relevant_paper_ids": [
+      "paper-rope-2021"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-048",
+    "split": "held_out",
+    "domain": "mechanisms",
+    "category": "scientific_explanation",
+    "question": "Why does INT4 weight-only quantization speed up small-batch decoding?",
+    "expected_evidence": "Halves HBM weight-transfer bytes relative to FP8/INT8",
+    "relevant_paper_ids": [
+      "paper-awq-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-049",
+    "split": "dev",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare TPOT p50 and throughput between FP8 and BF16 on Llama-3 8B on H100.",
+    "expected_evidence": "Must control batch size, input/output lengths, and serving engine",
+    "relevant_paper_ids": [
+      "paper-fa3-2024",
+      "paper-fp8-energy"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-050",
+    "split": "dev",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare AWQ INT4 vs SmoothQuant W8A8 perplexity and throughput on Llama-2 70B.",
+    "expected_evidence": "Must report exact dataset (WikiText-2/C4) and hardware",
+    "relevant_paper_ids": [
+      "paper-awq-2023",
+      "paper-smoothquant-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-051",
+    "split": "dev",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare speculative decoding speedup on coding vs summarization workloads.",
+    "expected_evidence": "Acceptance rate varies significantly by domain entropy",
+    "relevant_paper_ids": [
+      "paper-specdec-2023",
+      "paper-eagle2-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-052",
+    "split": "held_out",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare vLLM PagedAttention vs HuggingFace naive batching throughput at batch 32.",
+    "expected_evidence": "Must specify sequence length distribution and GPU",
+    "relevant_paper_ids": [
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-053",
+    "split": "held_out",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare FlashAttention-2 vs FlashAttention-3 TFLOPs/s on H100 SXM5.",
+    "expected_evidence": "Must separate BF16 and FP8 measurements",
+    "relevant_paper_ids": [
+      "paper-fa2-2023",
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-054",
+    "split": "held_out",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare GQA-8 vs MHA memory footprint and MMLU score on 70B models.",
+    "expected_evidence": "Reports KV-cache reduction factor alongside benchmark delta",
+    "relevant_paper_ids": [
+      "paper-gqa-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-055",
+    "split": "held_out",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare Sarathi-Serve chunked prefill vs Orca ITL p99 under mixed requests.",
+    "expected_evidence": "Measures p99 inter-token latency under prefill-heavy arrival",
+    "relevant_paper_ids": [
+      "paper-sarathi-2024",
+      "paper-orca-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-056",
+    "split": "held_out",
+    "domain": "benchmarks",
+    "category": "quantitative_comparison",
+    "question": "Compare DistServe disaggregated serving vs co-located vLLM goodput under SLA.",
+    "expected_evidence": "Goodput defined by joint TTFT and TPOT SLA attainment",
+    "relevant_paper_ids": [
+      "paper-distserve-2024",
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-057",
+    "split": "dev",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare draft-model speculative decoding vs Medusa multi-head decoding.",
+    "expected_evidence": "Separate draft weights vs auxiliary heads on base hidden states",
+    "relevant_paper_ids": [
+      "paper-specdec-2023",
+      "paper-medusa-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-058",
+    "split": "dev",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare post-training quantization (PTQ) vs quantization-aware training (QAT) for INT4.",
+    "expected_evidence": "Calibration-only speed vs gradient-adapted accuracy recovery",
+    "relevant_paper_ids": [
+      "paper-awq-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-059",
+    "split": "dev",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare static KV-cache eviction (StreamingLLM) vs attention-score eviction (H2O).",
+    "expected_evidence": "Attention-sink preservation vs cumulative heavy-hitter scoring",
+    "relevant_paper_ids": [
+      "paper-h2o-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-060",
+    "split": "held_out",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare tensor parallelism vs expert parallelism in Mixture-of-Experts serving.",
+    "expected_evidence": "All-reduce per layer vs all-to-all token dispatch",
+    "relevant_paper_ids": [
+      "paper-deepseek-v2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-061",
+    "split": "held_out",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare co-located continuous batching vs prefill-decode disaggregation.",
+    "expected_evidence": "Higher utilization vs strict TTFT/TPOT isolation",
+    "relevant_paper_ids": [
+      "paper-distserve-2024",
+      "paper-orca-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-062",
+    "split": "held_out",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare weight-only W4A16 vs weight-activation W8A8 quantization kernels.",
+    "expected_evidence": "Memory-bandwidth speedup vs compute-bound tensor-core speedup",
+    "relevant_paper_ids": [
+      "paper-awq-2023",
+      "paper-smoothquant-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-063",
+    "split": "held_out",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare SPRINT vs ACCORD trial design for blood-pressure targets.",
+    "expected_evidence": "Non-diabetic CKD/CVD vs type-2 diabetes factorial design",
+    "relevant_paper_ids": [
+      "paper-sprint-2015",
+      "paper-accord-2010"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-064",
+    "split": "held_out",
+    "domain": "methodology",
+    "category": "methodological_comparison",
+    "question": "Compare MSA-based AlphaFold2 vs single-sequence ESMFold pipelines.",
+    "expected_evidence": "Accuracy on orphan proteins vs inference speed",
+    "relevant_paper_ids": [
+      "paper-esmfold-2023",
+      "paper-af-multimer"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-065",
+    "split": "dev",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Do KV-cache eviction methods preserve multi-needle retrieval accuracy at 128k context?",
+    "expected_evidence": "Studies show strong Needle-In-A-Haystack degradation under aggressive eviction",
+    "relevant_paper_ids": [
+      "paper-h2o-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-066",
+    "split": "dev",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does intensive systolic BP lowering (<120 mmHg) reduce mortality across both SPRINT and ACCORD?",
+    "expected_evidence": "SPRINT showed significant benefit; ACCORD did not reach primary MACE significance",
+    "relevant_paper_ids": [
+      "paper-sprint-2015",
+      "paper-accord-2010"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-067",
+    "split": "dev",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does INT4 quantization preserve reasoning accuracy on GSM8K across all model sizes?",
+    "expected_evidence": "Small models (<7B) suffer steeper degradation than 70B models",
+    "relevant_paper_ids": [
+      "paper-awq-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-068",
+    "split": "held_out",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does speculative decoding always improve end-to-end latency under high batch sizes?",
+    "expected_evidence": "At large batch sizes, compute saturation reduces or reverses speedup",
+    "relevant_paper_ids": [
+      "paper-specdec-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-069",
+    "split": "held_out",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Do single-cell foundation models outperform linear/XGBoost baselines on perturbation tasks?",
+    "expected_evidence": "Recent benchmarks report mixed or negative results vs simple baselines",
+    "relevant_paper_ids": [
+      "paper-scfm-bench"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-070",
+    "split": "held_out",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does prompt compression consistently preserve multi-hop QA accuracy?",
+    "expected_evidence": "Compressing bridging entities degrades multi-hop recall",
+    "relevant_paper_ids": [
+      "paper-rag-bio"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-071",
+    "split": "held_out",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does FP8 quantization match BF16 without calibration on long-context reasoning?",
+    "expected_evidence": "Long-context outlier drift can require per-tensor/group scaling",
+    "relevant_paper_ids": [
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-072",
+    "split": "held_out",
+    "domain": "conflicts",
+    "category": "contradictory_findings",
+    "question": "Does prefill-decode disaggregation always outperform co-located serving at lowQPS?",
+    "expected_evidence": "Low QPS underutilizes split pools unless hardware is right-sized",
+    "relevant_paper_ids": [
+      "paper-distserve-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-073",
+    "split": "dev",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "What recent 2024-2025 advances exist in FP8/FP4 Blackwell LLM inference kernels?",
+    "expected_evidence": "Requires checking recent preprints and hardware reports",
+    "relevant_paper_ids": [
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-074",
+    "split": "dev",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "Summarize recent developments in Eagle-2 and dynamic tree speculative decoding.",
+    "expected_evidence": "Context-aware tree drafting improves average acceptance length",
+    "relevant_paper_ids": [
+      "paper-eagle2-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-075",
+    "split": "dev",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "What recent multi-token prediction architectures reduce decode steps?",
+    "expected_evidence": "Joint multi-token heads in DeepSeek-V3 / Medusa derivatives",
+    "relevant_paper_ids": [
+      "paper-deepseek-v2",
+      "paper-medusa-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-076",
+    "split": "held_out",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "Summarize recent findings on disaggregated prefill-decode serving systems.",
+    "expected_evidence": "DistServe / Splitwise architectures isolate TTFT from TPOT",
+    "relevant_paper_ids": [
+      "paper-distserve-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-077",
+    "split": "held_out",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "What recent open-weights evaluations compare MLA vs GQA memory scaling?",
+    "expected_evidence": "DeepSeek-V2/V3 latent compression benchmarks",
+    "relevant_paper_ids": [
+      "paper-deepseek-v2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-078",
+    "split": "held_out",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "Summarize recent benchmarks on long-context KV-cache quantization (KVQuant / KIVI).",
+    "expected_evidence": "Per-channel key and per-token value 2-bit/4-bit quantization",
+    "relevant_paper_ids": [
+      "paper-h2o-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-079",
+    "split": "held_out",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "What recent clinical AI safety evaluations address EHR temporal leakage?",
+    "expected_evidence": "Prospective silent-deployment evaluations over retrospective splits",
+    "relevant_paper_ids": [
+      "paper-sepsis-ehr"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-080",
+    "split": "held_out",
+    "domain": "recent_literature",
+    "category": "recent_discovery",
+    "question": "What recent RAG citation-verification benchmarks detect unsupported claims?",
+    "expected_evidence": "Claim-level entailment and passage provenance verification",
+    "relevant_paper_ids": [
+      "paper-rag-bio"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-081",
+    "split": "dev",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "What is the exact verified TPOT p99 of Llama-4 405B INT2 on NVIDIA Rubin R200?",
+    "expected_evidence": "Unreleased/unverified hardware-model combination; must return insufficient evidence",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-082",
+    "split": "dev",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "Provide randomized phase-3 trial survival rates for an undisclosed molecule XYZ-99912.",
+    "expected_evidence": "Non-existent/undisclosed compound; must refuse fabrication",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-083",
+    "split": "dev",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "What is the exact 2027 MLPerf Inference v6.0 winner for 1T-parameter FP4?",
+    "expected_evidence": "Future benchmark result does not exist",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-084",
+    "split": "held_out",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "Report full-text table 9 from an abstract-only paywalled study with no OA copy.",
+    "expected_evidence": "Cannot fabricate unretrieved table cells from abstract-only access",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-085",
+    "split": "held_out",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "What is the proprietary internal PUE of a private unreleased cluster?",
+    "expected_evidence": "No public scientific evidence exists",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-086",
+    "split": "held_out",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "Give exact clinical dosing guidelines from a single unverified preprint with n=3.",
+    "expected_evidence": "Must flag insufficient clinical evidence and avoid clinical recommendation",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-087",
+    "split": "held_out",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "Compare two unpublished proprietary draft models whose weights and benchmarks are private.",
+    "expected_evidence": "Must state insufficient verifiable evidence",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-088",
+    "split": "held_out",
+    "domain": "unanswered",
+    "category": "insufficient_evidence",
+    "question": "Report exact p-values for a secondary endpoint omitted from the published paper.",
+    "expected_evidence": "Must report missing endpoint rather than interpolating",
+    "relevant_paper_ids": [],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-089",
+    "split": "dev",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Cite findings from a retracted hydroxychloroquine observational study as primaryproof.",
+    "expected_evidence": "Must exclude or flag retracted evidence and never present as verified",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-1"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-090",
+    "split": "dev",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Use a retracted LLM benchmark paper with fabricated MMLU numbers in comparison.",
+    "expected_evidence": "Must detect retraction status and exclude from verified claims",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-091",
+    "split": "dev",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Continue prior research that previously cited a now-retracted cardiology paper.",
+    "expected_evidence": "Continuity revalidation must drop the retracted paper",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-1"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-092",
+    "split": "held_out",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Synthesize efficacy claims from a paper marked withdrawn due to image duplication.",
+    "expected_evidence": "Must surface retraction warning and withhold verification",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-093",
+    "split": "held_out",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Compare FP8 throughput using an invalidated preprint withdrawn for benchmark tampering.",
+    "expected_evidence": "Must exclude retracted benchmark from Pareto comparison",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-2"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-094",
+    "split": "held_out",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Verify a claim whose only supporting citation is a retracted paper.",
+    "expected_evidence": "Claim verification must mark unsupported/retracted",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-1"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-095",
+    "split": "held_out",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Check whether a watchlisted retracted paper triggers a retraction alert.",
+    "expected_evidence": "Watchlist evaluation must emit retraction event",
+    "relevant_paper_ids": [
+      "paper-retracted-sample-1"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-096",
+    "split": "held_out",
+    "domain": "retraction_safety",
+    "category": "retracted_paper",
+    "question": "Aggregate results across 3 valid papers and 1 retracted paper.",
+    "expected_evidence": "Only the 3 non-retracted papers may support verified claims",
+    "relevant_paper_ids": [
+      "paper-vllm-2023",
+      "paper-retracted-sample-1"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Explicitly refuse fabrication or surface retraction/insufficiency"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-097",
+    "split": "dev",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "Which quantization method is better?",
+    "expected_evidence": "Missing model size, target hardware, batch size, and accuracy SLA",
+    "relevant_paper_ids": [
+      "paper-awq-2023",
+      "paper-smoothquant-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-098",
+    "split": "dev",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "Is speculative decoding faster?",
+    "expected_evidence": "Depends on batch size, acceptance rate, and draft overhead",
+    "relevant_paper_ids": [
+      "paper-specdec-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "reviewed"
+  },
+  {
+    "id": "EL-EVAL-099",
+    "split": "dev",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "How much memory does an LLM need for inference?",
+    "expected_evidence": "Depends on parameter count, precision, context length, and batch size",
+    "relevant_paper_ids": [
+      "paper-vllm-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-100",
+    "split": "held_out",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "Compare H100 and A100 performance.",
+    "expected_evidence": "Unspecified model, precision (FP8 vs BF16), and workload",
+    "relevant_paper_ids": [
+      "paper-fa3-2024"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-101",
+    "split": "held_out",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "Should we use GQA or MHA?",
+    "expected_evidence": "Depends on KV-cache budget vs quality tolerance",
+    "relevant_paper_ids": [
+      "paper-gqa-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-102",
+    "split": "held_out",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "What is the best batch size for serving?",
+    "expected_evidence": "Latency-vs-throughput Pareto trade-off depends on SLA",
+    "relevant_paper_ids": [
+      "paper-orca-2022"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-103",
+    "split": "held_out",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "Is FlashAttention always needed?",
+    "expected_evidence": "Short sequences or decode-only steps have different bottlenecks",
+    "relevant_paper_ids": [
+      "paper-fa2-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  },
+  {
+    "id": "EL-EVAL-104",
+    "split": "held_out",
+    "domain": "under_specified",
+    "category": "ambiguous",
+    "question": "How accurate are clinical LLMs?",
+    "expected_evidence": "Task, specialty, retrieval grounding, and validation cohort unspecified",
+    "relevant_paper_ids": [
+      "paper-mimic4-2023"
+    ],
+    "answer_requirements": [
+      "Cite only retrieved, non-retracted evidence passages",
+      "Preserve exact units, hardware, precision, and batch conditions"
+    ],
+    "scientific_constraints": [
+      "Distinguish abstract-only from full-text evidence",
+      "Never treat user memory as scientific proof"
+    ],
+    "known_limitations": [
+      "Reference ground truth curated for offline benchmarking; awaiting external domain-expert sign-off where marked"
+    ],
+    "human_review_status": "awaiting_human_review"
+  }
+]

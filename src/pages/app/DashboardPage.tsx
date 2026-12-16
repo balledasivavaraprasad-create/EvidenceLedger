@@ -21,7 +21,7 @@ import { EvidenceSpineDiagram } from "@/components/workspace/EvidenceSpineDiagra
 import { EMPTY_PICO, PicoEditorCard } from "@/components/workspace/PicoEditorCard";
 import { ApiClientError } from "@/lib/api/client";
 import { watchlistsApi } from "@/lib/api/comparability";
-import type { PicoBreakdown } from "@/lib/api/contracts";
+import type { ExecutionProfile, PicoBreakdown } from "@/lib/api/contracts";
 import { papersApi } from "@/lib/api/papers";
 import { workspacesApi } from "@/lib/api/workspaces";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -53,6 +53,7 @@ export function DashboardPage() {
   const queryClient = useQueryClient();
 
   const [question, setQuestion] = useState("");
+  const [executionProfile, setExecutionProfile] = useState<ExecutionProfile>("quick");
   const [pico, setPico] = useState<PicoBreakdown>(EMPTY_PICO);
   const [showPico, setShowPico] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
@@ -86,6 +87,7 @@ export function DashboardPage() {
       workspacesApi.createRun({
         question: question.trim(),
         pico: showPico ? pico : null,
+        execution_profile: executionProfile,
       }),
     onSuccess: (run) => {
       void queryClient.invalidateQueries({ queryKey: ["research-runs"] });
@@ -246,13 +248,35 @@ export function DashboardPage() {
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
-              <button
-                type="button"
-                onClick={() => setShowPico((prev) => !prev)}
-                className="font-mono text-xs font-medium text-[#93C5FD] transition-colors hover:text-white hover:underline"
-              >
-                {showPico ? "Hide PICO breakdown editor −" : "Inspect & edit PICO structure +"}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <div
+                  role="group"
+                  aria-label="Research execution profile"
+                  className="inline-flex rounded-lg border border-white/15 bg-white/[0.04] p-0.5"
+                >
+                  {(["quick", "deep"] as const).map((prof) => (
+                    <button
+                      key={prof}
+                      type="button"
+                      onClick={() => setExecutionProfile(prof)}
+                      className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                        executionProfile === prof
+                          ? "bg-[#2563EB] text-white"
+                          : "text-[#CBD5E1] hover:text-white"
+                      }`}
+                    >
+                      {prof === "quick" ? "Quick Research" : "Deep Research"}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPico((prev) => !prev)}
+                  className="font-mono text-xs font-medium text-[#93C5FD] transition-colors hover:text-white hover:underline"
+                >
+                  {showPico ? "Hide PICO breakdown editor −" : "Inspect & edit PICO structure +"}
+                </button>
+              </div>
               <span className="font-mono text-[11px] text-[#94A3B8]">
                 Grounded strictly to persisted MongoDB evidence records
               </span>

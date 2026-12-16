@@ -31,6 +31,7 @@ async def test_email_sender_uses_configured_gmail_smtp_starttls() -> None:
     settings = Settings(
         _env_file=None,
         app_env="production",
+        cookie_secure=True,
         jwt_secret_key=secrets.token_hex(24),
         smtp_password=secrets.token_urlsafe(12),
         smtp_from_email="balledasivavaraprasad@gmail.com",

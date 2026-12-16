@@ -56,11 +56,55 @@ class Settings(BaseSettings):
     ncbi_min_interval_with_key_sec: float = Field(default=0.11, ge=0.0, le=5.0)
     ncbi_min_interval_without_key_sec: float = Field(default=0.36, ge=0.0, le=5.0)
 
+    research_max_search_variants: int = Field(default=2, ge=1, le=5)
+    research_max_candidate_papers: int = Field(default=15, ge=1, le=40)
+    research_max_fulltext_downloads: int = Field(default=4, ge=1, le=10)
+    research_max_retrieved_passages: int = Field(default=16, ge=2, le=40)
+    research_execution_timeout_sec: float = Field(default=90.0, ge=10.0, le=300.0)
+
     arxiv_min_interval_sec: float = Field(default=3.0, ge=0.0, le=30.0)
     http_timeout_sec: float = Field(default=15.0, ge=1.0, le=120.0)
 
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
+
+    enable_pinecone: bool = False
+    pinecone_api_key: str | None = None
+    pinecone_dense_index: str = "evidenceledger-dense-v1"
+    pinecone_sparse_index: str = "evidenceledger-sparse-v1"
+    pinecone_cloud: str = "aws"
+    pinecone_region: str = "us-east-1"
+    embedding_model: str = "gemini-embedding-001"
+    embedding_dimension: int = Field(default=768, ge=128, le=3072)
+    embedding_model_version: str = "gemini-embedding-001-v1"
+    sparse_embedding_model: str = "pinecone-sparse-english-v0"
+    rerank_model: str = "bge-reranker-v2-m3"
+    enable_reranking: bool = True
+    enable_clamav: bool = False
+    clamav_host: str = "127.0.0.1"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_sec: float = Field(default=5.0, ge=0.5, le=60.0)
+    retrieval_dense_top_k: int = Field(default=50, ge=5, le=100)
+    retrieval_sparse_top_k: int = Field(default=50, ge=5, le=100)
+    retrieval_fusion_top_k: int = Field(default=30, ge=5, le=100)
+    retrieval_rerank_top_k: int = Field(default=20, ge=5, le=50)
+    retrieval_final_top_k: int = Field(default=10, ge=3, le=30)
+    retrieval_rrf_k: int = Field(default=60, ge=1, le=200)
+    retrieval_dense_weight: float = Field(default=1.5, ge=0.0, le=5.0)
+    retrieval_sparse_weight: float = Field(default=0.4, ge=0.0, le=5.0)
+    retrieval_bm25_weight: float = Field(default=0.6, ge=0.0, le=5.0)
+    chunk_target_tokens: int = Field(default=450, ge=150, le=1200)
+    chunk_overlap_tokens: int = Field(default=64, ge=0, le=300)
+
+    enable_memory: bool = True
+    enable_mem0: bool = True
+    mem0_pinecone_namespace: str = "mem0-personal-memory"
+    mem0_history_db_path: str = "./data/mem0_history.db"
+    memory_max_retrieved_items: int = Field(default=5, ge=1, le=20)
+    memory_max_context_tokens: int = Field(default=450, ge=100, le=2000)
+    memory_default_ttl_days: int = Field(default=180, ge=1, le=3650)
+    memory_provider_timeout_sec: float = Field(default=6.0, ge=0.2, le=15.0)
+    memory_write_timeout_sec: float = Field(default=10.0, ge=0.5, le=30.0)
 
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
@@ -107,11 +151,30 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
-        """Require explicit non-default JWT secret outside local dev/test."""
-        if self.app_env in ("staging", "production") and (
-            self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32
-        ):
-            raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+        """Require explicit non-default JWT secret & hardened flags outside local dev/test."""
+        if self.app_env in ("staging", "production"):
+            if self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32:
+                raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+            if self.app_debug:
+                raise ValueError("app_debug must be False in staging/production")
+            if not self.cookie_secure:
+                raise ValueError("cookie_secure must be True in staging/production")
+            if not self.app_cors_origins:
+                raise ValueError("app_cors_origins must not be empty in staging/production")
+        if self.enable_pinecone:
+            required = {
+                "pinecone_api_key": self.pinecone_api_key,
+                "pinecone_dense_index": self.pinecone_dense_index,
+                "pinecone_sparse_index": self.pinecone_sparse_index,
+                "pinecone_cloud": self.pinecone_cloud,
+                "pinecone_region": self.pinecone_region,
+                "embedding_model": self.embedding_model,
+            }
+            missing = [k for k, v in required.items() if not (v and str(v).strip())]
+            if missing:
+                raise ValueError(
+                    f"ENABLE_PINECONE=true requires non-empty settings: {', '.join(missing)}"
+                )
         return self
 
 

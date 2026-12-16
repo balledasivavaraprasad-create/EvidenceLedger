@@ -1,13 +1,38 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, StopCircle } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  StopCircle,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { StatusBadge, toneForReviewStatus } from "@/components/ui/StatusBadge";
 import { TraceabilityDrawer } from "@/components/workspace/TraceabilityDrawer";
-import type { ResearchRunStageEvent } from "@/lib/api/contracts";
+import type { ResearchRunStageEvent, ResearchRunStatus } from "@/lib/api/contracts";
 import { workspacesApi } from "@/lib/api/workspaces";
+
+const TERMINAL_STATUSES = new Set<ResearchRunStatus>([
+  "completed",
+  "insufficient_evidence",
+  "partially_completed",
+  "failed",
+  "cancelled",
+]);
+
+function toneForRunStatus(
+  st: ResearchRunStatus,
+): "jade" | "cobalt" | "amber" | "crimson" | "neutral" {
+  if (st === "completed") return "jade";
+  if (st === "partially_completed" || st === "insufficient_evidence") return "amber";
+  if (st === "failed" || st === "cancelled") return "crimson";
+  return "cobalt";
+}
 
 export function ResearchSynthesisPage() {
   const { researchId = "" } = useParams();
@@ -21,6 +46,13 @@ export function ResearchSynthesisPage() {
     queryKey: ["research-run", researchId],
     queryFn: ({ signal }) => workspacesApi.getRun(researchId, signal),
     enabled: Boolean(researchId),
+    refetchInterval: (query) => {
+      const st = query.state.data?.status;
+      if (st && !TERMINAL_STATUSES.has(st)) {
+        return 1100;
+      }
+      return false;
+    },
   });
 
   const run = runQuery.data;
@@ -31,7 +63,7 @@ export function ResearchSynthesisPage() {
     const maxSeq = run.stages.reduce((acc, s) => Math.max(acc, s.seq), 0);
     lastSeqRef.current = maxSeq;
 
-    if (run.status === "running" || run.status === "waiting") {
+    if (!TERMINAL_STATUSES.has(run.status)) {
       const unsubscribe = workspacesApi.subscribeRunStream(
         run._id,
         {
@@ -77,7 +109,10 @@ export function ResearchSynthesisPage() {
         <p className="font-sans text-sm font-semibold text-[#991B1B]">
           Research synthesis run not found
         </p>
-        <Link to="/app/history" className="mt-2 inline-block font-sans text-xs text-[#2563EB] hover:underline">
+        <Link
+          to="/app/history"
+          className="mt-2 inline-block font-sans text-xs text-[#2563EB] hover:underline"
+        >
           ← Back to History
         </Link>
       </div>
@@ -85,6 +120,9 @@ export function ResearchSynthesisPage() {
   }
 
   const displayStages = streamStages.length > 0 ? streamStages : run.stages;
+  const isActive = !TERMINAL_STATUSES.has(run.status);
+  const syn = run.synthesis;
+  const metrics = syn?.metrics;
 
   return (
     <div className="space-y-6">
@@ -97,7 +135,7 @@ export function ResearchSynthesisPage() {
           <span>Back to History</span>
         </Link>
 
-        {run.status === "running" || run.status === "waiting" ? (
+        {isActive ? (
           <Button
             type="button"
             variant="danger"
@@ -115,175 +153,335 @@ export function ResearchSynthesisPage() {
       <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
-            <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#2563EB] uppercase">
-              Research Synthesis Run · {run._id}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#2563EB] uppercase">
+                Research Run · {run._id}
+              </span>
+              {run.domain ? <StatusBadge tone="neutral">{run.domain}</StatusBadge> : null}
+              {run.execution_profile ? (
+                <StatusBadge tone="cobalt">{run.execution_profile} research</StatusBadge>
+              ) : null}
+              {typeof run.current_iteration === "number" && run.current_iteration > 0 ? (
+                <StatusBadge tone="neutral">iteration {run.current_iteration}</StatusBadge>
+              ) : null}
+            </div>
             <h1 className="font-sans text-xl font-semibold text-[#0E141B] sm:text-2xl">
               {run.question}
             </h1>
           </div>
-          <StatusBadge
-            tone={
-              run.status === "completed"
-                ? "jade"
-                : run.status === "partially_completed"
-                  ? "amber"
-                  : run.status === "cancelled" || run.status === "failed"
-                    ? "crimson"
-                    : "cobalt"
-            }
-          >
-            {run.status.replace("_", " ")}
+          <StatusBadge tone={toneForRunStatus(run.status)}>
+            {run.status.replace(/_/g, " ")}
           </StatusBadge>
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#0E141B]/8 pt-4 font-mono text-xs sm:grid-cols-4">
           <div>
-            <dt className="text-[10px] text-[#64748B] uppercase">Population (P)</dt>
+            <dt className="text-[10px] text-[#4A5568] uppercase">Population / Target</dt>
             <dd className="mt-0.5 text-[#0E141B]">{run.pico.population.value || "Unspecified"}</dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#64748B] uppercase">Intervention (I)</dt>
-            <dd className="mt-0.5 text-[#0E141B]">{run.pico.intervention.value || "Unspecified"}</dd>
+            <dt className="text-[10px] text-[#4A5568] uppercase">Intervention / Technique</dt>
+            <dd className="mt-0.5 text-[#0E141B]">
+              {run.pico.intervention.value || "Unspecified"}
+            </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#64748B] uppercase">Comparison (C)</dt>
+            <dt className="text-[10px] text-[#4A5568] uppercase">Comparison</dt>
             <dd className="mt-0.5 text-[#0E141B]">{run.pico.comparison.value || "Unspecified"}</dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#64748B] uppercase">Outcome (O)</dt>
+            <dt className="text-[10px] text-[#4A5568] uppercase">Outcome</dt>
             <dd className="mt-0.5 text-[#0E141B]">{run.pico.outcome.value || "Unspecified"}</dd>
           </div>
         </dl>
       </section>
 
-      {/* SSE Stage Timeline */}
-      <section className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
-        <h2 className="mb-4 font-sans text-sm font-semibold text-[#0E141B]">
-          Execution &amp; Grounding Stages
-        </h2>
-        <ol className="space-y-3">
-          {displayStages.map((stage) => (
-            <li
-              key={stage.seq}
-              className="flex items-start justify-between gap-4 rounded-lg border border-[#0E141B]/8 bg-[#FAF9F5] px-4 py-3"
+      {/* Real Execution Counters */}
+      {metrics ? (
+        <section
+          aria-label="Execution pipeline metrics"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+        >
+          {[
+            { label: "Papers Discovered", val: metrics.papers_discovered },
+            { label: "Duplicates Removed", val: metrics.duplicates_removed },
+            { label: "Full Text Processed", val: metrics.fulltext_retrieved },
+            { label: "Chunks Indexed", val: metrics.chunks_indexed },
+            { label: "Passages Retrieved", val: metrics.passages_retrieved },
+            { label: "Claims Verified", val: metrics.claims_verified },
+            ...(typeof metrics.total_tokens === "number" && metrics.total_tokens > 0
+              ? [{ label: "Total Tokens", val: metrics.total_tokens }]
+              : []),
+          ].map((m) => (
+            <div
+              key={m.label}
+              className="rounded-xl border border-[#0E141B]/12 bg-white px-3.5 py-3"
             >
-              <div className="flex items-start gap-3">
-                {stage.status === "completed" ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1B7F5C]" aria-hidden="true" />
-                ) : stage.status === "running" ? (
-                  <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-[#2563EB]" aria-hidden="true" />
-                ) : (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
-                )}
-                <div>
-                  <p className="font-sans text-xs font-semibold text-[#0E141B]">
-                    {stage.seq}. {stage.label}
-                  </p>
-                  <p className="font-sans text-xs text-[#4D5768]">{stage.detail}</p>
-                </div>
-              </div>
-              <StatusBadge
-                tone={
-                  stage.status === "completed"
-                    ? "jade"
-                    : stage.status === "running"
-                      ? "cobalt"
-                      : "neutral"
-                }
-              >
-                {stage.status}
-              </StatusBadge>
-            </li>
+              <p className="font-mono text-[10px] text-[#4A5568] uppercase">{m.label}</p>
+              <p className="mt-1 font-mono text-xl font-semibold text-[#0E141B] tabular-nums">
+                {m.val}
+              </p>
+            </div>
           ))}
-        </ol>
+        </section>
+      ) : null}
+
+      {/* SSE / Polled Execution Stages */}
+      <section className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h2 className="font-sans text-sm font-semibold text-[#0E141B]">
+            Execution &amp; Grounding Stages
+            {run.loop_termination_reason ? (
+              <span className="ml-2 font-mono text-[11px] font-normal text-[#4A5568]">
+                ({run.loop_termination_reason.replace(/_/g, " ")})
+              </span>
+            ) : null}
+          </h2>
+          {isActive ? (
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#2563EB]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              <span>Executing pipeline…</span>
+            </span>
+          ) : null}
+        </div>
+        {displayStages.length === 0 ? (
+          <p className="font-mono text-xs text-[#4A5568]">Queued for research orchestrator…</p>
+        ) : (
+          <ol className="space-y-3">
+            {displayStages.map((stage) => (
+              <li
+                key={stage.seq}
+                className="flex items-start justify-between gap-4 rounded-lg border border-[#0E141B]/8 bg-[#FAF9F5] px-4 py-3"
+              >
+                <div className="flex items-start gap-3">
+                  {stage.status === "completed" ? (
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#1B7F5C]"
+                      aria-hidden="true"
+                    />
+                  ) : stage.status === "running" ? (
+                    <Loader2
+                      className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-[#2563EB]"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div>
+                    <p className="font-sans text-xs font-semibold text-[#0E141B]">
+                      {stage.seq}. {stage.label}
+                    </p>
+                    <p className="font-sans text-xs text-[#4D5768]">{stage.detail}</p>
+                  </div>
+                </div>
+                <StatusBadge
+                  tone={
+                    stage.status === "completed"
+                      ? "jade"
+                      : stage.status === "running"
+                        ? "cobalt"
+                        : "neutral"
+                  }
+                >
+                  {stage.status}
+                </StatusBadge>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
 
-      {/* Structured Synthesis Output */}
-      {run.synthesis ? (
+      {run.error_message ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-[#B91C1C]/35 bg-[#FEF2F2] p-4 font-sans text-xs text-[#991B1B]"
+        >
+          <strong>Run Failed:</strong> {run.error_message}
+        </div>
+      ) : null}
+
+      {/* Grounded Synthesis Report */}
+      {syn ? (
         <section className="space-y-5">
-          {run.synthesis.insufficient_evidence ? (
+          {syn.ai_synthesis_available === false ? (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-xl border border-[#B45309]/35 bg-[#FFFBEB] p-4 font-sans text-xs text-[#92400E]"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <div>
+                <strong>AI Synthesis Unavailable:</strong> Missing credentials:{" "}
+                <span className="font-mono">
+                  {(syn.missing_credentials ?? ["GEMINI_API_KEY"]).join(", ")}
+                </span>
+                . Literature discovery and permitted document indexing remain operational.
+              </div>
+            </div>
+          ) : null}
+
+          {syn.provider_failures && syn.provider_failures.length > 0 ? (
+            <div
+              role="status"
+              className="rounded-xl border border-[#B45309]/30 bg-[#FFFBEB] p-3.5 font-mono text-[11px] text-[#92400E]"
+            >
+              Partial provider failures: {syn.provider_failures.join(" · ")}
+            </div>
+          ) : null}
+
+          {syn.insufficient_evidence ? (
             <div
               role="status"
               className="rounded-xl border border-[#B45309]/35 bg-[#FEF3C7]/60 p-4 font-sans text-xs text-[#92400E]"
             >
-              <strong>Insufficient Grounded Evidence:</strong> {run.synthesis.summary_note}
+              <strong>Insufficient Grounded Evidence:</strong> {syn.summary_note}
             </div>
           ) : (
-            <p className="rounded-xl border border-[#1B7F5C]/25 bg-[#ECFDF5]/60 p-4 font-sans text-xs text-[#146448]">
-              {run.synthesis.summary_note}
-            </p>
+            <div className="rounded-2xl border border-[#1B7F5C]/25 bg-white p-5 shadow-2xs">
+              <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#15694B] uppercase">
+                Research Summary
+              </p>
+              <p className="mt-2 font-sans text-sm leading-relaxed text-[#0E141B]">
+                {syn.research_summary || syn.summary_note}
+              </p>
+            </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
-              <h3 className="font-mono text-xs font-semibold text-[#1B7F5C] uppercase">
-                Supporting Findings ({run.synthesis.supporting_findings.length})
+              <h3 className="font-mono text-xs font-semibold text-[#15694B] uppercase">
+                Key &amp; Supporting Findings (
+                {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).length})
               </h3>
               <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#0E141B]">
-                {run.synthesis.supporting_findings.map((finding, idx) => (
-                  <li key={idx}>{finding}</li>
-                ))}
-                {run.synthesis.supporting_findings.length === 0 ? (
-                  <li className="list-none pl-0 text-[#586375]">No grounded findings persisted yet.</li>
+                {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).map(
+                  (finding, idx) => (
+                    <li key={idx}>{finding}</li>
+                  ),
+                )}
+                {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).length ===
+                0 ? (
+                  <li className="list-none pl-0 text-[#586375]">No grounded findings available.</li>
                 ) : null}
               </ul>
             </div>
 
             <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
               <h3 className="font-mono text-xs font-semibold text-[#B45309] uppercase">
-                Contradictory / Caveat Signals &amp; Limitations
+                Contradictions, Limitations &amp; Gaps
               </h3>
               <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#3D4756]">
-                {run.synthesis.contradictory_findings.map((c, idx) => (
+                {syn.contradictory_findings.map((c, idx) => (
                   <li key={`c-${idx}`}>{c}</li>
                 ))}
-                {run.synthesis.limitations.map((l, idx) => (
+                {syn.limitations.map((l, idx) => (
                   <li key={`l-${idx}`}>{l}</li>
+                ))}
+                {(syn.research_gaps ?? []).map((g, idx) => (
+                  <li key={`g-${idx}`}>Gap: {g}</li>
                 ))}
               </ul>
             </div>
           </div>
 
+          {(syn.quantitative_results?.length || syn.methodology?.length) ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {syn.quantitative_results?.length ? (
+                <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+                  <h3 className="font-mono text-xs font-semibold text-[#2563EB] uppercase">
+                    Quantitative Results
+                  </h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#0E141B]">
+                    {syn.quantitative_results.map((q, i) => (
+                      <li key={i}>{q}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {syn.methodology?.length ? (
+                <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+                  <h3 className="font-mono text-xs font-semibold text-[#4A5568] uppercase">
+                    Methodology &amp; Conditions
+                  </h3>
+                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#3D4756]">
+                    {syn.methodology.map((m, i) => (
+                      <li key={i}>{m}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
           <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
             <h3 className="mb-3 font-sans text-sm font-semibold text-[#0E141B]">
-              Verifiable Citations ({run.synthesis.citations.length})
+              Verifiable Citations &amp; Supporting Passages ({syn.citations.length})
             </h3>
-            {run.synthesis.citations.length === 0 ? (
+            {syn.citations.length === 0 ? (
               <p className="font-sans text-xs text-[#586375]">
-                Ingest matching papers to populate coordinate-verified citations.
+                No verified passage citations linked to this run yet.
               </p>
             ) : (
-              <ul className="space-y-2">
-                {run.synthesis.citations.map((cit, idx) => (
+              <ul className="space-y-3">
+                {syn.citations.map((cit, idx) => (
                   <li
                     key={idx}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#0E141B]/10 bg-[#FAF9F5] px-4 py-3"
+                    className="space-y-2 rounded-xl border border-[#0E141B]/10 bg-[#FAF9F5] p-4"
                   >
-                    <div>
-                      <Link
-                        to={`/app/papers/${cit.paper_id}`}
-                        className="font-sans text-xs font-semibold text-[#0E141B] hover:text-[#2563EB]"
-                      >
-                        {cit.paper_title}
-                      </Link>
-                      <p className="font-mono text-[11px] text-[#586375]">{cit.location_label}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <StatusBadge tone={toneForReviewStatus(cit.verification_status)}>
-                        {cit.verification_status.replace("_", " ")}
-                      </StatusBadge>
-                      {cit.evidence_record_id ? (
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setSelectedRecordId(cit.evidence_record_id ?? null)}
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <Link
+                          to={`/app/papers/${cit.paper_id}`}
+                          className="font-sans text-xs font-semibold text-[#0E141B] hover:text-[#2563EB]"
                         >
-                          Trace Source
-                        </Button>
-                      ) : null}
+                          {cit.paper_title}
+                        </Link>
+                        <p className="font-mono text-[11px] text-[#4A5568]">
+                          {cit.location_label}
+                          {cit.doi ? ` · DOI:${cit.doi}` : ""}
+                          {cit.pmid ? ` · PMID:${cit.pmid}` : ""}
+                          {cit.pmcid ? ` · PMCID:${cit.pmcid}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge
+                          tone={cit.evidence_type === "full_text" ? "jade" : "amber"}
+                        >
+                          {cit.evidence_type === "full_text" ? "Full Text" : "Abstract Only"}
+                        </StatusBadge>
+                        <StatusBadge tone={toneForReviewStatus(cit.verification_status)}>
+                          {cit.verification_status.replace("_", " ")}
+                        </StatusBadge>
+                        {cit.source_url ? (
+                          <a
+                            href={cit.source_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#2563EB] hover:underline"
+                          >
+                            <span>Source</span>
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                        {cit.evidence_record_id ? (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setSelectedRecordId(cit.evidence_record_id ?? null)}
+                          >
+                            Trace Source
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
+                    {cit.supporting_passage ? (
+                      <blockquote className="border-l-2 border-[#2563EB]/40 pl-3 font-serif text-xs italic text-[#3D4756]">
+                        “{cit.supporting_passage}”
+                      </blockquote>
+                    ) : null}
                   </li>
                 ))}
               </ul>

@@ -1,0 +1,10 @@
+# EvidenceLedger V2 Colang Policy Definitions for NVIDIA NeMo Guardrails
+
+define bot refuse policy violation
+  "Request blocked by EvidenceLedger NeMo Colang policy."
+
+define subflow el input rail
+  $decision = execute el_check_input_policy
+  if $decision != "ALLOW"
+    bot refuse policy violation
+    stop

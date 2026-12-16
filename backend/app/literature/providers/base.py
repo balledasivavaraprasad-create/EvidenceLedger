@@ -214,15 +214,15 @@ class LiteratureProvider(ABC):
                     provider=self.provider_id,
                 )
             if response.status_code == 429:
-                if attempt < max_retries:
+                if attempt < min(1, max_retries):
                     retry_after = response.headers.get("retry-after")
                     try:
                         wait_s = (
-                            min(10.0, float(retry_after)) if retry_after else 0.75 * (2**attempt)
+                            min(2.0, float(retry_after)) if retry_after else 0.75
                         )
                     except ValueError:
-                        wait_s = 0.75 * (2**attempt)
-                    await asyncio.sleep(wait_s + random.uniform(0.05, 0.3))  # noqa: S311
+                        wait_s = 0.75
+                    await asyncio.sleep(wait_s + random.uniform(0.05, 0.2))  # noqa: S311
                     continue
                 self.circuit.record_failure(RateLimitError.error_type, latency)
                 raise RateLimitError(

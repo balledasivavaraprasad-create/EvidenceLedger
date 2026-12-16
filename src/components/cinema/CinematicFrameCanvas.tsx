@@ -323,7 +323,7 @@ export function CinematicFrameCanvas({
             ? coverScale * (1 - portraitBlend) +
               Math.min(coverScale, cw / (iw * 0.68)) * portraitBlend
             : coverScale;
-        ctx.fillStyle = "#080B12";
+        ctx.fillStyle = "#0c0b09";
         ctx.fillRect(0, 0, cw, ch);
         const dw = iw * targetScale;
         const dh = ih * targetScale;
@@ -695,7 +695,7 @@ export function CinematicFrameCanvas({
   ]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#080B12]">
+    <div className="relative h-full w-full overflow-hidden bg-[#0c0b09]">
       {!firstFrameReady && (
         <img
           src={posterSrc}

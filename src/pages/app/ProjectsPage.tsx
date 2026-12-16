@@ -56,13 +56,13 @@ export function ProjectsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
+          <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#ad4f20] uppercase">
             Workspaces
           </p>
-          <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
+          <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#16130f]">
             Research Projects
           </h1>
-          <p className="mt-1 font-sans text-sm text-[#4D5768]">
+          <p className="mt-1 font-sans text-sm text-[#605547]">
             Organize structured research questions, attached papers, and tracked synthesis runs.
           </p>
         </div>
@@ -84,12 +84,12 @@ export function ProjectsPage() {
           <CardSkeleton />
         </div>
       ) : projects.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#0E141B]/20 bg-white p-10 text-center">
-          <FolderKanban className="mx-auto h-8 w-8 text-[#7D8796]" aria-hidden="true" />
-          <h2 className="mt-3 font-sans text-base font-semibold text-[#0E141B]">
+        <div className="rounded-xl border border-dashed border-[#16130f]/20 bg-white p-10 text-center">
+          <FolderKanban className="mx-auto h-8 w-8 text-[#918476]" aria-hidden="true" />
+          <h2 className="mt-3 font-sans text-base font-semibold text-[#16130f]">
             Create your first research project
           </h2>
-          <p className="mx-auto mt-1 max-w-md font-sans text-xs text-[#586375]">
+          <p className="mx-auto mt-1 max-w-md font-sans text-xs text-[#6d6052]">
             Group related studies, refine your research question and compare results under consistent hardware conditions.
           </p>
           <div className="mt-4">
@@ -103,29 +103,29 @@ export function ProjectsPage() {
           {projects.map((proj) => (
             <article
               key={proj._id}
-              className="rounded-xl border border-[#0E141B]/12 bg-white p-5 transition-colors hover:border-[#2563EB]/45"
+              className="rounded-xl border border-[#16130f]/12 bg-white p-5 transition-colors hover:border-[#ad4f20]/45"
             >
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-sans text-base font-semibold text-[#0E141B]">
-                  <Link to={`/app/projects/${proj._id}`} className="hover:text-[#2563EB]">
+                <h2 className="font-sans text-base font-semibold text-[#16130f]">
+                  <Link to={`/app/projects/${proj._id}`} className="hover:text-[#ad4f20]">
                     {proj.title}
                   </Link>
                 </h2>
                 <StatusBadge tone="cobalt">{proj.paper_ids.length} papers</StatusBadge>
               </div>
               {proj.description ? (
-                <p className="mt-1.5 font-sans text-xs text-[#4D5768]">{proj.description}</p>
+                <p className="mt-1.5 font-sans text-xs text-[#605547]">{proj.description}</p>
               ) : null}
               {proj.research_question ? (
-                <p className="mt-3 rounded-lg bg-[#FAF9F5] px-3 py-2 font-mono text-[11px] text-[#3D4756]">
+                <p className="mt-3 rounded-lg bg-[#FAF9F5] px-3 py-2 font-mono text-[11px] text-[#4f4538]">
                   Q: {proj.research_question}
                 </p>
               ) : null}
-              <div className="mt-4 flex items-center justify-between border-t border-[#0E141B]/8 pt-3 font-mono text-[11px] text-[#586375]">
+              <div className="mt-4 flex items-center justify-between border-t border-[#16130f]/8 pt-3 font-mono text-[11px] text-[#6d6052]">
                 <span>{proj.evidence_record_ids.length} linked records</span>
                 <Link
                   to={`/app/projects/${proj._id}`}
-                  className="font-sans text-xs font-medium text-[#2563EB] hover:underline"
+                  className="font-sans text-xs font-medium text-[#ad4f20] hover:underline"
                 >
                   Open workspace →
                 </Link>

@@ -149,19 +149,19 @@ export function EvidenceOverviewPage() {
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
+            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#ad4f20] uppercase">
               Evidence comparison
             </p>
-            <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
+            <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#16130f]">
               Compare evidence
             </h1>
-            <p className="mt-1 font-sans text-sm text-[#4D5768]">
+            <p className="mt-1 font-sans text-sm text-[#605547]">
               Select evidence records to compare their hardware, precision and workload conditions.
             </p>
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5 shadow-2xs space-y-4">
+        <div className="rounded-xl border border-[#16130f]/12 bg-white p-5 shadow-2xs space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <FormField label="X-axis metric">
               {(a11y) => (
@@ -207,21 +207,21 @@ export function EvidenceOverviewPage() {
             </FormField>
 
             <div className="flex flex-col justify-end gap-2">
-              <label className="inline-flex items-center gap-2 font-sans text-xs text-[#3D4756]">
+              <label className="inline-flex items-center gap-2 font-sans text-xs text-[#4f4538]">
                 <input
                   type="checkbox"
                   checked={requireSameHardware}
                   onChange={(e) => setRequireSameHardware(e.target.checked)}
-                  className="h-4 w-4 accent-[#2563EB]"
+                  className="h-4 w-4 accent-[#ad4f20]"
                 />
                 <span>Enforce same GPU SKU</span>
               </label>
-              <label className="inline-flex items-center gap-2 font-sans text-xs text-[#3D4756]">
+              <label className="inline-flex items-center gap-2 font-sans text-xs text-[#4f4538]">
                 <input
                   type="checkbox"
                   checked={allowMixedPrecision}
                   onChange={(e) => setAllowMixedPrecision(e.target.checked)}
-                  className="h-4 w-4 accent-[#2563EB]"
+                  className="h-4 w-4 accent-[#ad4f20]"
                 />
                 <span>Allow mixed precision (flag delta)</span>
               </label>
@@ -234,8 +234,8 @@ export function EvidenceOverviewPage() {
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0E141B]/8 pt-3">
-            <span className="font-mono text-xs text-[#586375]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#16130f]/8 pt-3">
+            <span className="font-mono text-xs text-[#6d6052]">
               {selectedRecordIds.length} records selected for comparison
             </span>
             <Button
@@ -255,12 +255,12 @@ export function EvidenceOverviewPage() {
         {frontierResult ? <ParetoFrontierChart frontier={frontierResult} /> : null}
 
         {/* Selectable Catalog Table */}
-        <div className="rounded-xl border border-[#0E141B]/12 bg-white overflow-hidden">
-          <div className="border-b border-[#0E141B]/10 bg-[#FAF9F5] px-5 py-3 flex items-center justify-between">
-            <h2 className="font-sans text-xs font-semibold tracking-wide text-[#0E141B] uppercase">
+        <div className="rounded-xl border border-[#16130f]/12 bg-white overflow-hidden">
+          <div className="border-b border-[#16130f]/10 bg-[#FAF9F5] px-5 py-3 flex items-center justify-between">
+            <h2 className="font-sans text-xs font-semibold tracking-wide text-[#16130f] uppercase">
               Persisted Evidence Ledger ({records.length})
             </h2>
-            <Link to="/app/search" className="font-sans text-xs text-[#2563EB] hover:underline">
+            <Link to="/app/search" className="font-sans text-xs text-[#ad4f20] hover:underline">
               Ingest additional papers →
             </Link>
           </div>
@@ -269,9 +269,9 @@ export function EvidenceOverviewPage() {
               <CardSkeleton />
             </div>
           ) : records.length === 0 ? (
-            <div className="p-8 text-center font-sans text-xs text-[#586375]">
+            <div className="p-8 text-center font-sans text-xs text-[#6d6052]">
               No extracted evidence records found yet. Resolve and ingest a paper via{" "}
-              <Link to="/app/search" className="text-[#2563EB] underline">
+              <Link to="/app/search" className="text-[#ad4f20] underline">
                 Search &amp; Discover
               </Link>
               .
@@ -280,7 +280,7 @@ export function EvidenceOverviewPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#0E141B]/10 bg-[#FAF9F5] font-mono text-[11px] text-[#586375] uppercase">
+                  <tr className="border-b border-[#16130f]/10 bg-[#FAF9F5] font-mono text-[11px] text-[#6d6052] uppercase">
                     <th className="px-4 py-2.5">Compare</th>
                     <th className="px-4 py-2.5">Metric</th>
                     <th className="px-4 py-2.5">Model / Precision / GPU</th>
@@ -291,21 +291,21 @@ export function EvidenceOverviewPage() {
                   {records.map((rec) => {
                     const checked = selectedRecordIds.includes(rec._id);
                     return (
-                      <tr key={rec._id} className="border-b border-[#0E141B]/6 last:border-b-0">
+                      <tr key={rec._id} className="border-b border-[#16130f]/6 last:border-b-0">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"
                             aria-label={`Select ${rec.conditions.model_name} ${rec.measurement.metric_name}`}
                             checked={checked}
                             onChange={() => toggleRecordSelection(rec._id)}
-                            className="h-4 w-4 accent-[#2563EB]"
+                            className="h-4 w-4 accent-[#ad4f20]"
                           />
                         </td>
-                        <td className="px-4 py-3 font-mono font-semibold text-[#0E141B] tabular-nums">
+                        <td className="px-4 py-3 font-mono font-semibold text-[#16130f] tabular-nums">
                           {rec.measurement.metric_name}: {rec.measurement.numeric_value}{" "}
-                          <span className="font-normal text-[#586375]">{rec.measurement.unit}</span>
+                          <span className="font-normal text-[#6d6052]">{rec.measurement.unit}</span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-[#3D4756]">
+                        <td className="px-4 py-3 font-mono text-[#4f4538]">
                           {rec.conditions.model_name} · {rec.conditions.precision} ·{" "}
                           {rec.conditions.hardware_sku || "?"}
                         </td>
@@ -330,13 +330,13 @@ export function EvidenceOverviewPage() {
       </section>
 
       {/* Watchlists & Retraction Alerts */}
-      <section id="watchlists" className="space-y-4 border-t border-[#0E141B]/12 pt-8">
+      <section id="watchlists" className="space-y-4 border-t border-[#16130f]/12 pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#92400E] uppercase">
               Paper monitoring
             </p>
-            <h2 className="mt-1 font-sans text-xl font-semibold text-[#0E141B]">
+            <h2 className="mt-1 font-sans text-xl font-semibold text-[#16130f]">
               Watchlists &amp; Retraction Alerts
             </h2>
           </div>
@@ -354,7 +354,7 @@ export function EvidenceOverviewPage() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="space-y-3 lg:col-span-5">
             {(watchlistsQuery.data ?? []).length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#0E141B]/20 bg-white p-6 text-center font-sans text-xs text-[#586375]">
+              <div className="rounded-xl border border-dashed border-[#16130f]/20 bg-white p-6 text-center font-sans text-xs text-[#6d6052]">
                 No active watchlists. Monitor models or keywords for retraction notices and new
                 measurements.
               </div>
@@ -364,15 +364,15 @@ export function EvidenceOverviewPage() {
                   key={wl._id}
                   className={`rounded-xl border p-4 transition-colors ${
                     selectedWatchlistId === wl._id
-                      ? "border-[#2563EB] bg-[#EFF6FF]/60"
-                      : "border-[#0E141B]/12 bg-white"
+                      ? "border-[#ad4f20] bg-[#fcf4ef]/60"
+                      : "border-[#16130f]/12 bg-white"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setSelectedWatchlistId(wl._id)}
-                      className="text-left font-sans text-sm font-semibold text-[#0E141B] hover:text-[#2563EB]"
+                      className="text-left font-sans text-sm font-semibold text-[#16130f] hover:text-[#ad4f20]"
                     >
                       {wl.name}
                     </button>
@@ -401,7 +401,7 @@ export function EvidenceOverviewPage() {
                       </Button>
                     </div>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-[#586375]">
+                  <p className="mt-1 font-mono text-[11px] text-[#6d6052]">
                     Models: {wl.model_names.join(", ") || "any"} · Keywords:{" "}
                     {wl.keywords.join(", ") || "none"}
                   </p>
@@ -410,9 +410,9 @@ export function EvidenceOverviewPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5 lg:col-span-7">
+          <div className="rounded-xl border border-[#16130f]/12 bg-white p-5 lg:col-span-7">
             <div className="mb-3 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#0E141B]">
+              <span className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#16130f]">
                 <Bell className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
                 Detected Events
               </span>
@@ -430,7 +430,7 @@ export function EvidenceOverviewPage() {
             </div>
 
             {(eventsQuery.data ?? []).length === 0 ? (
-              <p className="py-6 text-center font-sans text-xs text-[#586375]">
+              <p className="py-6 text-center font-sans text-xs text-[#6d6052]">
                 No events recorded for this watchlist yet.
               </p>
             ) : (
@@ -438,7 +438,7 @@ export function EvidenceOverviewPage() {
                 {(eventsQuery.data ?? []).map((ev: WatchlistEventDocument) => (
                   <li
                     key={ev._id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#0E141B]/10 bg-[#FAF9F5] p-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#16130f]/10 bg-[#FAF9F5] p-3"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -449,7 +449,7 @@ export function EvidenceOverviewPage() {
                         </StatusBadge>
                         {ev.acknowledged ? <StatusBadge tone="jade">Acknowledged</StatusBadge> : null}
                       </div>
-                      <p className="font-sans text-xs text-[#0E141B]">{ev.summary}</p>
+                      <p className="font-sans text-xs text-[#16130f]">{ev.summary}</p>
                     </div>
                     {!ev.acknowledged ? (
                       <Button

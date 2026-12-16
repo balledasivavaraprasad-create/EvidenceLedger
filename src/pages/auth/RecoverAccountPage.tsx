@@ -46,7 +46,7 @@ export function RecoverAccountPage() {
           Remembered your password?{" "}
           <Link
             to="/auth/sign-in"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#e28d63] underline-offset-4 hover:underline"
           >
             Back to sign in
           </Link>
@@ -55,11 +55,11 @@ export function RecoverAccountPage() {
     >
       {submittedMessage ? (
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-[#60A5FA]/30 bg-[#1E3A8A]/20 p-4">
-            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#60A5FA]" aria-hidden="true" />
-            <div className="space-y-1.5 font-sans text-xs text-[#DBEAFE]">
+          <div className="flex items-start gap-3 rounded-xl border border-[#e28d63]/30 bg-[#653016]/20 p-4">
+            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#e28d63]" aria-hidden="true" />
+            <div className="space-y-1.5 font-sans text-xs text-[#f8e5db]">
               <p className="font-semibold">Check your inbox</p>
-              <p className="text-[#BFDBFE]/90">{submittedMessage}</p>
+              <p className="text-[#f4d2c1]/90">{submittedMessage}</p>
             </div>
           </div>
 

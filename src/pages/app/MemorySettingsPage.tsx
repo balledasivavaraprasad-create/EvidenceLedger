@@ -127,13 +127,13 @@ export function MemorySettingsPage() {
     <div className="mx-auto max-w-5xl space-y-6 pb-12">
       <header className="flex flex-col gap-3 border-b border-[#E5E0D5] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#1D4ED8]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8c401a]">
             Governed Personal Memory · Mem0 + MongoDB
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-[#12161F]">
+          <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-[#191512]">
             Memory &amp; Research Continuity
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#4A5363]">
+          <p className="mt-1 max-w-2xl text-sm text-[#5c5144]">
             Explicitly manage personal preferences, saved research notes, and cross-session
             continuity. Scientific evidence and verified citations are never stored in personal
             memory.
@@ -178,19 +178,19 @@ export function MemorySettingsPage() {
       <section className="rounded-xl border border-[#E5E0D5] bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-5 w-5 text-[#1D4ED8]" aria-hidden="true" />
+            <ShieldCheck className="h-5 w-5 text-[#8c401a]" aria-hidden="true" />
             <div>
-              <h2 className="text-sm font-semibold text-[#12161F]">
+              <h2 className="text-sm font-semibold text-[#191512]">
                 Consent &amp; Retention Governance
               </h2>
-              <p className="text-xs text-[#5B6474]">
+              <p className="text-xs text-[#6d6255]">
                 Memories are written only on explicit action. PII and secrets are redacted before
                 storage.
               </p>
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#12161F]">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#191512]">
             <input
               type="checkbox"
               checked={settings?.memory_enabled ?? true}
@@ -198,7 +198,7 @@ export function MemorySettingsPage() {
               onChange={(e) =>
                 settingsMutation.mutate({ memory_enabled: e.target.checked })
               }
-              className="h-4 w-4 rounded border-[#CBD5E1] text-[#1D4ED8] focus:ring-[#1D4ED8]"
+              className="h-4 w-4 rounded border-[#dad3cb] text-[#8c401a] focus:ring-[#8c401a]"
             />
             <span>Enable Personal Memory</span>
           </label>
@@ -206,7 +206,7 @@ export function MemorySettingsPage() {
 
         {settings && (
           <div className="mt-4 grid gap-3 border-t border-[#F0ECE3] pt-4 sm:grid-cols-4">
-            <label className="flex items-center gap-2 text-xs text-[#334155]">
+            <label className="flex items-center gap-2 text-xs text-[#483e33]">
               <input
                 type="checkbox"
                 checked={settings.allow_preference_memory}
@@ -214,11 +214,11 @@ export function MemorySettingsPage() {
                 onChange={(e) =>
                   settingsMutation.mutate({ allow_preference_memory: e.target.checked })
                 }
-                className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#1D4ED8]"
+                className="h-3.5 w-3.5 rounded border-[#dad3cb] text-[#8c401a]"
               />
               <span>Preferences</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#334155]">
+            <label className="flex items-center gap-2 text-xs text-[#483e33]">
               <input
                 type="checkbox"
                 checked={settings.allow_research_continuity}
@@ -226,11 +226,11 @@ export function MemorySettingsPage() {
                 onChange={(e) =>
                   settingsMutation.mutate({ allow_research_continuity: e.target.checked })
                 }
-                className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#1D4ED8]"
+                className="h-3.5 w-3.5 rounded border-[#dad3cb] text-[#8c401a]"
               />
               <span>Research Continuity</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#334155]">
+            <label className="flex items-center gap-2 text-xs text-[#483e33]">
               <input
                 type="checkbox"
                 checked={settings.allow_saved_notes}
@@ -238,11 +238,11 @@ export function MemorySettingsPage() {
                 onChange={(e) =>
                   settingsMutation.mutate({ allow_saved_notes: e.target.checked })
                 }
-                className="h-3.5 w-3.5 rounded border-[#CBD5E1] text-[#1D4ED8]"
+                className="h-3.5 w-3.5 rounded border-[#dad3cb] text-[#8c401a]"
               />
               <span>Saved Notes</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-[#334155]">
+            <label className="flex items-center gap-2 text-xs text-[#483e33]">
               <span>Retention:</span>
               <select
                 value={settings.retention_days}
@@ -250,7 +250,7 @@ export function MemorySettingsPage() {
                 onChange={(e) =>
                   settingsMutation.mutate({ retention_days: Number(e.target.value) })
                 }
-                className="rounded border border-[#D8D2C5] bg-[#FAF8F4] px-2 py-1 font-mono text-xs text-[#12161F]"
+                className="rounded border border-[#D8D2C5] bg-[#FAF8F4] px-2 py-1 font-mono text-xs text-[#191512]"
               >
                 <option value={30}>30 days</option>
                 <option value={90}>90 days</option>
@@ -264,7 +264,7 @@ export function MemorySettingsPage() {
 
       {/* Explicit Memory Creation */}
       <section className="rounded-xl border border-[#E5E0D5] bg-white p-5 shadow-xs">
-        <h2 className="text-sm font-semibold text-[#12161F]">Save Explicit Preference or Note</h2>
+        <h2 className="text-sm font-semibold text-[#191512]">Save Explicit Preference or Note</h2>
         <form
           className="mt-3 space-y-3"
           onSubmit={(e) => {
@@ -278,7 +278,7 @@ export function MemorySettingsPage() {
               aria-label="Memory category"
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value as MemoryCategory)}
-              className="rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#12161F]"
+              className="rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#191512]"
             >
               <option value="personal_preferences">Preference</option>
               <option value="saved_notes">Saved Note</option>
@@ -289,7 +289,7 @@ export function MemorySettingsPage() {
               value={newKey}
               onChange={(e) => setNewKey(e.target.value)}
               placeholder="Optional key (e.g., preferred_metric)"
-              className="rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#12161F] sm:col-span-2"
+              className="rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#191512] sm:col-span-2"
             />
           </div>
           <textarea
@@ -297,15 +297,15 @@ export function MemorySettingsPage() {
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
             placeholder="e.g., Prefer TPOT p50 and TTFT p95 comparisons on H100 FP8..."
-            className="w-full rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#12161F]"
+            className="w-full rounded-lg border border-[#D8D2C5] bg-[#FAF8F4] px-3 py-2 text-sm text-[#191512]"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#4A5363]">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#5c5144]">
               <input
                 type="checkbox"
                 checked={consentChecked}
                 onChange={(e) => setConsentChecked(e.target.checked)}
-                className="h-4 w-4 rounded border-[#CBD5E1] text-[#1D4ED8]"
+                className="h-4 w-4 rounded border-[#dad3cb] text-[#8c401a]"
               />
               <span>I explicitly consent to storing this personal memory for my workspace.</span>
             </label>
@@ -317,7 +317,7 @@ export function MemorySettingsPage() {
                 !consentChecked ||
                 settings?.memory_enabled === false
               }
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#8c401a] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#753516] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {createMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -345,8 +345,8 @@ export function MemorySettingsPage() {
                   }}
                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     filterCategory === cat && !activeSearch
-                      ? "bg-[#12161F] text-white"
-                      : "border border-[#D8D2C5] bg-white text-[#4A5363] hover:bg-[#FAF8F4]"
+                      ? "bg-[#191512] text-white"
+                      : "border border-[#D8D2C5] bg-white text-[#5c5144] hover:bg-[#FAF8F4]"
                   }`}
                 >
                   {cat === "all" ? "All" : CATEGORY_LABELS[cat]}
@@ -363,7 +363,7 @@ export function MemorySettingsPage() {
                 setActiveSearch(searchQuery.trim());
               }}
             >
-              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#64748B]" />
+              <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#81705d]" />
               <input
                 type="search"
                 value={searchQuery}
@@ -372,7 +372,7 @@ export function MemorySettingsPage() {
                   if (!e.target.value.trim()) setActiveSearch("");
                 }}
                 placeholder="Search memories..."
-                className="rounded-lg border border-[#D8D2C5] bg-white py-1.5 pl-8 pr-3 text-xs text-[#12161F]"
+                className="rounded-lg border border-[#D8D2C5] bg-white py-1.5 pl-8 pr-3 text-xs text-[#191512]"
               />
             </form>
 
@@ -399,7 +399,7 @@ export function MemorySettingsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmClearAll(false)}
-                  className="rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-1.5 text-xs text-[#4A5363]"
+                  className="rounded-lg border border-[#D8D2C5] bg-white px-2.5 py-1.5 text-xs text-[#5c5144]"
                 >
                   Cancel
                 </button>
@@ -409,14 +409,14 @@ export function MemorySettingsPage() {
         </div>
 
         {memoriesQuery.isLoading ? (
-          <div className="flex items-center gap-2 rounded-xl border border-[#E5E0D5] bg-white p-6 text-sm text-[#5B6474]">
+          <div className="flex items-center gap-2 rounded-xl border border-[#E5E0D5] bg-white p-6 text-sm text-[#6d6255]">
             <Loader2 className="h-4 w-4 animate-spin" />
             <span>Loading governed memories…</span>
           </div>
         ) : displayedItems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#D8D2C5] bg-[#FAF8F4] p-8 text-center">
-            <p className="text-sm font-medium text-[#12161F]">No memories stored</p>
-            <p className="mt-1 text-xs text-[#5B6474]">
+            <p className="text-sm font-medium text-[#191512]">No memories stored</p>
+            <p className="mt-1 text-xs text-[#6d6255]">
               {activeSearch
                 ? "No memories matched your search query."
                 : "Personal memory is opt-in and empty until you explicitly save a preference or note."}
@@ -434,11 +434,11 @@ export function MemorySettingsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded bg-[#EFF6FF] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#1D4ED8]">
+                        <span className="rounded bg-[#fcf4ef] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#8c401a]">
                           {CATEGORY_LABELS[item.category]}
                         </span>
                         {item.key && (
-                          <span className="rounded bg-[#F1F5F9] px-2 py-0.5 font-mono text-[10px] text-[#334155]">
+                          <span className="rounded bg-[#f6f4f2] px-2 py-0.5 font-mono text-[10px] text-[#483e33]">
                             {item.key}
                           </span>
                         )}
@@ -463,7 +463,7 @@ export function MemorySettingsPage() {
                             type="text"
                             value={editingContent}
                             onChange={(e) => setEditingContent(e.target.value)}
-                            className="w-full min-w-[260px] rounded border border-[#CBD5E1] px-2.5 py-1.5 text-sm text-[#12161F]"
+                            className="w-full min-w-[260px] rounded border border-[#dad3cb] px-2.5 py-1.5 text-sm text-[#191512]"
                           />
                           <button
                             type="button"
@@ -481,14 +481,14 @@ export function MemorySettingsPage() {
                           <button
                             type="button"
                             onClick={() => setEditingId(null)}
-                            className="rounded border border-[#D8D2C5] p-1.5 text-[#4A5363]"
+                            className="rounded border border-[#D8D2C5] p-1.5 text-[#5c5144]"
                             aria-label="Cancel edit"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       ) : (
-                        <p className="text-sm text-[#12161F]">{item.content}</p>
+                        <p className="text-sm text-[#191512]">{item.content}</p>
                       )}
                     </div>
 
@@ -499,7 +499,7 @@ export function MemorySettingsPage() {
                           setEditingId(item.memory_id);
                           setEditingContent(item.content);
                         }}
-                        className="rounded p-1.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#12161F]"
+                        className="rounded p-1.5 text-[#81705d] hover:bg-[#f6f4f2] hover:text-[#191512]"
                         aria-label={`Edit memory ${item.memory_id}`}
                       >
                         <Edit3 className="h-3.5 w-3.5" />
@@ -507,7 +507,7 @@ export function MemorySettingsPage() {
                       <button
                         type="button"
                         onClick={() => deleteMutation.mutate(item.memory_id)}
-                        className="rounded p-1.5 text-[#64748B] hover:bg-red-50 hover:text-red-700"
+                        className="rounded p-1.5 text-[#81705d] hover:bg-red-50 hover:text-red-700"
                         aria-label={`Delete memory ${item.memory_id}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

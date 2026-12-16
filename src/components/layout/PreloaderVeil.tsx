@@ -105,17 +105,17 @@ export function PreloaderVeil({ onComplete }: PreloaderVeilProps) {
     <div
       ref={veilRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between bg-[#080B12] px-[var(--space-gutter)] py-8 text-[#F4F2ED]"
+      className="fixed inset-0 z-[var(--z-preloader)] flex flex-col justify-between bg-[#0c0b09] px-[var(--space-gutter)] py-8 text-[#F4F2ED]"
       style={{ clipPath: "inset(0% 0% 0% 0%)" }}
     >
-      <div className="flex items-center justify-between font-mono text-xs tracking-[0.16em] text-[#9AA5B8] uppercase">
+      <div className="flex items-center justify-between font-mono text-xs tracking-[0.16em] text-[#b1a291] uppercase">
         <span>EvidenceLedger</span>
         <span>LLM Inference Provenance</span>
       </div>
 
       <div ref={labelRef} className="mx-auto w-full max-w-md space-y-4">
         <div className="flex items-baseline justify-between font-mono">
-          <span className="text-xs tracking-[0.18em] text-[#9AA5B8] uppercase">
+          <span className="text-xs tracking-[0.18em] text-[#b1a291] uppercase">
             Calibrating Folio
           </span>
           <span
@@ -128,13 +128,13 @@ export function PreloaderVeil({ onComplete }: PreloaderVeilProps) {
         <div className="h-[1px] w-full overflow-hidden bg-white/12">
           <div
             ref={barRef}
-            className="h-full w-full bg-[#3B82F6]"
+            className="h-full w-full bg-[#d9672e]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>
       </div>
 
-      <div className="flex items-center justify-between font-mono text-[11px] text-[#9AA5B8]/75">
+      <div className="flex items-center justify-between font-mono text-[11px] text-[#b1a291]/75">
         <span>TRACEABLE BENCHMARKS</span>
         <span>REV 04 · ILLUSTRATIVE DEMO</span>
       </div>

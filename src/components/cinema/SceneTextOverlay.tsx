@@ -126,22 +126,22 @@ export function SceneTextOverlay({
         className="folio-container flex h-full flex-col justify-end pt-20 pb-8 sm:pb-14 will-change-transform"
       >
         <div className="liquid-glass-light-vellum max-w-[630px] p-5 sm:p-8 lg:p-10">
-          <div className="mb-3 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] text-[#1D4ED8] uppercase sm:text-[11px]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+          <div className="mb-3 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] text-[#8c401a] uppercase sm:text-[11px]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ad4f20]" aria-hidden="true" />
             <span>{OPENING_HERO_CONTENT.eyebrow}</span>
           </div>
 
           <h1
             id="cinema-hero-heading"
-            className="font-sans text-[clamp(1.85rem,3.9vw,3.5rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-[#0E141B]"
+            className="font-sans text-[clamp(1.85rem,3.9vw,3.5rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-[#16130f]"
           >
             <span className="block">{OPENING_HERO_CONTENT.primaryHeadline}</span>
-            <span className="mt-1 block text-[#2563EB]">
+            <span className="mt-1 block text-[#ad4f20]">
               {OPENING_HERO_CONTENT.secondaryHeadline}
             </span>
           </h1>
 
-          <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#1E293B] sm:mt-4 sm:text-base">
+          <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#2d2720] sm:mt-4 sm:text-base">
             {OPENING_HERO_CONTENT.supportingText}
           </p>
 
@@ -149,7 +149,7 @@ export function SceneTextOverlay({
             <button
               type="button"
               onClick={onStartJourney}
-              className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[#0E141B] px-5 font-sans text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#1D4ED8] sm:min-h-[48px] sm:px-6"
+              className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[#16130f] px-5 font-sans text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#8c401a] sm:min-h-[48px] sm:px-6"
             >
               <span>Begin Scroll Journey</span>
               <ArrowDownRight
@@ -161,7 +161,7 @@ export function SceneTextOverlay({
             <button
               type="button"
               onClick={onExploreLedger}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#0E141B]/20 bg-white/45 px-5 font-sans text-sm font-medium text-[#0E141B] backdrop-blur-md transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] sm:min-h-[48px]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#16130f]/20 bg-white/45 px-5 font-sans text-sm font-medium text-[#16130f] backdrop-blur-md transition-colors hover:border-[#8c401a] hover:text-[#8c401a] sm:min-h-[48px]"
             >
               <span>Skip to Results</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function SceneTextOverlay({
         <button
           type="button"
           onClick={onExploreLedger}
-          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#F6F4EF] px-5 font-sans text-xs font-medium text-[#080B12] shadow-xl transition-colors hover:bg-[#60A5FA] sm:min-h-[48px] sm:px-6 sm:text-sm"
+          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#F6F4EF] px-5 font-sans text-xs font-medium text-[#0c0b09] shadow-xl transition-colors hover:bg-[#e28d63] sm:min-h-[48px] sm:px-6 sm:text-sm"
         >
           <span>Explore Matched Results</span>
           <ArrowDownRight

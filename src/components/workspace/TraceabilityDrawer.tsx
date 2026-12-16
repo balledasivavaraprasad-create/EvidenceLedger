@@ -81,33 +81,33 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
       ) : rec ? (
         <div className="space-y-5 text-sm">
           {/* Stage 1: Research Claim */}
-          <div className="rounded-xl border border-[#0E141B]/12 bg-[#FAF9F5] p-4">
+          <div className="rounded-xl border border-[#16130f]/12 bg-[#FAF9F5] p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2563EB] uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#ad4f20] uppercase">
                 01 · Verbatim Research Claim
               </span>
               <StatusBadge tone="cobalt">{rec.claim.claim_category}</StatusBadge>
             </div>
-            <blockquote className="border-l-2 border-[#2563EB] pl-3 font-serif text-base italic leading-relaxed text-[#0E141B]">
+            <blockquote className="border-l-2 border-[#ad4f20] pl-3 font-serif text-base italic leading-relaxed text-[#16130f]">
               “{rec.claim.verbatim_quote}”
             </blockquote>
-            <p className="mt-2 font-mono text-[11px] text-[#586375]">
+            <p className="mt-2 font-mono text-[11px] text-[#6d6052]">
               Chunk: {rec.claim.chunk_id} · Char span [{rec.claim.char_span.join(", ")}]
             </p>
           </div>
 
           {/* Stage 2: Reported Measurement */}
-          <div className="rounded-xl border border-[#0E141B]/12 bg-white p-4">
-            <span className="mb-2 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2563EB] uppercase">
+          <div className="rounded-xl border border-[#16130f]/12 bg-white p-4">
+            <span className="mb-2 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#ad4f20] uppercase">
               02 · Reported Measurement
             </span>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <p className="font-mono text-2xl font-semibold text-[#0E141B] tabular-nums">
+                <p className="font-mono text-2xl font-semibold text-[#16130f] tabular-nums">
                   {rec.measurement.numeric_value}{" "}
-                  <span className="text-sm font-normal text-[#4D5768]">{rec.measurement.unit}</span>
+                  <span className="text-sm font-normal text-[#605547]">{rec.measurement.unit}</span>
                 </p>
-                <p className="font-sans text-xs text-[#4D5768]">
+                <p className="font-sans text-xs text-[#605547]">
                   Metric: <strong className="font-mono">{rec.measurement.metric_name}</strong> ·{" "}
                   Aggregation: {rec.measurement.aggregation}
                 </p>
@@ -119,45 +119,45 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
               ) : null}
             </div>
             {rec.measurement.baseline_description ? (
-              <p className="mt-2 font-sans text-xs text-[#586375]">
+              <p className="mt-2 font-sans text-xs text-[#6d6052]">
                 Baseline: {rec.measurement.baseline_description}
               </p>
             ) : null}
           </div>
 
           {/* Stage 3: Execution Condition Envelope */}
-          <div className="rounded-xl border border-[#0E141B]/12 bg-white p-4">
-            <span className="mb-3 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2563EB] uppercase">
+          <div className="rounded-xl border border-[#16130f]/12 bg-white p-4">
+            <span className="mb-3 block font-mono text-[11px] font-semibold tracking-[0.08em] text-[#ad4f20] uppercase">
               03 · Experimental Condition Envelope
             </span>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2 font-mono text-xs sm:grid-cols-3">
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">Model</dt>
-                <dd className="font-semibold text-[#0E141B]">{rec.conditions.model_name}</dd>
+                <dt className="text-[10px] text-[#81705d] uppercase">Model</dt>
+                <dd className="font-semibold text-[#16130f]">{rec.conditions.model_name}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">Precision</dt>
-                <dd className="font-semibold text-[#0E141B]">{rec.conditions.precision}</dd>
+                <dt className="text-[10px] text-[#81705d] uppercase">Precision</dt>
+                <dd className="font-semibold text-[#16130f]">{rec.conditions.precision}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">Hardware SKU</dt>
-                <dd className="font-semibold text-[#0E141B]">
+                <dt className="text-[10px] text-[#81705d] uppercase">Hardware SKU</dt>
+                <dd className="font-semibold text-[#16130f]">
                   {rec.conditions.hardware_sku || "Undisclosed"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">ISL / OSL</dt>
-                <dd className="font-semibold text-[#0E141B]">
+                <dt className="text-[10px] text-[#81705d] uppercase">ISL / OSL</dt>
+                <dd className="font-semibold text-[#16130f]">
                   {rec.conditions.isl ?? "?"} / {rec.conditions.osl ?? "?"}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">Batch Policy</dt>
-                <dd className="font-semibold text-[#0E141B]">{rec.conditions.batch_policy}</dd>
+                <dt className="text-[10px] text-[#81705d] uppercase">Batch Policy</dt>
+                <dd className="font-semibold text-[#16130f]">{rec.conditions.batch_policy}</dd>
               </div>
               <div>
-                <dt className="text-[10px] text-[#64748B] uppercase">Engine</dt>
-                <dd className="font-semibold text-[#0E141B]">
+                <dt className="text-[10px] text-[#81705d] uppercase">Engine</dt>
+                <dd className="font-semibold text-[#16130f]">
                   {rec.conditions.serving_engine || "Unspecified"}
                 </dd>
               </div>
@@ -165,9 +165,9 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
           </div>
 
           {/* Stage 4: Original Source Coordinates & Table/Text */}
-          <div className="rounded-xl border border-[#0E141B]/12 bg-[#FAF9F5] p-4">
+          <div className="rounded-xl border border-[#16130f]/12 bg-[#FAF9F5] p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2563EB] uppercase">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#ad4f20] uppercase">
                 {chunk?.table_data ? (
                   <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
@@ -181,12 +181,12 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
             </div>
 
             {chunk?.table_data ? (
-              <div className="mt-2 overflow-x-auto rounded-lg border border-[#0E141B]/12 bg-white">
+              <div className="mt-2 overflow-x-auto rounded-lg border border-[#16130f]/12 bg-white">
                 <table className="w-full border-collapse text-left font-mono text-xs">
                   <thead>
-                    <tr className="border-b border-[#0E141B]/10 bg-[#F4F2ED]">
+                    <tr className="border-b border-[#16130f]/10 bg-[#F4F2ED]">
                       {chunk.table_data.headers.map((header, idx) => (
-                        <th key={idx} className="px-3 py-2 font-semibold text-[#0E141B]">
+                        <th key={idx} className="px-3 py-2 font-semibold text-[#16130f]">
                           {header}
                         </th>
                       ))}
@@ -194,7 +194,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                   </thead>
                   <tbody>
                     {chunk.table_data.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="border-b border-[#0E141B]/6 last:border-b-0">
+                      <tr key={rIdx} className="border-b border-[#16130f]/6 last:border-b-0">
                         {row.map((cell, cIdx) => {
                           const cellRef = `r${rIdx}c${cIdx}`;
                           const isHighlighted =
@@ -206,8 +206,8 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                               key={cIdx}
                               className={`px-3 py-2 tabular-nums ${
                                 isHighlighted
-                                  ? "bg-[#2563EB]/14 font-semibold text-[#1D4ED8] ring-1 ring-inset ring-[#2563EB]"
-                                  : "text-[#3D4756]"
+                                  ? "bg-[#ad4f20]/14 font-semibold text-[#8c401a] ring-1 ring-inset ring-[#ad4f20]"
+                                  : "text-[#4f4538]"
                               }`}
                             >
                               {cell}
@@ -220,20 +220,20 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                 </table>
               </div>
             ) : chunk ? (
-              <p className="rounded-lg border border-[#0E141B]/10 bg-white p-3 font-sans text-xs leading-relaxed text-[#3D4756]">
+              <p className="rounded-lg border border-[#16130f]/10 bg-white p-3 font-sans text-xs leading-relaxed text-[#4f4538]">
                 {chunk.text}
               </p>
             ) : (
-              <p className="font-sans text-xs text-[#586375]">
+              <p className="font-sans text-xs text-[#6d6052]">
                 Source snippet text: {rec.source_evidence.raw_cell_text || "Not attached."}
               </p>
             )}
           </div>
 
           {/* Stage 5: Extraction & Review History */}
-          <div className="rounded-xl border border-[#0E141B]/12 bg-white p-4">
+          <div className="rounded-xl border border-[#16130f]/12 bg-white p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#2563EB] uppercase">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#ad4f20] uppercase">
                 05 · Extraction &amp; Audit History
               </span>
               <StatusBadge tone={toneForReviewStatus(rec.review_history.status)}>
@@ -280,7 +280,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
             ) : null}
 
             {rec.review_history.reviewer_notes ? (
-              <p className="mt-2 rounded bg-[#F9F7F1] px-3 py-2 font-mono text-[11px] text-[#3D4756]">
+              <p className="mt-2 rounded bg-[#F9F7F1] px-3 py-2 font-mono text-[11px] text-[#4f4538]">
                 {rec.review_history.reviewer_notes}
               </p>
             ) : null}
@@ -291,9 +291,9 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                   e.preventDefault();
                   reviewMutation.mutate();
                 }}
-                className="mt-4 space-y-3 border-t border-[#0E141B]/10 pt-3"
+                className="mt-4 space-y-3 border-t border-[#16130f]/10 pt-3"
               >
-                <p className="font-sans text-xs font-semibold text-[#0E141B]">
+                <p className="font-sans text-xs font-semibold text-[#16130f]">
                   Curator Audit Action
                 </p>
                 {reviewError ? (
@@ -310,7 +310,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                         e.target.value as "schema_checked" | "flagged" | "curator_reviewed",
                       )
                     }
-                    className="rounded-lg border border-[#0E141B]/18 bg-white px-3 py-1.5 font-sans text-xs text-[#0E141B]"
+                    className="rounded-lg border border-[#16130f]/18 bg-white px-3 py-1.5 font-sans text-xs text-[#16130f]"
                   >
                     <option value="curator_reviewed">Curator Reviewed</option>
                     <option value="schema_checked">Schema Checked</option>
@@ -321,7 +321,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Optional curator audit note…"
-                    className="min-w-[180px] flex-1 rounded-lg border border-[#0E141B]/18 bg-white px-3 py-1.5 font-sans text-xs text-[#0E141B]"
+                    className="min-w-[180px] flex-1 rounded-lg border border-[#16130f]/18 bg-white px-3 py-1.5 font-sans text-xs text-[#16130f]"
                   />
                   <Button type="submit" variant="cobalt" size="sm" loading={reviewMutation.isPending}>
                     Save Audit

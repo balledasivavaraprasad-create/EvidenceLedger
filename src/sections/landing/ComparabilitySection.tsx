@@ -29,12 +29,12 @@ export function ComparabilitySection() {
       ref={sectionRef}
       data-chapter-id="comparability"
       aria-labelledby="comparability-heading"
-      className="relative bg-[#F7F8FA] py-24 text-[#0E141B] sm:py-32"
+      className="relative bg-[#f9f8f6] py-24 text-[#16130f] sm:py-32"
     >
       <div className="folio-container space-y-12">
-        <div className="grid grid-cols-1 items-end gap-8 border-b border-[#0E141B]/12 pb-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-end gap-8 border-b border-[#16130f]/12 pb-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <span className="block font-mono text-xs tracking-[0.14em] text-[#2563EB] uppercase">
+            <span className="block font-mono text-xs tracking-[0.14em] text-[#ad4f20] uppercase">
               Interactive comparison
             </span>
             <h2
@@ -47,10 +47,10 @@ export function ComparabilitySection() {
           </div>
 
           <div className="space-y-3 lg:col-span-5">
-            <p className="font-sans text-sm leading-relaxed text-[#4A5568] sm:text-base">
+            <p className="font-sans text-sm leading-relaxed text-[#5f5244] sm:text-base">
               Explore the trade-off between latency and throughput. Results with different batch policies are identified so they can be interpreted in context.
             </p>
-            <div className="inline-block border border-[#0E141B]/18 bg-white px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-[#4A5568] uppercase">
+            <div className="inline-block border border-[#16130f]/18 bg-white px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-[#5f5244] uppercase">
               Illustrative data · Not measurements from papers
             </div>
           </div>
@@ -65,8 +65,8 @@ export function ComparabilitySection() {
               aria-pressed={regime === "short-chat"}
               className={`min-h-[44px] rounded-full border px-4 font-mono text-xs transition-colors ${
                 regime === "short-chat"
-                  ? "border-[#0E141B] bg-[#0E141B] text-[#F7F8FA]"
-                  : "border-[#0E141B]/18 bg-white text-[#0E141B]/80 hover:border-[#2563EB]"
+                  ? "border-[#16130f] bg-[#16130f] text-[#f9f8f6]"
+                  : "border-[#16130f]/18 bg-white text-[#16130f]/80 hover:border-[#ad4f20]"
               }`}
             >
               Short chat · 512 input / 128 output
@@ -77,8 +77,8 @@ export function ComparabilitySection() {
               aria-pressed={regime === "long-context"}
               className={`min-h-[44px] rounded-full border px-4 font-mono text-xs transition-colors ${
                 regime === "long-context"
-                  ? "border-[#0E141B] bg-[#0E141B] text-[#F7F8FA]"
-                  : "border-[#0E141B]/18 bg-white text-[#0E141B]/80 hover:border-[#2563EB]"
+                  ? "border-[#16130f] bg-[#16130f] text-[#f9f8f6]"
+                  : "border-[#16130f]/18 bg-white text-[#16130f]/80 hover:border-[#ad4f20]"
               }`}
             >
               Long context · 16,384 input / 512 output
@@ -94,8 +94,8 @@ export function ComparabilitySection() {
                 aria-pressed={precisionFilter === prec}
                 className={`min-h-[40px] rounded-full border px-3.5 font-mono text-xs uppercase transition-colors ${
                   precisionFilter === prec
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#0E141B]/16 bg-white text-[#4A5568] hover:border-[#2563EB]"
+                    ? "border-[#ad4f20] bg-[#ad4f20] text-white"
+                    : "border-[#16130f]/16 bg-white text-[#5f5244] hover:border-[#ad4f20]"
                 }`}
               >
                 {prec === "all" ? "All precisions" : prec}
@@ -105,7 +105,7 @@ export function ComparabilitySection() {
         </div>
 
         {/* High-DPI Interactive Canvas Frontier + Side Run Selector */}
-        <div className="grid grid-cols-1 gap-8 border-y border-[#0E141B]/12 py-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 border-y border-[#16130f]/12 py-8 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             <ParetoFrontierCanvas
               regime={regime}
@@ -115,9 +115,9 @@ export function ComparabilitySection() {
             />
           </div>
 
-          <div className="flex flex-col justify-between gap-6 border-t border-[#0E141B]/12 pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          <div className="flex flex-col justify-between gap-6 border-t border-[#16130f]/12 pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
             <div className="space-y-4">
-              <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.12em] text-[#4A5568] uppercase">
+              <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.12em] text-[#5f5244] uppercase">
                 <span>Selected example</span>
                 <span
                   className={
@@ -128,30 +128,30 @@ export function ComparabilitySection() {
                 </span>
               </div>
 
-              <h3 className="font-serif text-2xl text-[#0E141B]">{selectedPoint.name}</h3>
+              <h3 className="font-serif text-2xl text-[#16130f]">{selectedPoint.name}</h3>
 
-              <dl className="grid grid-cols-2 gap-4 border-y border-[#0E141B]/12 py-4 font-mono text-xs">
+              <dl className="grid grid-cols-2 gap-4 border-y border-[#16130f]/12 py-4 font-mono text-xs">
                 <div>
-                  <dt className="text-[#4A5568]">Decode time / token</dt>
-                  <dd className="tabular-nums mt-1 text-base font-medium text-[#0E141B]">
+                  <dt className="text-[#5f5244]">Decode time / token</dt>
+                  <dd className="tabular-nums mt-1 text-base font-medium text-[#16130f]">
                     {selectedCoord.tpotMs} ms/tok
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4A5568]">Throughput / GPU</dt>
-                  <dd className="tabular-nums mt-1 text-base font-medium text-[#2563EB]">
+                  <dt className="text-[#5f5244]">Throughput / GPU</dt>
+                  <dd className="tabular-nums mt-1 text-base font-medium text-[#ad4f20]">
                     {selectedCoord.throughputPerGpu} tok/s
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4A5568]">Time to first token</dt>
-                  <dd className="tabular-nums mt-1 text-sm text-[#0E141B]">
+                  <dt className="text-[#5f5244]">Time to first token</dt>
+                  <dd className="tabular-nums mt-1 text-sm text-[#16130f]">
                     {selectedCoord.ttftMs} ms
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4A5568]">Batch policy</dt>
-                  <dd className="mt-1 text-sm text-[#0E141B]">{selectedPoint.batchPolicy}</dd>
+                  <dt className="text-[#5f5244]">Batch policy</dt>
+                  <dd className="mt-1 text-sm text-[#16130f]">{selectedPoint.batchPolicy}</dd>
                 </div>
               </dl>
 
@@ -164,7 +164,7 @@ export function ComparabilitySection() {
 
             {/* Direct clickable run index */}
             <div className="space-y-1.5">
-              <span className="block font-mono text-[10px] tracking-[0.12em] text-[#4A5568] uppercase">
+              <span className="block font-mono text-[10px] tracking-[0.12em] text-[#5f5244] uppercase">
                 Select an example
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -175,8 +175,8 @@ export function ComparabilitySection() {
                     onClick={() => setSelectedId(pt.id)}
                     className={`min-h-[36px] rounded border px-2.5 font-mono text-[11px] uppercase transition-colors ${
                       pt.id === selectedId
-                        ? "border-[#0E141B] bg-[#0E141B] text-white"
-                        : "border-[#0E141B]/16 bg-white text-[#4A5568] hover:border-[#2563EB]"
+                        ? "border-[#16130f] bg-[#16130f] text-white"
+                        : "border-[#16130f]/16 bg-white text-[#5f5244] hover:border-[#ad4f20]"
                     }`}
                   >
                     {pt.id}

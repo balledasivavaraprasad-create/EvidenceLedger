@@ -86,7 +86,7 @@ export function ResetPasswordPage() {
           Need a fresh token?{" "}
           <Link
             to="/auth/recover-account"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#e28d63] underline-offset-4 hover:underline"
           >
             Request account recovery
           </Link>

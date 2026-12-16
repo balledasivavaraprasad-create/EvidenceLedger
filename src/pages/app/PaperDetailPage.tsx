@@ -83,7 +83,7 @@ export function PaperDetailPage() {
         <p className="font-sans text-sm font-semibold text-[#991B1B]">Paper not found</p>
         <Link
           to="/app/search"
-          className="mt-2 inline-block font-sans text-xs text-[#2563EB] hover:underline"
+          className="mt-2 inline-block font-sans text-xs text-[#ad4f20] hover:underline"
         >
           ← Back to Search &amp; Discovery
         </Link>
@@ -95,7 +95,7 @@ export function PaperDetailPage() {
     <div className="space-y-6">
       <Link
         to="/app/search"
-        className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#3D4756] hover:text-[#0E141B]"
+        className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#4f4538] hover:text-[#16130f]"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Back to Discovery</span>
@@ -118,7 +118,7 @@ export function PaperDetailPage() {
       ) : null}
 
       {/* Paper Metadata Folio Header */}
-      <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6 shadow-2xs">
+      <section className="rounded-2xl border border-[#16130f]/12 bg-white p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -138,11 +138,11 @@ export function PaperDetailPage() {
               ) : null}
             </div>
 
-            <h1 className="max-w-3xl font-sans text-2xl font-semibold leading-snug tracking-[-0.02em] text-[#0E141B]">
+            <h1 className="max-w-3xl font-sans text-2xl font-semibold leading-snug tracking-[-0.02em] text-[#16130f]">
               {paper.title}
             </h1>
 
-            <p className="font-sans text-xs text-[#4D5768]">
+            <p className="font-sans text-xs text-[#605547]">
               {paper.authors
                 .map((a) => (a.affiliation ? `${a.name} (${a.affiliation})` : a.name))
                 .join(", ") || "Unknown authors"}
@@ -158,9 +158,9 @@ export function PaperDetailPage() {
                 href={paper.canonical_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#0E141B]/16 bg-[#FAF9F5] px-3.5 font-sans text-xs font-medium text-[#0E141B] hover:border-[#2563EB]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#16130f]/16 bg-[#FAF9F5] px-3.5 font-sans text-xs font-medium text-[#16130f] hover:border-[#ad4f20]"
               >
-                <FileText className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5 text-[#ad4f20]" aria-hidden="true" />
                 <span>Original Record</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
@@ -180,21 +180,21 @@ export function PaperDetailPage() {
         </div>
 
         {paper.abstract ? (
-          <p className="mt-4 border-t border-[#0E141B]/8 pt-4 font-sans text-sm leading-relaxed text-[#3D4756]">
+          <p className="mt-4 border-t border-[#16130f]/8 pt-4 font-sans text-sm leading-relaxed text-[#4f4538]">
             {paper.abstract}
           </p>
         ) : (
-          <p className="mt-4 border-t border-[#0E141B]/8 pt-4 font-mono text-xs italic text-[#64748B]">
+          <p className="mt-4 border-t border-[#16130f]/8 pt-4 font-mono text-xs italic text-[#81705d]">
             Abstract unavailable across queried scholarly metadata providers.
           </p>
         )}
 
         {(paper.mesh_terms?.length || paper.keywords?.length) ? (
-          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#0E141B]/8 pt-3">
+          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#16130f]/8 pt-3">
             {(paper.mesh_terms ?? []).map((m) => (
               <span
                 key={`mesh-${m}`}
-                className="rounded-full border border-[#2563EB]/20 bg-[#2563EB]/6 px-2.5 py-0.5 font-mono text-[10px] text-[#1E40AF]"
+                className="rounded-full border border-[#ad4f20]/20 bg-[#ad4f20]/6 px-2.5 py-0.5 font-mono text-[10px] text-[#753516]"
               >
                 MeSH: {m}
               </span>
@@ -202,7 +202,7 @@ export function PaperDetailPage() {
             {(paper.keywords ?? []).map((kw) => (
               <span
                 key={`kw-${kw}`}
-                className="rounded-full border border-[#0E141B]/12 bg-[#FAF8F4] px-2.5 py-0.5 font-mono text-[10px] text-[#4A5568]"
+                className="rounded-full border border-[#16130f]/12 bg-[#FAF8F4] px-2.5 py-0.5 font-mono text-[10px] text-[#5f5244]"
               >
                 {kw}
               </span>
@@ -234,24 +234,24 @@ export function PaperDetailPage() {
       {/* Provider Provenance & Citation Attribution */}
       <section
         aria-label="Provider provenance and citation attribution"
-        className="rounded-2xl border border-[#0E141B]/12 bg-white p-5 shadow-2xs"
+        className="rounded-2xl border border-[#16130f]/12 bg-white p-5 shadow-2xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            <h2 className="font-sans text-sm font-semibold text-[#0E141B]">
+            <Layers className="h-4 w-4 text-[#ad4f20]" aria-hidden="true" />
+            <h2 className="font-sans text-sm font-semibold text-[#16130f]">
               Provider Provenance &amp; Citation Attribution ({sources.length})
             </h2>
           </div>
-          <span className="font-mono text-[11px] text-[#4A5568]">
+          <span className="font-mono text-[11px] text-[#5f5244]">
             RAG chunks persisted:{" "}
-            <strong className="text-[#0E141B]">{bundle?.fulltext_chunks_count ?? 0}</strong> ·
-            Full-text status: <strong className="text-[#0E141B]">{paper.full_text_status ?? "not_checked"}</strong>
+            <strong className="text-[#16130f]">{bundle?.fulltext_chunks_count ?? 0}</strong> ·
+            Full-text status: <strong className="text-[#16130f]">{paper.full_text_status ?? "not_checked"}</strong>
           </span>
         </div>
 
         {sources.length === 0 ? (
-          <p className="mt-3 font-sans text-xs text-[#586375]">
+          <p className="mt-3 font-sans text-xs text-[#6d6052]">
             No multi-provider source attribution rows stored for this record yet.
           </p>
         ) : (
@@ -259,10 +259,10 @@ export function PaperDetailPage() {
             {sources.map((src) => (
               <div
                 key={src._id}
-                className="rounded-xl border border-[#0E141B]/10 bg-[#FAF8F4] p-3.5 text-xs"
+                className="rounded-xl border border-[#16130f]/10 bg-[#FAF8F4] p-3.5 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-[#0E141B] uppercase">
+                  <span className="font-mono text-[11px] font-semibold text-[#16130f] uppercase">
                     {src.provider}
                   </span>
                   {src.provider_url ? (
@@ -270,17 +270,17 @@ export function PaperDetailPage() {
                       href={src.provider_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[10px] text-[#2563EB] hover:underline"
+                      className="inline-flex items-center gap-1 font-mono text-[10px] text-[#ad4f20] hover:underline"
                     >
                       <span>Record</span>
                       <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                     </a>
                   ) : null}
                 </div>
-                <p className="mt-1 truncate font-mono text-[10px] text-[#4A5568]">
+                <p className="mt-1 truncate font-mono text-[10px] text-[#5f5244]">
                   ID: {src.external_id}
                 </p>
-                <p className="mt-1 font-mono text-[11px] text-[#0E141B]">
+                <p className="mt-1 font-mono text-[11px] text-[#16130f]">
                   {typeof src.citation_count === "number"
                     ? `${src.citation_count} citations`
                     : "Citations n/a"}
@@ -302,14 +302,14 @@ export function PaperDetailPage() {
       {/* Extracted Evidence Records */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-sans text-base font-semibold text-[#0E141B]">
+          <h2 className="font-sans text-base font-semibold text-[#16130f]">
             Grounded Experimental Claims ({records.length})
           </h2>
           <select
             aria-label="Filter evidence by precision"
             value={precisionFilter}
             onChange={(e) => setPrecisionFilter(e.target.value as PrecisionOption | "")}
-            className="rounded-lg border border-[#0E141B]/16 bg-white px-3 py-1.5 font-mono text-xs text-[#0E141B]"
+            className="rounded-lg border border-[#16130f]/16 bg-white px-3 py-1.5 font-mono text-xs text-[#16130f]"
           >
             <option value="">All precisions</option>
             <option value="BF16">BF16</option>
@@ -323,7 +323,7 @@ export function PaperDetailPage() {
         {evidenceQuery.isLoading ? (
           <CardSkeleton />
         ) : records.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#0E141B]/20 bg-white p-7 text-center font-sans text-xs text-[#586375]">
+          <div className="rounded-xl border border-dashed border-[#16130f]/20 bg-white p-7 text-center font-sans text-xs text-[#6d6052]">
             No extracted evidence records for this paper yet. Retrieve permitted full text above or
             click <strong>Extract Evidence</strong> to run the grounded LangGraph extractor.
           </div>
@@ -332,32 +332,32 @@ export function PaperDetailPage() {
             {records.map((rec) => (
               <article
                 key={rec._id}
-                className="flex flex-col justify-between space-y-4 rounded-xl border border-[#0E141B]/12 bg-white p-5 transition-colors hover:border-[#2563EB]/45"
+                className="flex flex-col justify-between space-y-4 rounded-xl border border-[#16130f]/12 bg-white p-5 transition-colors hover:border-[#ad4f20]/45"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge tone={toneForReviewStatus(rec.review_history.status)}>
                       {rec.review_history.status.replace("_", " ")}
                     </StatusBadge>
-                    <span className="font-mono text-[11px] text-[#586375]">
+                    <span className="font-mono text-[11px] text-[#6d6052]">
                       {rec.source_evidence.location_label} (p.{rec.source_evidence.page_number})
                     </span>
                   </div>
 
-                  <p className="font-mono text-xl font-semibold text-[#0E141B] tabular-nums">
+                  <p className="font-mono text-xl font-semibold text-[#16130f] tabular-nums">
                     {rec.measurement.metric_name}: {rec.measurement.numeric_value}{" "}
-                    <span className="text-xs font-normal text-[#4D5768]">
+                    <span className="text-xs font-normal text-[#605547]">
                       {rec.measurement.unit}
                     </span>
                   </p>
 
-                  <p className="font-serif text-sm italic leading-relaxed text-[#3D4756]">
+                  <p className="font-serif text-sm italic leading-relaxed text-[#4f4538]">
                     “{rec.claim.verbatim_quote}”
                   </p>
                 </div>
 
-                <div className="space-y-3 border-t border-[#0E141B]/8 pt-3">
-                  <p className="font-mono text-[11px] text-[#4D5768]">
+                <div className="space-y-3 border-t border-[#16130f]/8 pt-3">
+                  <p className="font-mono text-[11px] text-[#605547]">
                     {rec.conditions.model_name} · {rec.conditions.precision} ·{" "}
                     {rec.conditions.hardware_sku || "Hardware?"} · ISL/OSL{" "}
                     {rec.conditions.isl ?? "?"}/{rec.conditions.osl ?? "?"}

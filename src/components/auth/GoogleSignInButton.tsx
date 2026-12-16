@@ -59,7 +59,7 @@ export function GoogleSignInButton({
         onClick={() => {
           void handleClick();
         }}
-        className="w-full justify-center bg-[#F4F2ED]! text-[#0E141B]! hover:bg-white!"
+        className="w-full justify-center bg-[#F4F2ED]! text-[#16130f]! hover:bg-white!"
         leftIcon={
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path

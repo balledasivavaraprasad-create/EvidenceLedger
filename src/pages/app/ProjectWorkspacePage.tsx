@@ -72,7 +72,7 @@ export function ProjectWorkspacePage() {
     return (
       <div className="rounded-xl border border-[#B91C1C]/25 bg-white p-6">
         <p className="font-sans text-sm font-semibold text-[#991B1B]">Project not found</p>
-        <Link to="/app/projects" className="mt-2 inline-block font-sans text-xs text-[#2563EB] hover:underline">
+        <Link to="/app/projects" className="mt-2 inline-block font-sans text-xs text-[#ad4f20] hover:underline">
           ← Back to Projects
         </Link>
       </div>
@@ -85,7 +85,7 @@ export function ProjectWorkspacePage() {
     <div className="space-y-6">
       <Link
         to="/app/projects"
-        className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#3D4756] hover:text-[#0E141B]"
+        className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#4f4538] hover:text-[#16130f]"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         <span>All Projects</span>
@@ -93,11 +93,11 @@ export function ProjectWorkspacePage() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
+          <h1 className="font-sans text-2xl font-semibold tracking-[-0.025em] text-[#16130f]">
             {project.title}
           </h1>
           {project.description ? (
-            <p className="mt-1 font-sans text-sm text-[#4D5768]">{project.description}</p>
+            <p className="mt-1 font-sans text-sm text-[#605547]">{project.description}</p>
           ) : null}
         </div>
 
@@ -134,7 +134,7 @@ export function ProjectWorkspacePage() {
         </p>
       ) : null}
 
-      <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+      <div className="rounded-xl border border-[#16130f]/12 bg-white p-5">
         <FormField label="Active Research Question">
           {(a11y) => (
             <input
@@ -151,11 +151,11 @@ export function ProjectWorkspacePage() {
       <PicoEditorCard question={question} pico={pico} onChange={setPico} />
 
       <section className="space-y-3">
-        <h2 className="font-sans text-base font-semibold text-[#0E141B]">
+        <h2 className="font-sans text-base font-semibold text-[#16130f]">
           Project Synthesis Runs ({projectRuns.length})
         </h2>
         {projectRuns.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#0E141B]/20 bg-white p-6 text-center font-sans text-xs text-[#586375]">
+          <p className="rounded-xl border border-dashed border-[#16130f]/20 bg-white p-6 text-center font-sans text-xs text-[#6d6052]">
             No runs launched inside this project yet. Click <strong>Run Project Synthesis</strong>.
           </p>
         ) : (
@@ -163,16 +163,16 @@ export function ProjectWorkspacePage() {
             {projectRuns.map((run) => (
               <li
                 key={run._id}
-                className="flex items-center justify-between rounded-xl border border-[#0E141B]/12 bg-white px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-[#16130f]/12 bg-white px-4 py-3"
               >
                 <div>
                   <Link
                     to={`/app/research/${run._id}`}
-                    className="font-sans text-sm font-medium text-[#0E141B] hover:text-[#2563EB]"
+                    className="font-sans text-sm font-medium text-[#16130f] hover:text-[#ad4f20]"
                   >
                     {run.question}
                   </Link>
-                  <p className="font-mono text-[11px] text-[#586375]">
+                  <p className="font-mono text-[11px] text-[#6d6052]">
                     {run.evidence_record_ids.length} records ·{" "}
                     {new Date(run.created_at).toLocaleString()}
                   </p>

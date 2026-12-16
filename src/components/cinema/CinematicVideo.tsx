@@ -125,7 +125,7 @@ export function CinematicVideo({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#080B12]">
+    <div className="relative h-full w-full overflow-hidden bg-[#0c0b09]">
       {/* Immediate poster backdrop for instant LCP before video frame 0 paints */}
       {!isReady && (
         <img
@@ -158,7 +158,7 @@ export function CinematicVideo({
       {isBuffering && isReady && (
         <div
           aria-live="polite"
-          className="liquid-glass-pill pointer-events-none absolute top-24 right-6 z-20 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.1em] text-[#C7D0DE] uppercase"
+          className="liquid-glass-pill pointer-events-none absolute top-24 right-6 z-20 rounded-full px-3 py-1 font-mono text-[10px] tracking-[0.1em] text-[#d6cec5] uppercase"
         >
           Syncing frame…
         </div>

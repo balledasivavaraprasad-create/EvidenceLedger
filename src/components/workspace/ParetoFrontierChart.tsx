@@ -15,7 +15,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
 
   if (allPoints.length === 0) {
     return (
-      <div className="rounded-xl border border-[#0E141B]/12 bg-white p-6 text-center font-sans text-sm text-[#4D5768]">
+      <div className="rounded-xl border border-[#16130f]/12 bg-white p-6 text-center font-sans text-sm text-[#605547]">
         No matching measurement points found for the selected axes.
       </div>
     );
@@ -55,21 +55,21 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <div className="rounded-xl border border-[#0E141B]/12 bg-white p-4 lg:col-span-8">
+      <div className="rounded-xl border border-[#16130f]/12 bg-white p-4 lg:col-span-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-sans text-sm font-semibold text-[#0E141B]">
+            <h3 className="font-sans text-sm font-semibold text-[#16130f]">
               Condition-Checked Frontier ({frontier.x_metric} vs {frontier.y_metric})
             </h3>
-            <p className="font-mono text-[11px] text-[#586375]">
+            <p className="font-mono text-[11px] text-[#6d6052]">
               Reference: {frontier.reference_conditions.model_name} ·{" "}
               {frontier.reference_conditions.hardware_sku || "Hardware?"} ·{" "}
               {frontier.reference_conditions.precision}
             </p>
           </div>
           <div className="flex items-center gap-3 font-mono text-[11px]">
-            <span className="inline-flex items-center gap-1.5 text-[#1D4ED8]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-[#8c401a]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ad4f20]" aria-hidden="true" />
               Pareto ({frontier.compatible_points.length} compatible)
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#92400E]">
@@ -96,14 +96,14 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
                   y1={y}
                   x2={width - pad.right}
                   y2={y}
-                  stroke="#0E141B"
+                  stroke="#16130f"
                   strokeOpacity={0.08}
                 />
                 <text
                   x={pad.left - 8}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#64748B] font-mono text-[10px]"
+                  className="fill-[#81705d] font-mono text-[10px]"
                 >
                   {val.toFixed(0)}
                 </text>
@@ -117,7 +117,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             y1={pad.top}
             x2={pad.left}
             y2={pad.top + plotH}
-            stroke="#0E141B"
+            stroke="#16130f"
             strokeOpacity={0.25}
           />
           <line
@@ -125,7 +125,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             y1={pad.top + plotH}
             x2={width - pad.right}
             y2={pad.top + plotH}
-            stroke="#0E141B"
+            stroke="#16130f"
             strokeOpacity={0.25}
           />
 
@@ -134,7 +134,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             x={pad.left + plotW / 2}
             y={height - 10}
             textAnchor="middle"
-            className="fill-[#3D4756] font-mono text-[11px]"
+            className="fill-[#4f4538] font-mono text-[11px]"
           >
             {frontier.x_metric} (lower is faster → left)
           </text>
@@ -144,7 +144,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             <path
               d={frontierPath}
               fill="none"
-              stroke="#2563EB"
+              stroke="#ad4f20"
               strokeWidth="2.2"
               strokeLinejoin="round"
             />
@@ -158,9 +158,9 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             const fill = !pt.compatible
               ? "#FDE68A"
               : pt.on_frontier
-                ? "#2563EB"
-                : "#94A3B8";
-            const stroke = !pt.compatible ? "#B45309" : pt.on_frontier ? "#1E3A8A" : "#475569";
+                ? "#ad4f20"
+                : "#af9f8e";
+            const stroke = !pt.compatible ? "#B45309" : pt.on_frontier ? "#653016" : "#5f5243";
 
             return (
               <g key={`${pt.x_record_id}-${pt.y_record_id}`}>
@@ -169,7 +169,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
                   cy={cy}
                   r={isSelected ? 8.5 : 6.5}
                   fill={fill}
-                  stroke={isSelected ? "#0E141B" : stroke}
+                  stroke={isSelected ? "#16130f" : stroke}
                   strokeWidth={isSelected ? 2.5 : 1.5}
                   strokeDasharray={pt.compatible ? undefined : "2.5 2"}
                   className="cursor-pointer transition-all duration-150"
@@ -178,7 +178,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
                 <text
                   x={cx + 9}
                   y={cy + 3}
-                  className="pointer-events-none fill-[#0E141B] font-mono text-[10px]"
+                  className="pointer-events-none fill-[#16130f] font-mono text-[10px]"
                 >
                   {pt.label}
                 </text>
@@ -188,7 +188,7 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
         </svg>
 
         {/* Keyboard-accessible point buttons */}
-        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#0E141B]/8 pt-3">
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#16130f]/8 pt-3">
           {allPoints.map((pt) => {
             const isSelected = selectedPoint?.x_record_id === pt.x_record_id;
             return (
@@ -198,8 +198,8 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
                 onClick={() => setSelectedPoint(pt)}
                 className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                   isSelected
-                    ? "border-[#2563EB] bg-[#2563EB]/10 font-semibold text-[#1D4ED8]"
-                    : "border-[#0E141B]/12 bg-[#FAF9F5] text-[#3D4756] hover:border-[#2563EB]/40"
+                    ? "border-[#ad4f20] bg-[#ad4f20]/10 font-semibold text-[#8c401a]"
+                    : "border-[#16130f]/12 bg-[#FAF9F5] text-[#4f4538] hover:border-[#ad4f20]/40"
                 }`}
               >
                 {pt.label}
@@ -210,11 +210,11 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
       </div>
 
       {/* Selected Point Condition Inspector */}
-      <aside className="rounded-xl border border-[#0E141B]/12 bg-[#FAF9F5] p-4 lg:col-span-4">
+      <aside className="rounded-xl border border-[#16130f]/12 bg-[#FAF9F5] p-4 lg:col-span-4">
         {selectedPoint ? (
           <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
-              <h4 className="font-sans text-sm font-semibold text-[#0E141B]">
+              <h4 className="font-sans text-sm font-semibold text-[#16130f]">
                 {selectedPoint.label}
               </h4>
               {selectedPoint.compatible ? (
@@ -226,18 +226,18 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#0E141B]/10 bg-white p-3 font-mono text-xs tabular-nums">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#16130f]/10 bg-white p-3 font-mono text-xs tabular-nums">
               <div>
-                <p className="text-[10px] text-[#64748B]">{frontier.x_metric}</p>
-                <p className="text-base font-semibold text-[#0E141B]">{selectedPoint.x_value}</p>
+                <p className="text-[10px] text-[#81705d]">{frontier.x_metric}</p>
+                <p className="text-base font-semibold text-[#16130f]">{selectedPoint.x_value}</p>
               </div>
               <div>
-                <p className="text-[10px] text-[#64748B]">{frontier.y_metric}</p>
-                <p className="text-base font-semibold text-[#0E141B]">{selectedPoint.y_value}</p>
+                <p className="text-[10px] text-[#81705d]">{frontier.y_metric}</p>
+                <p className="text-base font-semibold text-[#16130f]">{selectedPoint.y_value}</p>
               </div>
             </div>
 
-            <div className="space-y-1 font-mono text-[11px] text-[#4D5768]">
+            <div className="space-y-1 font-mono text-[11px] text-[#605547]">
               <p>Model: {selectedPoint.conditions.model_name}</p>
               <p>Hardware: {selectedPoint.conditions.hardware_sku || "Undisclosed"}</p>
               <p>Precision: {selectedPoint.conditions.precision}</p>
@@ -267,8 +267,8 @@ export function ParetoFrontierChart({ frontier }: ParetoFrontierChartProps) {
             )}
 
             {selectedPoint.undisclosed_warnings.length > 0 ? (
-              <div className="space-y-1 rounded-lg border border-[#0E141B]/12 bg-white p-2.5 font-sans text-[11px] text-[#586375]">
-                <p className="font-semibold text-[#0E141B]">Disclosure Warnings</p>
+              <div className="space-y-1 rounded-lg border border-[#16130f]/12 bg-white p-2.5 font-sans text-[11px] text-[#6d6052]">
+                <p className="font-semibold text-[#16130f]">Disclosure Warnings</p>
                 {selectedPoint.undisclosed_warnings.map((w, idx) => (
                   <p key={idx}>• {w}</p>
                 ))}

@@ -14,17 +14,17 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#0E141B] text-[#F4F2ED] hover:bg-[#1D2838] border border-transparent shadow-xs focus-visible:outline-[#2563EB]",
+    "bg-[#16130f] text-[#F4F2ED] hover:bg-[#2c261f] border border-transparent shadow-xs focus-visible:outline-[#ad4f20]",
   cobalt:
-    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] border border-transparent shadow-xs focus-visible:outline-[#60A5FA]",
+    "bg-[#ad4f20] text-white hover:bg-[#8c401a] border border-transparent shadow-xs focus-visible:outline-[#e28d63]",
   secondary:
-    "bg-[#F9F7F1] text-[#0E141B] hover:bg-[#EFECE4] border border-[#0E141B]/18 focus-visible:outline-[#2563EB]",
+    "bg-[#F9F7F1] text-[#16130f] hover:bg-[#EFECE4] border border-[#16130f]/18 focus-visible:outline-[#ad4f20]",
   ghost:
-    "bg-transparent text-[#3D4756] hover:bg-[#0E141B]/6 hover:text-[#0E141B] border border-transparent focus-visible:outline-[#2563EB]",
+    "bg-transparent text-[#4f4538] hover:bg-[#16130f]/6 hover:text-[#16130f] border border-transparent focus-visible:outline-[#ad4f20]",
   danger:
     "bg-[#991B1B] text-white hover:bg-[#7F1D1D] border border-transparent focus-visible:outline-[#EF4444]",
   obsidian:
-    "bg-[#F4F2ED] text-[#080B12] hover:bg-[#60A5FA] hover:text-[#080B12] border border-transparent focus-visible:outline-[#60A5FA]",
+    "bg-[#F4F2ED] text-[#0c0b09] hover:bg-[#e28d63] hover:text-[#0c0b09] border border-transparent focus-visible:outline-[#e28d63]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

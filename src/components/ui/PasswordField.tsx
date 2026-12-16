@@ -45,8 +45,8 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
               aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
               className={`absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 ${
                 isObsidian
-                  ? "text-[#A7B1C2] hover:bg-white/10 hover:text-white focus-visible:outline-[#60A5FA]"
-                  : "text-[#4D5768] hover:bg-[#0E141B]/6 hover:text-[#0E141B] focus-visible:outline-[#2563EB]"
+                  ? "text-[#bbaea0] hover:bg-white/10 hover:text-white focus-visible:outline-[#e28d63]"
+                  : "text-[#605547] hover:bg-[#16130f]/6 hover:text-[#16130f] focus-visible:outline-[#ad4f20]"
               }`}
             >
               {visible ? (

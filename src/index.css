@@ -6,34 +6,34 @@
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-obsidian: #080B12;
-  --color-obsidian-elevated: #101624;
-  --color-blueprint: #0D131F;
+  --color-obsidian: #0c0b09;
+  --color-obsidian-elevated: #191512;
+  --color-blueprint: #15120f;
   --color-paper: #EFECE6;
   --color-paper-elevated: #F7F5F0;
-  --color-alabaster: #F7F8FA;
+  --color-alabaster: #f9f8f6;
 
-  --color-cobalt: #2563EB;
-  --color-cobalt-bright: #3B82F6;
+  --color-cobalt: #ad4f20;
+  --color-cobalt-bright: #d9672e;
   --color-jade: #10B981;
   --color-amber: #F59E0B;
 }
 
 :root {
-  --bg-obsidian: #080B12;
-  --bg-obsidian-surface: #101624;
-  --bg-blueprint: #0D131F;
+  --bg-obsidian: #0c0b09;
+  --bg-obsidian-surface: #191512;
+  --bg-blueprint: #15120f;
   --bg-paper: #EFECE6;
   --bg-paper-surface: #F7F5F0;
-  --bg-alabaster: #F7F8FA;
+  --bg-alabaster: #f9f8f6;
 
-  --ink-light: #F6F7F9;
-  --ink-light-muted: #CBD5E1;
-  --ink-dark: #0E141B;
-  --ink-dark-muted: #475569;
+  --ink-light: #f8f7f5;
+  --ink-light-muted: #dad3cb;
+  --ink-dark: #16130f;
+  --ink-dark-muted: #5f5243;
 
-  --accent-cobalt: #2563EB;
-  --accent-cobalt-glow: #60A5FA;
+  --accent-cobalt: #ad4f20;
+  --accent-cobalt-glow: #e28d63;
   --accent-jade: #0E8A61;
   --accent-amber: #C26A0A;
 
@@ -88,12 +88,12 @@
 
 .stroke-display-light {
   color: transparent;
-  -webkit-text-stroke: 1.15px rgba(246, 247, 249, 0.85);
+  -webkit-text-stroke: 1.15px rgba(248,247,245, 0.85);
 }
 
 .stroke-display-dark {
   color: transparent;
-  -webkit-text-stroke: 1.15px rgba(14, 20, 27, 0.78);
+  -webkit-text-stroke: 1.15px rgba(22,19,15, 0.78);
 }
 
 /* Rich Matte-Refractive Apple Frosted Glass — GPU-cached 60fps blur with deep matte opacity */
@@ -116,11 +116,11 @@
     rgba(255, 255, 255, 0.84) 100%
   );
   box-shadow:
-    0 32px 68px -20px rgba(14, 20, 27, 0.24),
-    0 4px 12px rgba(14, 20, 27, 0.08),
+    0 32px 68px -20px rgba(22,19,15, 0.24),
+    0 4px 12px rgba(22,19,15, 0.08),
     inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
     inset 0 -1px 1px rgba(255, 255, 255, 0.55);
-  color: #0E141B;
+  color: #16130f;
 }
 
 /* Frosted smoky obsidian glass — rich matte diffusion over stone & brass architecture */
@@ -128,15 +128,15 @@
   border: 1px solid rgba(255, 255, 255, 0.26);
   background: linear-gradient(
     138deg,
-    rgba(28, 35, 48, 0.74) 0%,
-    rgba(13, 18, 28, 0.80) 52%,
-    rgba(22, 28, 40, 0.72) 100%
+    rgba(39,34,28, 0.74) 0%,
+    rgba(20,17,14, 0.80) 52%,
+    rgba(31,27,22, 0.72) 100%
   );
   box-shadow:
     0 34px 76px -18px rgba(0, 0, 0, 0.62),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
     inset 0 0 36px rgba(255, 255, 255, 0.09);
-  color: #F6F7F9;
+  color: #f8f7f5;
 }
 
 /* Deeply frosted graphite glass tuned for crisp contrast next to paper desk in Scene 05 */
@@ -144,15 +144,15 @@
   border: 1px solid rgba(255, 255, 255, 0.26);
   background: linear-gradient(
     144deg,
-    rgba(20, 25, 36, 0.82) 0%,
-    rgba(10, 14, 22, 0.88) 52%,
-    rgba(16, 21, 32, 0.80) 100%
+    rgba(28,24,20, 0.82) 0%,
+    rgba(16,13,11, 0.88) 52%,
+    rgba(24,20,17, 0.80) 100%
   );
   box-shadow:
     0 32px 72px -18px rgba(0, 0, 0, 0.68),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
     inset 0 0 30px rgba(255, 255, 255, 0.07);
-  color: #F6F7F9;
+  color: #f8f7f5;
 }
 
 .liquid-glass-light-vellum::before,
@@ -181,8 +181,8 @@
   border: 1px solid rgba(255, 255, 255, 0.26);
   background: linear-gradient(
     140deg,
-    rgba(22, 28, 40, 0.78) 0%,
-    rgba(10, 14, 22, 0.84) 100%
+    rgba(31,27,22, 0.78) 0%,
+    rgba(16,13,11, 0.84) 100%
   );
   box-shadow:
     0 14px 36px -10px rgba(0, 0, 0, 0.52),
@@ -198,19 +198,19 @@
   .liquid-glass-sheer-dark,
   .liquid-glass-deep-obsidian,
   .liquid-glass-pill {
-    background: rgba(12, 16, 26, 0.92);
+    background: rgba(18,16,13, 0.92);
   }
 }
 
 @media (prefers-contrast: more) {
   .liquid-glass-light-vellum {
     background: rgba(255, 255, 255, 0.96);
-    border-color: rgba(14, 20, 27, 0.55);
+    border-color: rgba(22,19,15, 0.55);
   }
   .liquid-glass-sheer-dark,
   .liquid-glass-deep-obsidian,
   .liquid-glass-pill {
-    background: rgba(8, 11, 18, 0.95);
+    background: rgba(12,11,9, 0.95);
     border-color: rgba(255, 255, 255, 0.48);
   }
 }
@@ -276,19 +276,19 @@ dialog.menu-takeover {
 }
 
 dialog.menu-takeover::backdrop {
-  background-color: rgba(8, 11, 18, 0.78);
+  background-color: rgba(12,11,9, 0.78);
 }
 
 /* Native Workspace Modals (light & dark themes) with clean containment */
 dialog.el-modal {
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(14, 20, 27, 0.14);
+  border: 1px solid rgba(22,19,15, 0.14);
   border-radius: 14px;
   background-color: var(--bg-paper-surface);
   color: var(--ink-dark);
   overscroll-behavior: contain;
-  box-shadow: 0 28px 64px -20px rgba(8, 11, 18, 0.35);
+  box-shadow: 0 28px 64px -20px rgba(12,11,9, 0.35);
   max-width: min(92vw, 44rem);
   width: 100%;
   opacity: 1;
@@ -305,7 +305,7 @@ dialog.el-modal[data-surface="obsidian"] {
 }
 
 dialog.el-modal::backdrop {
-  background-color: rgba(8, 11, 18, 0.62);
+  background-color: rgba(12,11,9, 0.62);
   backdrop-filter: blur(6px);
 }
 
@@ -326,15 +326,15 @@ dialog.el-modal::backdrop {
 .el-paper-grid {
   background-color: var(--bg-paper);
   background-image:
-    linear-gradient(to right, rgba(14, 20, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(14, 20, 27, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(22,19,15, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22,19,15, 0.045) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .el-obsidian-grid {
   background-color: var(--bg-obsidian);
   background-image:
-    radial-gradient(circle at 72% 18%, rgba(37, 99, 235, 0.14), transparent 52%),
+    radial-gradient(circle at 72% 18%, rgba(173,79,32, 0.14), transparent 52%),
     linear-gradient(to right, rgba(244, 242, 237, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(244, 242, 237, 0.04) 1px, transparent 1px);
   background-size: auto, 48px 48px, 48px 48px;

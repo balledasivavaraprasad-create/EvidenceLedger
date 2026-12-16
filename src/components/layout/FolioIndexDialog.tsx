@@ -89,11 +89,11 @@ export function FolioIndexDialog({
           className="flex items-center justify-between border-b border-white/12 pb-5"
         >
           <div className="flex items-center gap-3">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#3B82F6]" aria-hidden="true" />
+            <span className="inline-block h-2 w-2 rounded-full bg-[#d9672e]" aria-hidden="true" />
             <span className="font-serif text-xl tracking-tight text-[#F4F2ED]">
               EvidenceLedger
             </span>
-            <span className="hidden font-mono text-xs tracking-[0.14em] text-[#9AA5B8] uppercase sm:inline">
+            <span className="hidden font-mono text-xs tracking-[0.14em] text-[#b1a291] uppercase sm:inline">
               / Chapters 01–08
             </span>
           </div>
@@ -102,7 +102,7 @@ export function FolioIndexDialog({
             type="button"
             onClick={onClose}
             aria-label="Close chapter menu"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 font-mono text-xs tracking-[0.12em] text-[#F4F2ED] uppercase transition-colors hover:border-[#60A5FA] hover:bg-white/10"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/18 bg-white/5 px-4 font-mono text-xs tracking-[0.12em] text-[#F4F2ED] uppercase transition-colors hover:border-[#e28d63] hover:bg-white/10"
           >
             <span>Close</span>
             <X className="h-4 w-4" aria-hidden="true" />
@@ -123,13 +123,13 @@ export function FolioIndexDialog({
                     onSelectChapter(chapter);
                   }}
                   aria-current={isCurrent ? "location" : undefined}
-                  className="group relative flex min-h-[84px] items-center justify-between gap-4 border-b border-white/10 py-4 transition-colors hover:border-[#3B82F6]/65"
+                  className="group relative flex min-h-[84px] items-center justify-between gap-4 border-b border-white/10 py-4 transition-colors hover:border-[#d9672e]/65"
                 >
                   <div className="flex items-baseline gap-5 sm:gap-7">
                     <span
                       className={`font-serif text-4xl leading-none font-normal transition-all duration-300 sm:text-5xl ${
                         isCurrent
-                          ? "text-[#60A5FA]"
+                          ? "text-[#e28d63]"
                           : "stroke-display-light group-hover:text-[#F4F2ED]"
                       }`}
                     >
@@ -142,19 +142,19 @@ export function FolioIndexDialog({
                           {chapter.title}
                         </span>
                         {isCurrent && (
-                          <span className="rounded-full border border-[#3B82F6]/45 bg-[#2563EB]/20 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#60A5FA] uppercase">
+                          <span className="rounded-full border border-[#d9672e]/45 bg-[#ad4f20]/20 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#e28d63] uppercase">
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="max-w-md font-sans text-xs leading-relaxed text-[#9AA5B8] sm:text-sm">
+                      <p className="max-w-md font-sans text-xs leading-relaxed text-[#b1a291] sm:text-sm">
                         {chapter.summary}
                       </p>
                     </div>
                   </div>
 
                   <ArrowUpRight
-                    className="h-5 w-5 shrink-0 text-[#9AA5B8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#60A5FA]"
+                    className="h-5 w-5 shrink-0 text-[#b1a291] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#e28d63]"
                     aria-hidden="true"
                   />
                 </a>
@@ -163,14 +163,14 @@ export function FolioIndexDialog({
           </div>
         </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 font-mono text-xs text-[#9AA5B8]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 font-mono text-xs text-[#b1a291]">
           <span>Research you can trace. Results you can compare.</span>
           <div className="flex flex-wrap items-center gap-3">
             {isAuthenticated ? (
               <Link
                 to="/app"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F2ED] px-4 py-2 font-sans text-xs font-semibold text-[#080B12] hover:bg-[#60A5FA]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F2ED] px-4 py-2 font-sans text-xs font-semibold text-[#0c0b09] hover:bg-[#e28d63]"
               >
                 Open Workspace
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,14 +180,14 @@ export function FolioIndexDialog({
                 <Link
                   to="/auth/sign-in"
                   onClick={onClose}
-                  className="rounded-full border border-white/18 px-3.5 py-2 font-sans text-xs font-medium text-[#E5E2DA] hover:border-[#60A5FA] hover:text-white"
+                  className="rounded-full border border-white/18 px-3.5 py-2 font-sans text-xs font-medium text-[#E5E2DA] hover:border-[#e28d63] hover:text-white"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/auth/sign-up"
                   onClick={onClose}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-[#3B82F6]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ad4f20] px-4 py-2 font-sans text-xs font-semibold text-white hover:bg-[#d9672e]"
                 >
                   Create Account
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

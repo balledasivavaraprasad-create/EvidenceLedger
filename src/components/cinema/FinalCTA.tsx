@@ -53,7 +53,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
       id="invitation"
       ref={sectionRef}
       aria-labelledby="invitation-heading"
-      className="relative overflow-hidden bg-[#080B12] py-24 text-[#F4F2ED] sm:py-32"
+      className="relative overflow-hidden bg-[#0c0b09] py-24 text-[#F4F2ED] sm:py-32"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-18">
         <img
@@ -66,7 +66,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(8,11,18,0.96) 0%, rgba(8,11,18,0.72) 50%, rgba(8,11,18,0.98) 100%)",
+              "linear-gradient(180deg, rgba(12,11,9,0.96) 0%, rgba(12,11,9,0.72) 50%, rgba(12,11,9,0.98) 100%)",
           }}
         />
       </div>
@@ -74,7 +74,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
       <div className="folio-container relative z-10 space-y-14">
         <div className="flex flex-col items-start justify-between gap-10 border-t border-white/14 pt-12 lg:flex-row lg:items-end">
           <div className="space-y-4">
-            <span className="block font-mono text-xs tracking-[0.14em] text-[#60A5FA] uppercase">
+            <span className="block font-mono text-xs tracking-[0.14em] text-[#e28d63] uppercase">
               08 · EvidenceLedger
             </span>
             <h2
@@ -83,7 +83,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
             >
               {CLOSING_CONTENT.brandLine}
             </h2>
-            <p className="max-w-xl font-sans text-base leading-relaxed text-[#D7DFEB] sm:text-lg">
+            <p className="max-w-xl font-sans text-base leading-relaxed text-[#e3ddd7] sm:text-lg">
               {CLOSING_CONTENT.supportingBrand}
             </p>
           </div>
@@ -93,7 +93,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
               ref={ctaRef}
               type="button"
               onClick={onExploreLedger}
-              className="group inline-flex min-h-[54px] items-center gap-3 rounded-full bg-[#2563EB] px-7 font-sans text-sm font-semibold text-[#F4F2ED] transition-colors hover:bg-[#3B82F6]"
+              className="group inline-flex min-h-[54px] items-center gap-3 rounded-full bg-[#ad4f20] px-7 font-sans text-sm font-semibold text-[#F4F2ED] transition-colors hover:bg-[#d9672e]"
             >
               <span>{isAuthenticated ? "Open Research Workspace" : CLOSING_CONTENT.primaryCta}</span>
               <ArrowRight
@@ -105,7 +105,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
             <button
               type="button"
               onClick={onDiscoverHow}
-              className="liquid-glass-pill inline-flex min-h-[54px] items-center gap-2 rounded-full px-5 font-mono text-xs tracking-[0.08em] text-[#F4F2ED] uppercase transition-colors hover:border-[#60A5FA]"
+              className="liquid-glass-pill inline-flex min-h-[54px] items-center gap-2 rounded-full px-5 font-mono text-xs tracking-[0.08em] text-[#F4F2ED] uppercase transition-colors hover:border-[#e28d63]"
             >
               <span>{CLOSING_CONTENT.secondaryCta}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
             {!isAuthenticated ? (
               <Link
                 to="/auth/sign-in"
-                className="inline-flex min-h-[54px] items-center px-3 font-sans text-sm font-medium text-[#D7DFEB] underline-offset-4 hover:text-white hover:underline"
+                className="inline-flex min-h-[54px] items-center px-3 font-sans text-sm font-medium text-[#e3ddd7] underline-offset-4 hover:text-white hover:underline"
               >
                 Already registered? Sign in →
               </Link>
@@ -122,7 +122,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
           </div>
         </div>
 
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-xs text-[#9AA5B8]">
+        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 font-mono text-xs text-[#b1a291]">
           <span>EvidenceLedger — LLM Inference Efficiency</span>
           <span>
             Master sequence: {VIDEO_MEDIA_CONFIG.durationSec.toFixed(0)}s · All benchmark examples labelled illustrative

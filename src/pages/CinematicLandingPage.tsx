@@ -121,8 +121,8 @@ function EvidenceArtwork() {
           <div className="sheet-diagram" aria-hidden="true">
             <svg viewBox="0 0 320 48" fill="none" preserveAspectRatio="none">
               <path d="M10 30H106L126 12H204L224 30H310" stroke="#bdc9c0" strokeWidth="1.5" />
-              <path data-trace-line d={active === 0 ? "M10 30H106" : active === 1 ? "M106 30L126 12H204" : "M204 12L224 30H310"} pathLength="1" strokeDasharray="1" stroke="#3157df" strokeWidth="2.5" />
-              {[10, 106, 204, 310].map((x, i) => <circle key={x} cx={x} cy={i === 2 ? 12 : 30} r={i === [0, 2, 3][active] ? 4.5 : 3} fill={i === [0, 2, 3][active] ? "#3157df" : "#81968a"} />)}
+              <path data-trace-line d={active === 0 ? "M10 30H106" : active === 1 ? "M106 30L126 12H204" : "M204 12L224 30H310"} pathLength="1" strokeDasharray="1" stroke="#a1491d" strokeWidth="2.5" />
+              {[10, 106, 204, 310].map((x, i) => <circle key={x} cx={x} cy={i === 2 ? 12 : 30} r={i === [0, 2, 3][active] ? 4.5 : 3} fill={i === [0, 2, 3][active] ? "#a1491d" : "#81968a"} />)}
             </svg>
           </div>
         </div>
@@ -147,9 +147,14 @@ export function CinematicLandingPage() {
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro.from("[data-hero-line]", { y: 18, opacity: 0.65, duration: 0.65, stagger: 0.09, clearProps: "transform,opacity" }, 0)
         .from(".folio-art", { y: 16, scale: 0.985, opacity: 0.7, duration: 0.8, clearProps: "transform,opacity" }, 0.08);
-      gsap.to(".folio-art .art-orbit-one", {
-        rotate: 18, ease: "none",
-        scrollTrigger: { trigger: ".folio-hero", start: "top top", end: "bottom top", scrub: 0.6 },
+      const specimenTurn = gsap.timeline({
+        scrollTrigger: { trigger: ".folio-hero", start: "top top", end: "bottom top", scrub: 0.55 },
+      });
+      specimenTurn.to(".specimen-object", { rotate: 35, yPercent: 14, scale: 1.13, ease: "none" }, 0)
+        .to(".specimen-scale", { rotate: -24, ease: "none" }, 0);
+      gsap.fromTo(".process-rule", { scaleX: 0 }, {
+        scaleX: 1, ease: "none",
+        scrollTrigger: { trigger: ".folio-step-list", start: "top 90%", end: "bottom 48%", scrub: true },
       });
       gsap.utils.toArray<HTMLElement>("[data-story-step]").forEach((el) => {
         gsap.from(el, {
@@ -162,6 +167,25 @@ export function CinematicLandingPage() {
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true },
       });
     });
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+      const stage = root.current?.querySelector<HTMLElement>(".specimen-stage");
+      const tilt = stage?.querySelector<HTMLElement>(".specimen-tilt");
+      if (!stage || !tilt) return;
+      const pitch = gsap.quickTo(tilt, "rotationX", { duration: 0.65, ease: "power3.out" });
+      const yaw = gsap.quickTo(tilt, "rotationY", { duration: 0.65, ease: "power3.out" });
+      const track = (event: PointerEvent) => {
+        const bounds = stage.getBoundingClientRect();
+        pitch((0.5 - (event.clientY - bounds.top) / bounds.height) * 18);
+        yaw(((event.clientX - bounds.left) / bounds.width - 0.5) * 22);
+      };
+      const settle = () => { pitch(0); yaw(0); };
+      stage.addEventListener("pointermove", track);
+      stage.addEventListener("pointerleave", settle);
+      return () => {
+        stage.removeEventListener("pointermove", track);
+        stage.removeEventListener("pointerleave", settle);
+      };
+    });
     return () => media.revert();
   }, { scope: root });
 
@@ -173,7 +197,7 @@ export function CinematicLandingPage() {
       <main id="main-content">
         <section className="folio-hero">
           <div className="folio-hero-copy">
-            <p className="folio-kicker" data-hero-line><span className="folio-kicker-line" /> Scientific research, grounded in evidence</p>
+            <p className="folio-kicker" data-hero-line><span className="folio-kicker-line" /> Scientific literature &amp; evidence</p>
             <h1 data-hero-line>Follow the evidence.<br /><em>Find the answer.</em></h1>
             <p className="folio-hero-description" data-hero-line>Explore scientific literature, trace findings to their sources, and compare results in context.</p>
             <div className="folio-hero-actions" data-hero-line>
@@ -184,7 +208,10 @@ export function CinematicLandingPage() {
             </div>
             <p className="folio-access-note">Portfolio staging · Access is limited to approved researchers.</p>
           </div>
-          <EvidenceArtwork />
+          <div className="specimen-stage" aria-hidden="true">
+            <div className="specimen-scale" />
+            <div className="specimen-tilt"><img className="specimen-object" src="/images/folio-sculpture.webp" alt="" width="1024" height="1024" fetchPriority="high" /></div>
+          </div>
         </section>
 
         <section className="folio-process" id="how-it-works" aria-labelledby="process-heading">
@@ -194,6 +221,7 @@ export function CinematicLandingPage() {
             <p>Follow a transparent path from a research question to the evidence behind each finding.</p>
           </div>
           <div className="folio-step-list">
+            <span className="process-rule" aria-hidden="true" />
             {STEPS.map((step) => <article key={step.number} className="folio-step" data-story-step>
               <span className="step-number">{step.number}</span>
               <h3>{step.title}</h3>
@@ -210,12 +238,14 @@ export function CinematicLandingPage() {
               <p>Read the passage, inspect the measurement, and see the conditions that shape the result. EvidenceLedger keeps limitations visible throughout.</p>
               <a className="folio-text-link" href="#comparability">Explore an example comparison <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
+            <div className="source-exhibit"><EvidenceArtwork />
             <div className="evidence-reference" data-story-step>
               <span className="reference-caption">Example source</span>
               <h3>Fast Inference from Transformers via Speculative Decoding</h3>
               <p>Leviathan, Kalman &amp; Matias · 2023</p>
               <a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noreferrer">Read the paper <ArrowUpRight size={16} aria-hidden="true" /></a>
               <span className="reference-rule" aria-hidden="true" />
+            </div>
             </div>
           </div>
         </section>

@@ -41,7 +41,7 @@ export function TwoFactorPage() {
           </div>
           <Link
             to="/auth/sign-in"
-            className="inline-flex w-full items-center justify-center rounded-lg bg-[#F4F2ED] px-4 py-3 font-sans text-sm font-medium text-[#080B12] transition-colors hover:bg-[#60A5FA]"
+            className="inline-flex w-full items-center justify-center rounded-lg bg-[#F4F2ED] px-4 py-3 font-sans text-sm font-medium text-[#0c0b09] transition-colors hover:bg-[#e28d63]"
           >
             Return to Sign In
           </Link>
@@ -94,7 +94,7 @@ export function TwoFactorPage() {
           Lost both authenticator and recovery codes?{" "}
           <Link
             to="/auth/recover-account"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#e28d63] underline-offset-4 hover:underline"
           >
             Start account recovery
           </Link>
@@ -132,7 +132,7 @@ export function TwoFactorPage() {
               setCode("");
               setError(null);
             }}
-            className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#60A5FA] hover:text-[#93C5FD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+            className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#e28d63] hover:text-[#ecb499] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e28d63]"
           >
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
@@ -140,7 +140,7 @@ export function TwoFactorPage() {
             </span>
           </button>
 
-          <Link to="/auth/sign-in" className="font-sans text-xs text-[#9BA6B6] hover:text-white">
+          <Link to="/auth/sign-in" className="font-sans text-xs text-[#b1a394] hover:text-white">
             Cancel sign-in
           </Link>
         </div>

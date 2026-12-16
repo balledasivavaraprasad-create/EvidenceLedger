@@ -9,12 +9,12 @@ export type BadgeTone =
   | "obsidian";
 
 const TONE_MAP: Record<BadgeTone, string> = {
-  neutral: "border-[#0E141B]/14 bg-[#F1EFE9] text-[#3B4656]",
-  cobalt: "border-[#2563EB]/25 bg-[#2563EB]/10 text-[#1D4ED8]",
+  neutral: "border-[#16130f]/14 bg-[#F1EFE9] text-[#4e4337]",
+  cobalt: "border-[#ad4f20]/25 bg-[#ad4f20]/10 text-[#8c401a]",
   jade: "border-[#1B7F5C]/25 bg-[#1B7F5C]/10 text-[#146448]",
   amber: "border-[#B45309]/25 bg-[#B45309]/10 text-[#92400E]",
   crimson: "border-[#B91C1C]/25 bg-[#B91C1C]/10 text-[#991B1B]",
-  obsidian: "border-[#F4F2ED]/20 bg-[#141A26] text-[#D8DCE3]",
+  obsidian: "border-[#F4F2ED]/20 bg-[#1d1915] text-[#e1dbd5]",
 };
 
 export interface StatusBadgeProps {

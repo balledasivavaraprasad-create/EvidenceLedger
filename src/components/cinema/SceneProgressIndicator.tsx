@@ -27,7 +27,7 @@ export function SceneProgressIndicator({
         className={`pointer-events-auto relative flex flex-col items-center gap-2.5 rounded-full border px-2 py-3 ${
           isDark
             ? "border-white/18 text-[#F4F2ED]"
-            : "border-[#0E141B]/16 bg-[#EFECE6]/92 text-[#0E141B] shadow-sm backdrop-blur-md"
+            : "border-[#16130f]/16 bg-[#EFECE6]/92 text-[#16130f] shadow-sm backdrop-blur-md"
         }`}
       >
         {isDark && (
@@ -43,11 +43,11 @@ export function SceneProgressIndicator({
         <div
           aria-hidden="true"
           className={`relative z-10 h-12 w-[2px] overflow-hidden rounded-full ${
-            isDark ? "bg-white/14" : "bg-[#0E141B]/14"
+            isDark ? "bg-white/14" : "bg-[#16130f]/14"
           }`}
         >
           <div
-            className="h-full w-full origin-top rounded-full bg-[#3B82F6]"
+            className="h-full w-full origin-top rounded-full bg-[#d9672e]"
             style={{
               transform: isPastFilm
                 ? "scaleY(1)"
@@ -73,11 +73,11 @@ export function SceneProgressIndicator({
                   className={`block rounded-full transition-all duration-300 ${
                     isCurrent
                       ? isDark
-                        ? "h-2.5 w-2.5 bg-[#60A5FA] ring-4 ring-[#60A5FA]/20"
-                        : "h-2.5 w-2.5 bg-[#2563EB] ring-4 ring-[#2563EB]/20"
+                        ? "h-2.5 w-2.5 bg-[#e28d63] ring-4 ring-[#e28d63]/20"
+                        : "h-2.5 w-2.5 bg-[#ad4f20] ring-4 ring-[#ad4f20]/20"
                       : isDark
                         ? "h-1.5 w-1.5 bg-white/30 group-hover:scale-125 group-hover:bg-white/80"
-                        : "h-1.5 w-1.5 bg-[#0E141B]/25 group-hover:scale-125 group-hover:bg-[#0E141B]/80"
+                        : "h-1.5 w-1.5 bg-[#16130f]/25 group-hover:scale-125 group-hover:bg-[#16130f]/80"
                   }`}
                 />
               </button>

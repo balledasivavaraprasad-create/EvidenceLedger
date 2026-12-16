@@ -87,9 +87,9 @@ export function useLuminanceClauses(
 
           gsap.fromTo(
             clauses,
-            { color: "#7C8796", opacity: 0.72 },
+            { color: "#918476", opacity: 0.72 },
             {
-              color: "#0E141B",
+              color: "#16130f",
               opacity: 1,
               stagger: 0.14,
               ease: "none",

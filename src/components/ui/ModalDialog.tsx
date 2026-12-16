@@ -63,7 +63,7 @@ export function ModalDialog({
     >
       <div
         className={`flex items-start justify-between gap-4 border-b px-6 py-4 ${
-          isObsidian ? "border-white/10" : "border-[#0E141B]/10"
+          isObsidian ? "border-white/10" : "border-[#16130f]/10"
         }`}
       >
         <div>
@@ -73,7 +73,7 @@ export function ModalDialog({
           {subtitle ? (
             <p
               className={`mt-0.5 font-sans text-xs ${
-                isObsidian ? "text-[#9BA6B6]" : "text-[#586375]"
+                isObsidian ? "text-[#b1a394]" : "text-[#6d6052]"
               }`}
             >
               {subtitle}
@@ -86,8 +86,8 @@ export function ModalDialog({
           aria-label="Close modal"
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isObsidian
-              ? "text-[#A7B1C2] hover:bg-white/10 hover:text-white focus-visible:outline-[#60A5FA]"
-              : "text-[#4D5768] hover:bg-[#0E141B]/8 hover:text-[#0E141B] focus-visible:outline-[#2563EB]"
+              ? "text-[#bbaea0] hover:bg-white/10 hover:text-white focus-visible:outline-[#e28d63]"
+              : "text-[#605547] hover:bg-[#16130f]/8 hover:text-[#16130f] focus-visible:outline-[#ad4f20]"
           }`}
         >
           <X className="h-4 w-4" aria-hidden="true" />

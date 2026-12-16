@@ -39,12 +39,12 @@ export function FormField({
         <label
           htmlFor={id}
           className={`block font-sans text-xs font-medium tracking-wide ${
-            isObsidian ? "text-[#E5E2DA]" : "text-[#0E141B]"
+            isObsidian ? "text-[#E5E2DA]" : "text-[#16130f]"
           }`}
         >
           {label}
           {required ? (
-            <span className={isObsidian ? "ml-0.5 text-[#60A5FA]" : "ml-0.5 text-[#2563EB]"}>*</span>
+            <span className={isObsidian ? "ml-0.5 text-[#e28d63]" : "ml-0.5 text-[#ad4f20]"}>*</span>
           ) : null}
         </label>
         {labelExtra}
@@ -69,7 +69,7 @@ export function FormField({
       {hint ? (
         <p
           id={hintId}
-          className={`font-sans text-xs ${isObsidian ? "text-[#9BA6B6]" : "text-[#586375]"}`}
+          className={`font-sans text-xs ${isObsidian ? "text-[#b1a394]" : "text-[#6d6052]"}`}
         >
           {hint}
         </p>
@@ -80,11 +80,11 @@ export function FormField({
 
 export function inputClassName(tone: "light" | "obsidian" = "light", hasError = false): string {
   if (tone === "obsidian") {
-    return `w-full rounded-lg border px-3.5 py-2.5 font-sans text-sm text-[#F4F2ED] placeholder:text-[#7E8999] bg-[#0B0F18]/85 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] ${
-      hasError ? "border-[#EF4444]" : "border-[#F4F2ED]/16 hover:border-[#F4F2ED]/28 focus:border-[#60A5FA]"
+    return `w-full rounded-lg border px-3.5 py-2.5 font-sans text-sm text-[#F4F2ED] placeholder:text-[#938677] bg-[#110f0c]/85 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e28d63] ${
+      hasError ? "border-[#EF4444]" : "border-[#F4F2ED]/16 hover:border-[#F4F2ED]/28 focus:border-[#e28d63]"
     }`;
   }
-  return `w-full rounded-lg border px-3.5 py-2.5 font-sans text-sm text-[#0E141B] placeholder:text-[#7D8796] bg-[#FFFFFF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
-    hasError ? "border-[#B91C1C]" : "border-[#0E141B]/18 hover:border-[#0E141B]/32 focus:border-[#2563EB]"
+  return `w-full rounded-lg border px-3.5 py-2.5 font-sans text-sm text-[#16130f] placeholder:text-[#918476] bg-[#FFFFFF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ad4f20] ${
+    hasError ? "border-[#B91C1C]" : "border-[#16130f]/18 hover:border-[#16130f]/32 focus:border-[#ad4f20]"
   }`;
 }

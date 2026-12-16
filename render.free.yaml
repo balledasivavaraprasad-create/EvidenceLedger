@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: evidenceledger-backend-free
+    name: evidenceledger-api
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
-    region: oregon
+    region: singapore
     healthCheckPath: /api/v1/health/ready
     envVars:
       - key: APP_ENV

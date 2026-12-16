@@ -33,9 +33,9 @@ export function useRevealHeading(
 
           gsap.fromTo(
             headingRef.current,
-            { autoAlpha: 0, y: 20 },
+            { opacity: 0.88, y: 14 },
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: DURATION.editorial,
               ease: EASE.out,

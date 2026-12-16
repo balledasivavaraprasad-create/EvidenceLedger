@@ -199,15 +199,15 @@ export const ILLUSTRATIVE_PARETO_POINTS: ParetoPoint[] = [
 
 export const VERIFICATION_BOUNDARIES = {
   verifies: [
-    "Exact numerical fidelity between extracted metrics and original source tables, figures, or captions.",
-    "Complete capture of disclosed experimental conditions (model, precision, hardware, ISL/OSL, batching).",
-    "Explicit flagging of undisclosed parameters instead of assuming or interpolating missing setup details.",
-    "Transparent automated parsing logs paired with structured human review history.",
+    "Extracted metrics are checked against their source tables, figures or captions when available.",
+    "Disclosed conditions such as model, precision, hardware, sequence length and batching are recorded.",
+    "Missing parameters are flagged so readers can see where context is incomplete.",
+    "Extraction and review records make it easier to inspect how findings were captured.",
   ],
   boundaries: [
-    "Does not automatically re-execute proprietary cluster benchmarks to certify author truthfulness.",
-    "Does not treat structured records, schema checks, or hashes as proof of theoretical soundness.",
-    "Does not rank incompatible execution regimes together on a single synthetic leaderboard.",
-    "All demonstration metrics on this landing page are explicitly illustrative until live curated datasets load.",
+    "We do not independently reproduce every benchmark or certify the authors’ measurements.",
+    "A structured record alone cannot establish whether a research claim is correct.",
+    "Results from incompatible experimental setups should not be ranked together.",
+    "The interactive comparison on this page uses illustrative data.",
   ],
 } as const;

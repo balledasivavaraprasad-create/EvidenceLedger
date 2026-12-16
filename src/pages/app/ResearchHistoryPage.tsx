@@ -116,7 +116,7 @@ export function ResearchHistoryPage() {
       {/* PICO Synthesis Runs */}
       <section className="space-y-3">
         <h2 className="font-sans text-base font-semibold text-[#0E141B]">
-          PICO Research Synthesis Runs ({filteredRuns.length})
+          Research runs ({filteredRuns.length})
         </h2>
         {runsQuery.isLoading ? (
           <div className="space-y-3">

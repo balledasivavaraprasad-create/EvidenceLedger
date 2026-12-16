@@ -114,9 +114,9 @@ export function SignUpPage() {
 
   return (
     <AuthShell
-      eyebrow="Researcher Onboarding · Step 01"
-      title="Create your ledger account."
-      subtitle="Register with a verified research identity, unique @handle, and TOTP multi-factor security before accessing paper workspaces."
+      eyebrow="Researcher access"
+      title="Create your account."
+      subtitle="Create an account to organize research and trace findings to their sources. You will verify your email before accessing the workspace."
       footer={
         <p>
           Already registered?{" "}
@@ -302,7 +302,7 @@ export function SignUpPage() {
           </div>
 
           <PasswordField
-            label="Re-enter password"
+            label="Confirm password"
             required
             tone="obsidian"
             autoComplete="new-password"

@@ -150,14 +150,13 @@ export function EvidenceOverviewPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
-              Comparability Engine
+              Evidence comparison
             </p>
             <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
-              Evidence &amp; Condition-Gated Pareto Frontier
+              Compare evidence
             </h1>
             <p className="mt-1 font-sans text-sm text-[#4D5768]">
-              Select extracted records to verify hardware, precision, and workload envelope matching
-              before plotting comparisons.
+              Select evidence records to compare their hardware, precision and workload conditions.
             </p>
           </div>
         </div>
@@ -334,8 +333,8 @@ export function EvidenceOverviewPage() {
       <section id="watchlists" className="space-y-4 border-t border-[#0E141B]/12 pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#B45309] uppercase">
-              Continuous Monitoring
+            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#92400E] uppercase">
+              Paper monitoring
             </p>
             <h2 className="mt-1 font-sans text-xl font-semibold text-[#0E141B]">
               Watchlists &amp; Retraction Alerts

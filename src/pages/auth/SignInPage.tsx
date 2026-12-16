@@ -99,7 +99,7 @@ export function SignInPage() {
     <AuthShell
       eyebrow="Researcher Access"
       title="Sign in to EvidenceLedger."
-      subtitle="Access your paper collections, PICO syntheses, condition-gated comparisons, and retraction watchlists."
+      subtitle="Access your research projects, review evidence and monitor the papers you follow."
       footer={
         <p>
           New to EvidenceLedger?{" "}

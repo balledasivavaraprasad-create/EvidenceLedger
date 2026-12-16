@@ -17,8 +17,8 @@ const SPINE_STAGES: SpineStage[] = [
     title: "Research Claim",
     metricTag: "Span & Unit",
     summary:
-      "Extracts concrete performance assertions (e.g., decode throughput, TPOT, VRAM) without extrapolating unstated claims.",
-    guarantee: "Unaltered claim phrasing mapped directly to its paper paragraph.",
+      "Review the performance claim as it appears in the source, including the context needed to interpret it.",
+    guarantee: "Source passages remain available for inspection.",
   },
   {
     id: "measurement",
@@ -26,8 +26,8 @@ const SPINE_STAGES: SpineStage[] = [
     title: "Reported Metric",
     metricTag: "Exact Value",
     summary:
-      "Locks numerator, denominator, percentiles (p50/p99), and speedup baselines verbatim to prevent unit drift.",
-    guarantee: "Zero ungrounded interpolation; numeric tokens verified against source spans.",
+      "Inspect reported values, units, percentiles and baselines together.",
+    guarantee: "Check extracted values against available source spans.",
   },
   {
     id: "conditions",
@@ -35,8 +35,8 @@ const SPINE_STAGES: SpineStage[] = [
     title: "System Conditions",
     metricTag: "Hardware & Context",
     summary:
-      "Captures GPU SKU, tensor parallelism, quantization format, batch size, and input/output sequence lengths (ISL/OSL).",
-    guarantee: "Comparability gates prevent mixing mismatched batch sizes or FP8 vs FP16 runs.",
+      "Review disclosed hardware, precision, batch size and sequence lengths.",
+    guarantee: "Differences in conditions are flagged for comparison.",
   },
   {
     id: "source",
@@ -44,8 +44,8 @@ const SPINE_STAGES: SpineStage[] = [
     title: "Source Anchor",
     metricTag: "DOI / arXiv",
     summary:
-      "Pins every evidence record to canonical Crossref, arXiv, or OpenAlex identifiers plus section/table coordinates.",
-    guarantee: "Inspectable end-to-end lineage inside the Paper Detail & Evidence Inspector.",
+      "Follow the paper identifier and available section or table location.",
+    guarantee: "Inspect source details on the paper page.",
   },
   {
     id: "audit",
@@ -53,8 +53,8 @@ const SPINE_STAGES: SpineStage[] = [
     title: "Retraction Watch",
     metricTag: "Continuous",
     summary:
-      "Continuously screens Retraction Watch and Crossref notices before permitting cross-paper comparisons or rankings.",
-    guarantee: "Flagged or incomplete conditions are automatically fenced from synthesis.",
+      "Review available retraction notices for the papers you follow.",
+    guarantee: "Watchlists help you follow changes to paper status.",
   },
 ];
 
@@ -81,14 +81,14 @@ export function EvidenceSpineDiagram() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#2563EB] uppercase">
-            Verification Lineage Architecture
+            Evidence guide
           </p>
           <h2 className="mt-0.5 font-sans text-sm font-semibold tracking-[-0.01em] text-[#0E141B] sm:text-base">
-            How EvidenceLedger preserves scientific comparability
+            How to read an evidence record
           </h2>
         </div>
         <span className="rounded-full border border-[#0E141B]/12 bg-[#F6F4EF] px-2.5 py-1 font-mono text-[10px] text-[#4A5568]">
-          Stage {activeStage.code} / 05 · Interactive trace
+          Step {activeStage.code} / 05
         </span>
       </div>
 
@@ -159,7 +159,6 @@ export function EvidenceSpineDiagram() {
               key={stage.id}
               type="button"
               aria-pressed={isSelected}
-              onMouseEnter={() => setActiveIndex(idx)}
               onClick={() => setActiveIndex(idx)}
               className={`group rounded-xl border px-3 py-2.5 text-left transition-all duration-200 ${
                 isSelected
@@ -189,7 +188,7 @@ export function EvidenceSpineDiagram() {
       <div className="mt-4 flex flex-col gap-2 rounded-xl border border-[#0E141B]/10 bg-[#F6F4EF]/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-sans text-xs leading-relaxed text-[#2D3748]">{activeStage.summary}</p>
         <span className="shrink-0 font-mono text-[11px] font-medium text-[#1B7F5C]">
-          ✓ {activeStage.guarantee}
+          {activeStage.guarantee}
         </span>
       </div>
     </section>

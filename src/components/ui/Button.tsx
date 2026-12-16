@@ -50,6 +50,7 @@ export function Button({
   return (
     <button
       type={type}
+      data-variant={variant}
       disabled={isDisabled}
       aria-busy={loading || undefined}
       className={`inline-flex items-center justify-center font-sans font-medium tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}

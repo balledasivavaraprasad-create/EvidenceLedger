@@ -15,26 +15,27 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { LedgerMark } from "@/components/ui/LedgerMark";
 import { watchlistsApi } from "@/lib/api/comparability";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useInteractiveCards, usePageEntrance } from "@/motion/workspaceMotion";
 
 const NAV_ITEMS = [
-  { to: "/app", label: "Dashboard", icon: Compass, end: true },
-  { to: "/app/search", label: "Search & Discover", icon: Search },
+  { to: "/app", label: "Overview", icon: Compass, end: true },
+  { to: "/app/search", label: "Discover literature", icon: Search },
   { to: "/app/projects", label: "Projects", icon: FolderKanban },
-  { to: "/app/evidence", label: "Evidence & Compare", icon: GitCompare },
-  { to: "/app/history", label: "Research History", icon: History },
-  { to: "/app/memory", label: "Memory & Continuity", icon: Brain },
+  { to: "/app/evidence", label: "Evidence & comparisons", icon: GitCompare },
+  { to: "/app/history", label: "Research history", icon: History },
+  { to: "/app/memory", label: "Personal memory", icon: Brain },
 ];
 
 const ACCOUNT_ITEMS = [
   { to: "/app/profile", label: "Profile", icon: User },
-  { to: "/app/settings", label: "Account Settings", icon: Settings, end: true },
-  { to: "/app/settings/security", label: "Security & 2FA", icon: Shield },
+  { to: "/app/settings", label: "Account settings", icon: Settings, end: true },
+  { to: "/app/settings/security", label: "Security", icon: Shield },
 ];
 
 export function AppShellLayout() {
@@ -43,6 +44,45 @@ export function AppShellLayout() {
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const drawer = drawerRef.current;
+    drawer?.querySelector<HTMLButtonElement>('[aria-label="Close workspace navigation"]')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !drawer) return;
+      const focusable = Array.from(drawer.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"))
+        .filter((element) => element.getClientRects().length > 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (desktop.matches) setMobileNavOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onResize);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [mobileNavOpen]);
 
   usePageEntrance(contentRef, location.pathname);
   useInteractiveCards(contentRef, location.pathname);
@@ -83,22 +123,11 @@ export function AppShellLayout() {
             onClick={() => setMobileNavOpen(false)}
             className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-white transition-colors hover:text-[#93C5FD]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#60A5FA]/35 bg-[#121A28] shadow-inner transition-transform duration-200 group-hover:scale-105">
-              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path
-                  d="M3 13.5C6.5 13.5 6.8 4.5 10.5 4.5C12.5 4.5 13.5 7 15 7"
-                  stroke="#60A5FA"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-                <circle cx="3" cy="13.5" r="1.6" fill="#34D399" />
-                <circle cx="15" cy="7" r="1.6" fill="#F4F2ED" />
-              </svg>
-            </span>
+            <LedgerMark className="workspace-brand-mark" />
             <span className="flex flex-col leading-none">
               <span>EvidenceLedger</span>
               <span className="mt-1 font-mono text-[9px] tracking-[0.16em] text-[#7E8CA0] uppercase">
-                Folio Console
+                Research workspace
               </span>
             </span>
           </Link>
@@ -114,7 +143,7 @@ export function AppShellLayout() {
 
         <nav aria-label="Primary research navigation" className="space-y-1">
           <p className="px-2.5 pb-1 font-mono text-[10px] tracking-[0.14em] text-[#7E8A9C] uppercase">
-            Ledger Workspace
+            Workspace
           </p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -127,7 +156,7 @@ export function AppShellLayout() {
                 className={({ isActive }) =>
                   `group relative flex items-center gap-3 rounded-lg px-3 py-2.5 font-sans text-xs font-medium transition-all duration-200 ${
                     isActive
-                      ? "border border-[#60A5FA]/35 bg-[#2563EB]/90 text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.6)]"
+                      ? "workspace-nav-active border text-white"
                       : "border border-transparent text-[#C8D0DC] hover:translate-x-0.5 hover:bg-white/[0.06] hover:text-white"
                   }`
                 }
@@ -169,7 +198,7 @@ export function AppShellLayout() {
                 className={({ isActive }) =>
                   `group relative flex items-center gap-3 rounded-lg px-3 py-2.5 font-sans text-xs font-medium transition-all duration-200 ${
                     isActive
-                      ? "border border-[#60A5FA]/35 bg-[#2563EB]/90 text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.6)]"
+                      ? "workspace-nav-active border text-white"
                       : "border border-transparent text-[#C8D0DC] hover:translate-x-0.5 hover:bg-white/[0.06] hover:text-white"
                   }`
                 }
@@ -236,7 +265,7 @@ export function AppShellLayout() {
   );
 
   return (
-    <div className="el-paper-grid flex min-h-dvh text-[#0E141B]">
+    <div className="el-app el-paper-grid flex min-h-dvh text-[#0E141B]">
       <a href="#workspace-main" className="skip-link visually-hidden">
         Skip to research workspace
       </a>
@@ -258,8 +287,11 @@ export function AppShellLayout() {
             onClick={() => setMobileNavOpen(false)}
           />
           <aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
             aria-label="Mobile workspace navigation"
-            className="relative z-10 h-full w-72 max-w-[85vw] bg-[#080B12] shadow-2xl"
+            className="workspace-drawer relative z-10 h-full w-72 max-w-[85vw] bg-[#080B12] shadow-2xl"
           >
             {navContent}
           </aside>
@@ -309,7 +341,7 @@ export function AppShellLayout() {
                 to="/"
                 className="hidden rounded-full border border-[#0E141B]/14 bg-white px-3 py-1.5 font-sans text-xs font-medium text-[#3D4756] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0E141B]/30 hover:text-[#0E141B] sm:inline-flex"
               >
-                Public Folio
+                Home
               </Link>
 
               <Link

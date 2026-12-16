@@ -429,9 +429,9 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
 
     await page.goto("/app");
     await page
-      .getByLabel(/Ask a verifiable LLM inference efficiency question/i)
+      .getByLabel(/Research question/i)
       .fill("Speculative decoding latency on H100");
-    await page.getByRole("button", { name: /Run Synthesis/i }).click();
+    await page.getByRole("button", { name: /Start research/i }).click();
 
     await expect(page.getByText(/FP8 median TPOT reaches 11.4 ms\/token/i)).toBeVisible();
 
@@ -446,21 +446,18 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await assertZeroCriticalA11y(page);
   });
 
-  test("scrolls cinematic film canvas smoothly and signs up -> verifies -> enters workspace", async ({
+  test("explores the evidence specimen and signs up, verifies and enters the workspace", async ({
     page,
   }) => {
     await installApiMocks(page, { signedIn: false });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    const canvas = page.locator("#cinematic-film canvas");
-    await expect(canvas).toBeVisible();
-
-    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
-    await page.waitForFunction(() => {
-      const val = getComputedStyle(document.documentElement).getPropertyValue("--el-film-progress");
-      return Number.parseFloat(val || "0") > 0.05;
-    });
+    await expect(page.getByRole("heading", { name: /Follow the evidence/i })).toBeVisible();
+    await page.getByRole("button", { name: "Source", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /Leviathan et al/i })).toBeVisible();
+    await page.getByRole("link", { name: /See how it works/i }).click();
+    await expect(page.getByRole("heading", { name: /From question to source/i })).toBeInViewport();
 
     await page.goto("/auth/sign-up");
     await page.getByLabel(/First name/i).fill("Elena");
@@ -468,7 +465,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByLabel(/Email address/i).fill(SAMPLE_USER.email);
     await page.getByLabel(/Unique handle/i).fill(SAMPLE_USER.username);
     await page.getByLabel(/^Password/i).fill("ResearchPass2026");
-    await page.getByLabel(/^Re-enter password/i).fill("ResearchPass2026");
+    await page.getByLabel(/^Confirm password/i).fill("ResearchPass2026");
     await page.getByRole("button", { name: /Create Account & Continue/i }).click();
 
     await expect(page.getByRole("heading", { name: /Verify your email address/i })).toBeVisible();

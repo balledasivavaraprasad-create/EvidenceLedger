@@ -132,7 +132,7 @@ describe("Authentication & recovery flows", () => {
     );
 
     await user.type(screen.getByLabelText(/^Password/i, { selector: "input" }), "CompilerPass!2026");
-    const confirmInput = screen.getByLabelText(/^Re-enter password/i, { selector: "input" });
+    const confirmInput = screen.getByLabelText(/^Confirm password/i, { selector: "input" });
     await user.type(confirmInput, "MismatchPass!1");
     await user.tab();
     await waitFor(() => expect(screen.getByText(/Passwords do not match/i)).toBeInTheDocument());

@@ -35,23 +35,23 @@ export function ComparabilitySection() {
         <div className="grid grid-cols-1 items-end gap-8 border-b border-[#0E141B]/12 pb-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="block font-mono text-xs tracking-[0.14em] text-[#2563EB] uppercase">
-              06 · Interactive Results Experience
+              Interactive comparison
             </span>
             <h2
               id="comparability-heading"
               ref={headingRef}
               className="font-sans text-[clamp(1.9rem,3.8vw,3.15rem)] leading-[1.08] font-semibold tracking-[-0.03em]"
             >
-              Compare runs only within matching execution envelopes.
+              Compare results under the same conditions.
             </h2>
           </div>
 
           <div className="space-y-3 lg:col-span-5">
             <p className="font-sans text-sm leading-relaxed text-[#4A5568] sm:text-base">
-              Instead of forcing incompatible benchmarks into one synthetic leaderboard, EvidenceLedger plots condition-matched Pareto frontiers and explicitly walls off mismatched batch policies.
+              Explore the trade-off between latency and throughput. Results with different batch policies are identified so they can be interpreted in context.
             </p>
             <div className="inline-block border border-[#0E141B]/18 bg-white px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-[#4A5568] uppercase">
-              Illustrative benchmark data · Not measured paper figures
+              Illustrative data · Not measurements from papers
             </div>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function ComparabilitySection() {
                   : "border-[#0E141B]/18 bg-white text-[#0E141B]/80 hover:border-[#2563EB]"
               }`}
             >
-              Short Chat (ISL 512 / OSL 128)
+              Short chat · 512 input / 128 output
             </button>
             <button
               type="button"
@@ -81,7 +81,7 @@ export function ComparabilitySection() {
                   : "border-[#0E141B]/18 bg-white text-[#0E141B]/80 hover:border-[#2563EB]"
               }`}
             >
-              Long Context (ISL 16384 / OSL 512)
+              Long context · 16,384 input / 512 output
             </button>
           </div>
 
@@ -98,7 +98,7 @@ export function ComparabilitySection() {
                     : "border-[#0E141B]/16 bg-white text-[#4A5568] hover:border-[#2563EB]"
                 }`}
               >
-                {prec === "all" ? "All Dtypes" : prec}
+                {prec === "all" ? "All precisions" : prec}
               </button>
             ))}
           </div>
@@ -118,13 +118,13 @@ export function ComparabilitySection() {
           <div className="flex flex-col justify-between gap-6 border-t border-[#0E141B]/12 pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
             <div className="space-y-4">
               <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.12em] text-[#4A5568] uppercase">
-                <span>Selected Specimen</span>
+                <span>Selected example</span>
                 <span
                   className={
                     selectedPoint.compatible ? "text-[#0C6F4E]" : "text-[#9A5104]"
                   }
                 >
-                  {selectedPoint.compatible ? "Envelope matched" : "Regime mismatch"}
+                  {selectedPoint.compatible ? "Conditions matched" : "Different conditions"}
                 </span>
               </div>
 
@@ -132,7 +132,7 @@ export function ComparabilitySection() {
 
               <dl className="grid grid-cols-2 gap-4 border-y border-[#0E141B]/12 py-4 font-mono text-xs">
                 <div>
-                  <dt className="text-[#4A5568]">Decode TPOT</dt>
+                  <dt className="text-[#4A5568]">Decode time / token</dt>
                   <dd className="tabular-nums mt-1 text-base font-medium text-[#0E141B]">
                     {selectedCoord.tpotMs} ms/tok
                   </dd>
@@ -144,13 +144,13 @@ export function ComparabilitySection() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4A5568]">TTFT Delay</dt>
+                  <dt className="text-[#4A5568]">Time to first token</dt>
                   <dd className="tabular-nums mt-1 text-sm text-[#0E141B]">
                     {selectedCoord.ttftMs} ms
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#4A5568]">Batch Policy</dt>
+                  <dt className="text-[#4A5568]">Batch policy</dt>
                   <dd className="mt-1 text-sm text-[#0E141B]">{selectedPoint.batchPolicy}</dd>
                 </div>
               </dl>
@@ -165,7 +165,7 @@ export function ComparabilitySection() {
             {/* Direct clickable run index */}
             <div className="space-y-1.5">
               <span className="block font-mono text-[10px] tracking-[0.12em] text-[#4A5568] uppercase">
-                Inspect Run Directly
+                Select an example
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {ILLUSTRATIVE_PARETO_POINTS.map((pt) => (
@@ -195,7 +195,7 @@ export function ComparabilitySection() {
               <tr>
                 <th>Run</th>
                 <th>Precision</th>
-                <th>Batch Policy</th>
+                <th>Batch policy</th>
                 <th>TPOT ms/tok</th>
                 <th>Throughput tok/s/GPU</th>
               </tr>

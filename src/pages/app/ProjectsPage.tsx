@@ -90,8 +90,7 @@ export function ProjectsPage() {
             Create your first research project
           </h2>
           <p className="mx-auto mt-1 max-w-md font-sans text-xs text-[#586375]">
-            Group related inference efficiency studies, refine PICO parameters, and compare metrics
-            under consistent hardware envelopes.
+            Group related studies, refine your research question and compare results under consistent hardware conditions.
           </p>
           <div className="mt-4">
             <Button type="button" variant="primary" size="md" onClick={() => setCreateOpen(true)}>
@@ -140,7 +139,7 @@ export function ProjectsPage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         title="New Research Project"
-        subtitle="Scoped privately to your authenticated EvidenceLedger account."
+        subtitle="This project is private to your account."
       >
         <form
           onSubmit={(e) => {

@@ -95,7 +95,7 @@ export function DashboardPage() {
     },
     onError: (err) => {
       setRunError(
-        err instanceof ApiClientError ? err.detail : "Could not launch research run cleanly.",
+        err instanceof ApiClientError ? err.detail : "Could not start research. Please try again.",
       );
     },
   });
@@ -135,7 +135,7 @@ export function DashboardPage() {
       {/* Band 1: Obsidian Editorial Command Console */}
       <section
         data-motion="rise"
-        className="el-obsidian-grid relative overflow-hidden rounded-3xl border border-[#0E141B]/20 bg-[#080B12] p-6 text-[#F6F4EF] shadow-[0_24px_60px_-25px_rgba(8,11,18,0.45)] sm:p-8"
+        className="workspace-intro relative overflow-hidden p-6 sm:p-8"
       >
         <div
           aria-hidden="true"
@@ -146,18 +146,17 @@ export function DashboardPage() {
           className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-[#1B7F5C]/12 blur-3xl"
         />
 
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div className="workspace-intro-heading relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.15em] text-[#93C5FD] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA]" aria-hidden="true" />
-              <span>Research Console · @{user?.username ?? "researcher"}</span>
+              <span>Research workspace</span>
             </p>
             <h1 className="mt-2 font-sans text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
               Good to see you, {user?.first_name || "Researcher"}.
             </h1>
             <p className="mt-2 font-sans text-sm leading-relaxed text-[#B4C0D0]">
-              Query verified experimental evidence, decompose research questions with editable PICO,
-              or resolve canonical papers by DOI / arXiv ID.
+              Ask a question, review the supporting literature, or find a paper by its identifier.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -166,26 +165,26 @@ export function DashboardPage() {
               className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 font-sans text-xs font-medium text-[#F6F4EF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#60A5FA]/50 hover:bg-white/[0.11]"
             >
               <Search className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
-              <span>Explore Papers</span>
+              <span>Explore papers</span>
             </Link>
             <Link
               to="/app/projects"
               className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#F6F4EF] px-4 font-sans text-xs font-semibold text-[#080B12] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New Project</span>
+              <span>New project</span>
             </Link>
           </div>
         </div>
 
         {/* Frosted Dark-Glass Question Composer */}
-        <div className="relative mt-6 rounded-2xl border border-white/14 bg-white/[0.045] p-5 backdrop-blur-md sm:p-6">
+        <div className="workspace-composer relative mt-6">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               setRunError(null);
               if (question.trim().length < 5) {
-                setRunError("Enter at least 5 characters to launch a tracked research synthesis.");
+                setRunError("Enter at least 5 characters to start research.");
                 return;
               }
               startRunMutation.mutate();
@@ -196,7 +195,7 @@ export function DashboardPage() {
               htmlFor="dashboard-question"
               className="block font-sans text-xs font-semibold tracking-wider text-[#E2E8F0] uppercase"
             >
-              Ask a verifiable LLM inference efficiency question
+              Research question
             </label>
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
@@ -219,7 +218,7 @@ export function DashboardPage() {
                 leftIcon={<Play className="h-4 w-4" />}
                 className="min-h-[46px] px-5 shadow-[0_10px_28px_-8px_rgba(37,99,235,0.75)]"
               >
-                Run Synthesis
+                Start research
               </Button>
             </div>
 
@@ -227,7 +226,7 @@ export function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#94A3B8] uppercase">
                 <Sparkles className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
-                <span>Starter query templates:</span>
+                <span>Example questions</span>
               </span>
               {STARTER_QUERY_TEMPLATES.map((tpl) => (
                 <button
@@ -258,6 +257,7 @@ export function DashboardPage() {
                     <button
                       key={prof}
                       type="button"
+                      aria-pressed={executionProfile === prof}
                       onClick={() => setExecutionProfile(prof)}
                       className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                         executionProfile === prof
@@ -265,7 +265,7 @@ export function DashboardPage() {
                           : "text-[#CBD5E1] hover:text-white"
                       }`}
                     >
-                      {prof === "quick" ? "Quick Research" : "Deep Research"}
+                      {prof === "quick" ? "Quick review" : "Deep review"}
                     </button>
                   ))}
                 </div>
@@ -274,11 +274,11 @@ export function DashboardPage() {
                   onClick={() => setShowPico((prev) => !prev)}
                   className="font-mono text-xs font-medium text-[#93C5FD] transition-colors hover:text-white hover:underline"
                 >
-                  {showPico ? "Hide PICO breakdown editor −" : "Inspect & edit PICO structure +"}
+                  {showPico ? "Hide question details" : "Edit question details"}
                 </button>
               </div>
               <span className="font-mono text-[11px] text-[#94A3B8]">
-                Grounded strictly to persisted MongoDB evidence records
+                Sources and limitations appear with your results.
               </span>
             </div>
 
@@ -301,7 +301,7 @@ export function DashboardPage() {
 
       {/* Band 3: Kinetic Telemetry Metrics */}
       <section
-        aria-label="Workspace telemetry counters"
+        aria-label="Workspace overview"
         className="grid grid-cols-1 gap-5 md:grid-cols-3"
       >
         {/* Projects Metric Card */}
@@ -451,10 +451,10 @@ export function DashboardPage() {
         <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#0E141B]">
-              Recent Research Syntheses
+              Recent research runs
             </h2>
             <Link to="/app/history" className="font-sans text-xs font-medium text-[#2563EB] hover:underline">
-              All runs →
+              View all runs →
             </Link>
           </div>
 
@@ -489,17 +489,17 @@ export function DashboardPage() {
                 <circle cx="128" cy="36" r="4" fill="#0E141B" data-filament-node="true" />
               </svg>
               <p className="font-sans text-sm font-semibold text-[#0E141B]">
-                No research runs launched yet
+                No research runs yet
               </p>
               <p className="mt-1 max-w-sm font-sans text-xs leading-relaxed text-[#586375]">
-                Enter a research question above to run a streamed PICO-verified synthesis.
+                Start a research question above to review findings and their supporting sources.
               </p>
               <button
                 type="button"
                 onClick={() => applyTemplate(STARTER_QUERY_TEMPLATES[0].question)}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#2563EB]/8 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white"
               >
-                <span>Load starter question</span>
+                <span>Use an example question</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -552,7 +552,7 @@ export function DashboardPage() {
         <div className="space-y-4 lg:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#0E141B]">
-              Resolve &amp; Ingest Paper
+              Find a paper
             </h2>
             <FileSearch className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
           </div>
@@ -598,13 +598,13 @@ export function DashboardPage() {
               loading={resolvePaperMutation.isPending}
               className="w-full"
             >
-              Resolve Canonical Metadata
+              Find paper
             </Button>
 
             {/* Quick-Load Public arXiv Specimens */}
             <div className="space-y-1.5 border-t border-[#0E141B]/8 pt-3">
               <p className="font-mono text-[10px] tracking-wider text-[#586375] uppercase">
-                Public arXiv quick-load:
+                Example arXiv papers
               </p>
               <div className="flex flex-wrap gap-2">
                 {CANONICAL_ARXIV_EXAMPLES.map((ex) => (
@@ -624,8 +624,7 @@ export function DashboardPage() {
             </div>
 
             <p className="font-sans text-[11px] text-[#586375]">
-              Verifies Crossref / arXiv / OpenAlex identifiers and checks retraction notices
-              automatically.
+              Checks the identifier against scholarly records and looks for retraction notices.
             </p>
           </form>
         </div>

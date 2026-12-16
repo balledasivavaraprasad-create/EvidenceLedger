@@ -210,10 +210,10 @@ export function SearchDiscoveryPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
-            Federated Literature Discovery
+            Literature discovery
           </p>
           <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
-            Search Papers &amp; Condition-Scoped Evidence
+            Search papers and evidence
           </h1>
         </div>
         <Button
@@ -224,7 +224,7 @@ export function SearchDiscoveryPage() {
           loading={launchRunMutation.isPending}
           onClick={() => launchRunMutation.mutate()}
         >
-          Synthesize Query
+          Start research
         </Button>
       </div>
 

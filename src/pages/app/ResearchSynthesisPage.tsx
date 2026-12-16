@@ -240,7 +240,7 @@ export function ResearchSynthesisPage() {
           {isActive ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#2563EB]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              <span>Executing pipeline…</span>
+              <span>Research in progress…</span>
             </span>
           ) : null}
         </div>

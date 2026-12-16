@@ -103,7 +103,8 @@ class Settings(BaseSettings):
     memory_max_retrieved_items: int = Field(default=5, ge=1, le=20)
     memory_max_context_tokens: int = Field(default=450, ge=100, le=2000)
     memory_default_ttl_days: int = Field(default=180, ge=1, le=3650)
-    memory_provider_timeout_sec: float = Field(default=2.5, ge=0.2, le=15.0)
+    memory_provider_timeout_sec: float = Field(default=6.0, ge=0.2, le=15.0)
+    memory_write_timeout_sec: float = Field(default=10.0, ge=0.5, le=30.0)
 
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
@@ -150,11 +151,16 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
-        """Require explicit non-default JWT secret outside local dev/test."""
-        if self.app_env in ("staging", "production") and (
-            self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32
-        ):
-            raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+        """Require explicit non-default JWT secret & hardened flags outside local dev/test."""
+        if self.app_env in ("staging", "production"):
+            if self.jwt_secret_key.startswith("dev-only-insecure") or len(self.jwt_secret_key) < 32:
+                raise ValueError("Production/staging requires an explicit >=32 char jwt_secret_key")
+            if self.app_debug:
+                raise ValueError("app_debug must be False in staging/production")
+            if not self.cookie_secure:
+                raise ValueError("cookie_secure must be True in staging/production")
+            if not self.app_cors_origins:
+                raise ValueError("app_cors_origins must not be empty in staging/production")
         if self.enable_pinecone:
             required = {
                 "pinecone_api_key": self.pinecone_api_key,

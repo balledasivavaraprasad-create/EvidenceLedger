@@ -22,6 +22,7 @@ from app.core.db import MongoClientType, build_mongo_client, close_mongo_client
 from app.core.telemetry import TelemetryManager
 from app.ingestion.providers.base import AsyncRateLimiter
 from app.literature.adapters.provider_registry import LiteratureProviderRegistry
+from app.memory.provider import build_memory_provider
 from app.repositories.indexes import ensure_indexes
 from app.research.durable_worker import DurableResearchWorker
 
@@ -76,6 +77,9 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
             )
             await research_worker.start()
             app_instance.state.research_worker = research_worker
+            memory_provider = build_memory_provider(resolved_settings)
+            await memory_provider.warmup()
+            app_instance.state.memory_provider = memory_provider
         else:
             app_instance.state.mongo_client = None
             app_instance.state.research_worker = None

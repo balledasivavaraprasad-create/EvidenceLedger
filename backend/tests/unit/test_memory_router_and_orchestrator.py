@@ -91,6 +91,9 @@ class _StubMem0Provider:
             self.items.pop(mid, None)
         return True
 
+    async def warmup(self) -> bool:
+        return True
+
 
 def test_memory_router_labelled_evaluation_dataset() -> None:
     router = MemoryRouter()

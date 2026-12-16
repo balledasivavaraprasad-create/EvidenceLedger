@@ -168,6 +168,44 @@ async def test_mem0_provider_degrades_gracefully_on_backend_failure() -> None:
 
 
 @pytest.mark.asyncio
+async def test_mem0_provider_uses_v2_filters_and_top_k() -> None:
+    settings = Settings(
+        enable_memory=True,
+        enable_mem0=True,
+        gemini_api_key="synthetic-gemini-key",
+        pinecone_api_key="synthetic-pinecone-key",
+    )
+    provider = Mem0MemoryProvider(settings)
+    recorded_calls: list[dict[str, Any]] = []
+
+    class _FakeMem0Client:
+        def search(self, query: str, **kwargs: Any) -> dict[str, Any]:
+            recorded_calls.append({"query": query, **kwargs})
+            return {
+                "results": [
+                    {
+                        "id": "m0-1",
+                        "memory": "Prefer TPOT p50",
+                        "score": 0.91,
+                        "metadata": {
+                            "memory_id": "mem-1",
+                            "category": "personal_preferences",
+                            "owner_user_id": "user-1",
+                        },
+                    }
+                ]
+            }
+
+    provider._client = _FakeMem0Client()
+    hits = await provider.search_memories(user_id="user-1", query="preferred metric", limit=3)
+    assert len(hits) == 1
+    assert hits[0].memory_id == "mem-1"
+    assert recorded_calls[0]["filters"] == {"user_id": "user-1"}
+    assert recorded_calls[0]["top_k"] == 6
+    assert "user_id" not in recorded_calls[0]
+
+
+@pytest.mark.asyncio
 async def test_memory_repository_supersession_and_user_isolation() -> None:
     db = _FakeDB()
     repo = MemoryRepository(cast(Any, db))

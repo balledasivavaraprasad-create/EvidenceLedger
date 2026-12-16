@@ -284,6 +284,29 @@ def _set_session_cookies(
         samesite=settings.cookie_samesite,
         path="/",
     )
+    response.headers["X-CSRF-Token"] = csrf
+
+
+@router.get("/csrf")
+async def get_csrf_token(
+    request: Request,
+    response: Response,
+    settings: SettingsDep,
+) -> dict[str, str]:
+    """Return active double-submit CSRF token for cross-origin SPAs (cookie + header)."""
+    csrf = request.cookies.get("el_csrf") or generate_csrf_token()
+    if not request.cookies.get("el_csrf"):
+        response.set_cookie(
+            key="el_csrf",
+            value=csrf,
+            max_age=settings.jwt_refresh_ttl_days * 86400,
+            httponly=False,
+            secure=settings.cookie_secure,
+            samesite=settings.cookie_samesite,
+            path="/",
+        )
+    response.headers["X-CSRF-Token"] = csrf
+    return {"csrf_token": csrf}
 
 
 def _clear_session_cookies(response: Response, settings: SettingsDep) -> None:

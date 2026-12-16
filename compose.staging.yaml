@@ -1,0 +1,46 @@
+services:
+  mongodb:
+    ports: !override
+      - "127.0.0.1:27017:27017"
+    mem_limit: 1024m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  clamav:
+    ports: !override
+      - "127.0.0.1:3310:3310"
+    mem_limit: 1536m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    env_file:
+      - path: ./backend/.env.staging
+        required: false
+    environment:
+      APP_ENV: staging
+      APP_DEBUG: "false"
+      COOKIE_SECURE: "true"
+      MONGODB_URI: mongodb://mongodb:27017
+      ARTIFACT_STORAGE_DIR: /app/data/artifacts
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+    ports: !override
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    mem_limit: 1536m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

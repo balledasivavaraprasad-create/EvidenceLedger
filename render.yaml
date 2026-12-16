@@ -1,0 +1,103 @@
+services:
+  - type: web
+    name: evidenceledger-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: standard
+    region: oregon
+    healthCheckPath: /api/v1/health/ready
+    numInstances: 1
+    disk:
+      name: evidenceledger-artifacts
+      mountPath: /app/data/artifacts
+      sizeGB: 10
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: MONGODB_DB_NAME
+        value: evidenceledger_staging
+      - key: ARTIFACT_STORAGE_DIR
+        value: /app/data/artifacts
+      - key: MEM0_HISTORY_DB_PATH
+        value: /app/data/artifacts/mem0_history.db
+      - key: ENABLE_PINECONE
+        value: "true"
+      - key: PINECONE_DENSE_INDEX
+        value: evidenceledger-dense-v1
+      - key: PINECONE_SPARSE_INDEX
+        value: evidenceledger-sparse-v1
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIMENSION
+        value: "768"
+      - key: ENABLE_MEMORY
+        value: "true"
+      - key: ENABLE_MEM0
+        value: "true"
+      - key: MEM0_PINECONE_NAMESPACE
+        value: mem0-personal-memory-staging
+      - key: MEMORY_PROVIDER_TIMEOUT_SEC
+        value: "6.0"
+      - key: MEMORY_WRITE_TIMEOUT_SEC
+        value: "10.0"
+      - key: ENABLE_CLAMAV
+        value: "true"
+      - key: CLAMAV_HOST
+        value: evidenceledger-clamav
+      - key: CLAMAV_PORT
+        value: "3310"
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: APP_CORS_ORIGINS
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: OPENALEX_API_KEY
+        sync: false
+      - key: CROSSREF_MAILTO
+        sync: false
+      - key: UNPAYWALL_EMAIL
+        sync: false
+      - key: NCBI_TOOL_EMAIL
+        sync: false
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+
+  - type: pserv
+    name: evidenceledger-clamav
+    runtime: image
+    image:
+      url: docker.io/clamav/clamav-debian:latest
+    plan: standard
+    region: oregon
+    disk:
+      name: clamav-db
+      mountPath: /var/lib/clamav
+      sizeGB: 5

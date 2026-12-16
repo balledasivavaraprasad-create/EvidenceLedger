@@ -194,6 +194,23 @@ class MalwareScannerService:
                         audit_metadata={"threat": threat, "sha256": sha[:16]},
                     ),
                 )
+        elif getattr(self._settings, "require_clamav_for_uploads", False):
+            return MalwareScanResult(
+                clean=False,
+                scanner="builtin_signature",
+                threat_name="ClamAV-Unavailable-FailClosed",
+                file_sha256=sha,
+                detected_mime=detected_mime,
+                latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                decision=SecurityPolicyDecision(
+                    policy_id="scanner.clamav.required",
+                    stage="ingestion",
+                    action="block",
+                    reason_code="CLAMAV_UNAVAILABLE_FAIL_CLOSED",
+                    risk_level="high",
+                    audit_metadata={"sha256": sha[:16]},
+                ),
+            )
 
         res = MalwareScanResult(
             clean=True,

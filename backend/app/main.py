@@ -78,7 +78,8 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
             await research_worker.start()
             app_instance.state.research_worker = research_worker
             memory_provider = build_memory_provider(resolved_settings)
-            await memory_provider.warmup()
+            if not resolved_settings.memory_lazy_warmup:
+                await memory_provider.warmup()
             app_instance.state.memory_provider = memory_provider
         else:
             app_instance.state.mongo_client = None

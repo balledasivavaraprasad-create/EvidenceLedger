@@ -29,7 +29,7 @@ export function TwoFactorPage() {
       <AuthShell
         eyebrow="Two-Factor Challenge"
         title="Sign in first to verify 2FA."
-        subtitle="Two-factor challenges require an active password or OAuth verification step and expire quickly for security."
+        subtitle="Sign in with your password or Google first. Two-factor codes expire quickly."
       >
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-xl border border-[#F59E0B]/35 bg-[#78350F]/25 p-4">
@@ -86,7 +86,7 @@ export function TwoFactorPage() {
       title="Enter two-factor code."
       subtitle={
         pendingMfaChallenge.identifier
-          ? `Verifying login attempt for ${pendingMfaChallenge.identifier}. Sessions stay locked until verification completes.`
+          ? `Confirming sign-in for ${pendingMfaChallenge.identifier}. Your session stays locked until verified.`
           : "Enter the 6-digit code from your authenticator app or use one single-use recovery code."
       }
       footer={

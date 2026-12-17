@@ -163,7 +163,7 @@ export function OAuthCallbackPage() {
     <AuthShell
       eyebrow="Google OAuth · Final Step"
       title="Choose your unique @handle."
-      subtitle="Every researcher profile requires a unique normalized handle for project attribution and audit notes."
+      subtitle="Pick a @handle for your workspace and saved research runs."
     >
       <form
         noValidate

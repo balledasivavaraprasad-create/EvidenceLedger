@@ -93,7 +93,7 @@ export function VerifyEmailPage() {
       <AuthShell
         eyebrow="Researcher Onboarding · Verified"
         title="Email identity confirmed."
-        subtitle="Sign in with your password to continue into workspace setup and optional 2FA authenticator enrolment."
+        subtitle="Your email is confirmed. Sign in to open your research workspace."
       >
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-xl border border-[#10B981]/30 bg-[#064E3B]/25 p-4">
@@ -127,7 +127,7 @@ export function VerifyEmailPage() {
     <AuthShell
       eyebrow="Researcher Onboarding · Step 02"
       title="Verify your email address."
-      subtitle="Accounts remain pending until your verification token is confirmed. Never skip verification for active research access."
+      subtitle="Enter the verification token sent to your inbox to activate your account."
       footer={
         <p>
           Already verified?{" "}

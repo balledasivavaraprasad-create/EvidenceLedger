@@ -55,7 +55,7 @@ export function ResetPasswordPage() {
       <AuthShell
         eyebrow="Account Recovery · Complete"
         title="Password updated."
-        subtitle="All previous active sessions have been revoked for account protection."
+        subtitle="Your password has been updated and all earlier sessions have been signed out."
       >
         <div className="space-y-5">
           <div className="flex items-start gap-3 rounded-xl border border-[#10B981]/30 bg-[#064E3B]/25 p-4">
@@ -80,7 +80,7 @@ export function ResetPasswordPage() {
     <AuthShell
       eyebrow="Account Recovery"
       title="Choose a new password."
-      subtitle="Completing a password reset revokes all prior refresh tokens across devices."
+      subtitle="Set a new password. All earlier sessions will be signed out."
       footer={
         <p>
           Need a fresh token?{" "}

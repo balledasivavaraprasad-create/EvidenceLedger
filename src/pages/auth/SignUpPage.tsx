@@ -116,7 +116,7 @@ export function SignUpPage() {
     <AuthShell
       eyebrow="Researcher Onboarding · Step 01"
       title="Create your ledger account."
-      subtitle="Register with a verified research identity, unique @handle, and TOTP multi-factor security before accessing paper workspaces."
+      subtitle="Create your account with a verified email and @handle to save research runs, projects, and citations."
       footer={
         <p>
           Already registered?{" "}

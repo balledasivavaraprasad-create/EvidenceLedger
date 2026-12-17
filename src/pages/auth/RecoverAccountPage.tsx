@@ -40,7 +40,7 @@ export function RecoverAccountPage() {
     <AuthShell
       eyebrow="Account Recovery"
       title="Reset your password."
-      subtitle="Enter the email registered to your EvidenceLedger account. We never disclose whether an address exists."
+      subtitle="Enter your account email. If it is registered, we will send a reset link."
       footer={
         <p>
           Remembered your password?{" "}

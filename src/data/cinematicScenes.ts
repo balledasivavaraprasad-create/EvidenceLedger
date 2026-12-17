@@ -53,7 +53,7 @@ export const OPENING_HERO_CONTENT = {
   primaryHeadline: "Research you can trace.",
   secondaryHeadline: "Results you can compare.",
   supportingText:
-    "EvidenceLedger traces published LLM inference results—speculative decoding, KV-cache optimization, quantization, and serving—back to their exact experimental conditions and primary source passages.",
+    "Trace LLM inference claims—speculative decoding, KV-cache optimization, quantization, and serving—directly to their experimental setup and source passages.",
   eyebrow: "EvidenceLedger · LLM Inference Efficiency",
   /** Longer gentle scroll-out glide across 0.02..0.075 progress */
   fadeOutWindow: [0.02, 0.075] as [number, number],
@@ -66,9 +66,9 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-paper",
     navTitle: "Paper",
     chapterTitle: "01 · The Paper",
-    headline: "Every finding has an origin.",
+    headline: "Every number starts with a paper.",
     supportingCopy:
-      "A reported number is only the surface of an experimental result.",
+      "A headline metric never tells the full story.",
     metadataTag: "Illustrative trace · Source span & unit",
     startSec: 1.0,
     endSec: 3.3,
@@ -87,9 +87,9 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-archive",
     navTitle: "Archive",
     chapterTitle: "02 · The Archive",
-    headline: "Behind every result is a system.",
+    headline: "Behind every metric is a system.",
     supportingCopy:
-      "Model scale, hardware topology, and request workloads shape every measurement.",
+      "Model size, hardware, and workload shape every benchmark.",
     metadataTag: "70B / 8B · 8× H100 SXM · ISL/OSL profile",
     startSec: 3.7,
     endSec: 6.2,
@@ -108,9 +108,9 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-conditions",
     navTitle: "Conditions",
     chapterTitle: "03 · The Conditions",
-    headline: "Context changes everything.",
+    headline: "Setup changes the result.",
     supportingCopy:
-      "Precision, batch size, sequence length, and serving policy determine what a latency or throughput number actually means.",
+      "Precision, batch size, and sequence length decide what a number actually means.",
     metadataTag: "BF16 / FP8 · Continuous bs=16 vs. static bs=128",
     startSec: 6.5,
     endSec: 9.8,
@@ -129,9 +129,9 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-comparison",
     navTitle: "Comparison",
     chapterTitle: "04 · The Comparison",
-    headline: "Not every benchmark belongs side by side.",
+    headline: "Compare like with like.",
     supportingCopy:
-      "Valid comparisons require matched experimental conditions and clearly flagged differences.",
+      "Fair comparisons require matching conditions and clear flags where setups differ.",
     metadataTag: "Matched conditions · Regime isolation",
     startSec: 10.1,
     endSec: 13.8,
@@ -150,9 +150,9 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-resolution",
     navTitle: "Resolution",
     chapterTitle: "05 · The Resolution",
-    headline: "Follow every result back to its evidence.",
+    headline: "Trace every claim back to its source.",
     supportingCopy:
-      "Inspect the primary paper passage, reported metric, experimental setup, and verification notes.",
+      "Inspect the exact paper passage, reported metric, hardware setup, and review notes.",
     metadataTag: "Illustrative Table B · Audit notes",
     startSec: 14.1,
     endSec: 20.0,

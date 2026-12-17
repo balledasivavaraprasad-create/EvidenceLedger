@@ -61,7 +61,7 @@ async def _send_resend_https(
     text_body: str,
     html_body: str,
 ) -> EmailDeliveryResult:
-    from_addr = (settings.resend_from_email or settings.smtp_from_email).strip()
+    from_addr = (settings.resend_from_email or "onboarding@resend.dev").strip()
     try:
         async with httpx.AsyncClient(timeout=12.0) as client:
             resp = await client.post(
@@ -78,6 +78,12 @@ async def _send_resend_https(
                     "html": html_body,
                 },
             )
+            if resp.status_code >= 400:
+                _LOGGER.warning(
+                    "Resend API rejected email (status=%s, from=%s)",
+                    resp.status_code,
+                    from_addr,
+                )
             resp.raise_for_status()
         return EmailDeliveryResult(
             sent=True,
@@ -101,15 +107,17 @@ async def send_transactional_email(
     text_body: str,
     html_body: str,
 ) -> EmailDeliveryResult:
-    """Send transactional email via HTTPS (Resend) when configured, else SMTP."""
+    """Send transactional email via HTTPS (Resend) when configured, falling back to SMTP."""
     if settings.resend_api_key:
-        return await _send_resend_https(
+        resend_result = await _send_resend_https(
             settings=settings,
             to_email=to_email,
             subject=subject,
             text_body=text_body,
             html_body=html_body,
         )
+        if resend_result.sent or not settings.smtp_password or not settings.smtp_host:
+            return resend_result
     if not settings.smtp_password or not settings.smtp_host:
         return EmailDeliveryResult(
             sent=False,
@@ -205,6 +213,45 @@ async def send_verification_email(
     )
 
 
+async def send_welcome_email(
+    *,
+    settings: Settings,
+    to_email: str,
+    username: str,
+    frontend_base: str | None = None,
+) -> EmailDeliveryResult:
+    """Send a welcome message once a researcher verifies their account or finishes onboarding."""
+    base = (frontend_base or settings.frontend_base_url).rstrip("/")
+    workspace_url = f"{base}/app"
+    subject = "Welcome to EvidenceLedger"
+    text_body = (
+        f"Welcome to EvidenceLedger, @{username}.\n\n"
+        "Your researcher workspace is ready. Ask an LLM inference efficiency question, "
+        "inspect extracted PICO structure, trace claims back to source passages, "
+        "and compare results under matched experimental conditions.\n\n"
+        f"Open your workspace: {workspace_url}\n"
+    )
+    html_body = _render_email_card(
+        eyebrow="EvidenceLedger · Welcome",
+        heading=f"Welcome to EvidenceLedger, @{username}",
+        body=(
+            "Your workspace is active. You can now run PICO-structured literature syntheses, "
+            "trace every claim to its source passage, and compare results under matched hardware "
+            "and serving conditions."
+        ),
+        cta_url=workspace_url,
+        cta_label="Open Workspace",
+        token=f"@{username}",
+    )
+    return await send_transactional_email(
+        settings=settings,
+        to_email=to_email,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+    )
+
+
 async def send_recovery_email(
     *,
     settings: Settings,
@@ -229,6 +276,45 @@ async def send_recovery_email(
         cta_url=reset_url,
         cta_label="Reset Password",
         token=token,
+    )
+    return await send_transactional_email(
+        settings=settings,
+        to_email=to_email,
+        subject=subject,
+        text_body=text_body,
+        html_body=html_body,
+    )
+
+
+async def send_welcome_email(
+    *,
+    settings: Settings,
+    to_email: str,
+    username: str,
+    frontend_base: str | None = None,
+) -> EmailDeliveryResult:
+    """Send a welcome message once a researcher verifies their account or finishes onboarding."""
+    base = (frontend_base or settings.frontend_base_url).rstrip("/")
+    workspace_url = f"{base}/app"
+    subject = "Welcome to EvidenceLedger"
+    text_body = (
+        f"Welcome to EvidenceLedger, @{username}.\n\n"
+        "Your researcher workspace is ready. Ask an LLM inference efficiency question, "
+        "inspect extracted PICO structure, trace claims back to source passages, "
+        "and compare results under matched experimental conditions.\n\n"
+        f"Open your workspace: {workspace_url}\n"
+    )
+    html_body = _render_email_card(
+        eyebrow="EvidenceLedger · Welcome",
+        heading=f"Welcome to EvidenceLedger, @{username}",
+        body=(
+            "Your workspace is active. You can now run PICO-structured literature syntheses, "
+            "trace every claim to its source passage, and compare results under matched hardware "
+            "and serving conditions."
+        ),
+        cta_url=workspace_url,
+        cta_label="Open Workspace",
+        token=f"@{username}",
     )
     return await send_transactional_email(
         settings=settings,

@@ -23,7 +23,7 @@ from app.core.auth import (
     hash_refresh_token,
     verify_password,
 )
-from app.core.email import send_recovery_email, send_verification_email
+from app.core.email import send_recovery_email, send_verification_email, send_welcome_email
 from app.models.common import StrictModel, utc_now
 from app.models.user import (
     AuthActionTokenDocument,
@@ -504,6 +504,11 @@ async def verify_email(
     await _issue_session_response(
         user=updated, auth_repo=auth_repo, settings=settings, response=response
     )
+    await send_welcome_email(
+        settings=settings,
+        to_email=updated.email,
+        username=updated.username,
+    )
     return updated.to_public()
 
 
@@ -943,12 +948,18 @@ async def start_google_oauth(
                 "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
             ),
         )
-    state = secrets.token_urlsafe(32)
     origin = _resolve_frontend_origin(request, settings)
     redirect_uri = (
         f"{origin}/auth/oauth/callback"
         if origin in {o.rstrip("/") for o in settings.app_cors_origins}
         else settings.google_redirect_uri
+    )
+    state = create_scoped_token(
+        user_id=redirect_uri,
+        role="researcher",
+        scope="oauth_state",
+        secret=settings.jwt_secret_key,
+        ttl_minutes=10,
     )
     response.set_cookie(
         key="el_oauth_state",
@@ -956,7 +967,7 @@ async def start_google_oauth(
         max_age=600,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         path="/",
     )
     params = urlencode(
@@ -1003,12 +1014,34 @@ async def google_oauth_callback(
         except ValueError:
             expected_state = ""
 
-    if not expected_state or not secrets.compare_digest(expected_state, payload.state):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired OAuth state parameter",
-        )
-    response.delete_cookie("el_oauth_state", path="/")
+    if expected_state:
+        if not secrets.compare_digest(expected_state, payload.state):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired OAuth state parameter",
+            )
+    else:
+        # Fallback for Safari/iOS ITP blocking third-party cookies across Vercel/Render:
+        # verify the HMAC-signed state token directly.
+        try:
+            state_claims = decode_scoped_token(
+                payload.state,
+                expected_scope="oauth_state",
+                secret=settings.jwt_secret_key,
+            )
+            effective_redirect_uri = state_claims.sub
+        except AuthTokenError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired OAuth state parameter",
+            ) from exc
+
+    response.delete_cookie(
+        "el_oauth_state",
+        path="/",
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+    )
 
     token_resp = await http_client.post(
         "https://oauth2.googleapis.com/token",
@@ -1146,6 +1179,12 @@ async def complete_google_onboarding(
     if updated is None or not updated.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
 
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=updated, auth_repo=auth_repo, settings=settings, response=response
     )
+    await send_welcome_email(
+        settings=settings,
+        to_email=updated.email,
+        username=updated.username,
+    )
+    return tokens

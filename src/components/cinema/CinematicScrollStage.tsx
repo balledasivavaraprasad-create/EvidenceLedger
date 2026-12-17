@@ -152,7 +152,7 @@ function PinnedCinemaRuntime({
           end: () => `+=${Math.round(window.innerHeight * VIDEO_MEDIA_CONFIG.pinTravelVh)}`,
           pin: pinnedStageRef.current,
           pinSpacing: true,
-          scrub: 0.06,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
         },
@@ -191,7 +191,7 @@ function PinnedCinemaRuntime({
       {/* UNIFIED 4K PINNED CINEMATIC STAGE ACROSS ALL VIEWPORTS */}
       <div
         ref={pinnedStageRef}
-        className="relative h-dvh w-full overflow-hidden"
+        className="relative h-svh w-full overflow-hidden will-change-transform"
       >
         <div className="absolute inset-0 z-0">
           {isSaveData ? (

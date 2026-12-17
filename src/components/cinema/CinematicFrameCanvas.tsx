@@ -11,9 +11,19 @@ interface CinematicFrameCanvasProps {
 }
 
 const TOTAL_FRAMES = VIDEO_MEDIA_CONFIG.frame4kCount;
-const ANCHOR_STEP = 20; // 16 resident anchor textures evenly spanning the 20s 4K sequence
-const MAX_CONCURRENT_DECODES = 3;
 const MAX_STAGED_BITMAPS = 10;
+
+function isMobileViewport(): boolean {
+  return typeof window !== "undefined" && window.innerWidth < 768;
+}
+
+function getAnchorStep(): number {
+  return isMobileViewport() ? 25 : 20;
+}
+
+function getMaxConcurrentDecodes(): number {
+  return isMobileViewport() ? 2 : 4;
+}
 
 const VERT_SRC = `#version 300 es
 in vec2 aPos;
@@ -78,13 +88,13 @@ interface GlState {
 
 function getMaxLruTextures(): number {
   if (typeof window === "undefined") return 20;
-  return window.innerWidth < 768 ? 12 : 20;
+  return window.innerWidth < 768 ? 10 : 20;
 }
 
 function decodeBitmapFullQuality(blob: Blob): Promise<ImageBitmap> {
-  // Desktop preserves native 3840x2160 4K pixels; mobile caps cleanly at 1600px width for VRAM stability.
-  if (typeof window !== "undefined" && window.innerWidth < 768) {
-    return createImageBitmap(blob, { resizeWidth: 1600, resizeQuality: "high" });
+  // Desktop preserves native 3840x2160 4K pixels; mobile caps cleanly at 1280px width for fast 60/120fps decode & VRAM stability.
+  if (isMobileViewport()) {
+    return createImageBitmap(blob, { resizeWidth: 1280, resizeQuality: "high" });
   }
   return createImageBitmap(blob);
 }
@@ -290,7 +300,6 @@ export function CinematicFrameCanvas({
       const ch = canvas.height;
       const idxA = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.floor(floatIdx)));
       const idxB = Math.min(TOTAL_FRAMES - 1, idxA + 1);
-      const frac = floatIdx - idxA;
 
       const vp = videoProgressRef.current;
       const portraitBlend = cw / ch < 0.85 && vp > 0.68 ? smoothstep(0.68, 0.82, vp) : 0;
@@ -335,31 +344,53 @@ export function CinematicFrameCanvas({
         return;
       }
 
-      let resolvedA = idxA;
-      let texA = getGpuTexture(idxA);
-      if (!texA) {
-        let bestDist = Infinity;
-        for (const k of gls.lru.keys()) {
-          const d = Math.abs(k - idxA);
-          if (d < bestDist) {
-            bestDist = d;
-            resolvedA = k;
-          }
+      // Continuous bracket interpolation: find nearest decoded frame <= floatIdx and > floatIdx
+      // so fast flick-scrolls never snap or freeze across 20-frame anchor gaps.
+      let resolvedA = -1;
+      let resolvedB = -1;
+      if (getGpuTexture(idxA)) {
+        resolvedA = idxA;
+        if (idxB !== idxA && getGpuTexture(idxB)) {
+          resolvedB = idxB;
         }
-        for (const k of gls.anchors.keys()) {
-          const d = Math.abs(k - idxA);
-          if (d < bestDist) {
-            bestDist = d;
-            resolvedA = k;
-          }
-        }
-        texA = getGpuTexture(resolvedA);
       }
+
+      if (resolvedA < 0 || resolvedB < 0) {
+        let bestPrev = -1;
+        let bestNext: number = TOTAL_FRAMES;
+        let fallbackNearest = -1;
+        let fallbackDist = Infinity;
+
+        const considerKey = (k: number) => {
+          const d = Math.abs(k - floatIdx);
+          if (d < fallbackDist) {
+            fallbackDist = d;
+            fallbackNearest = k;
+          }
+          if (k <= floatIdx && k > bestPrev) bestPrev = k;
+          if (k > floatIdx && k < bestNext) bestNext = k;
+        };
+
+        for (const k of gls.lru.keys()) considerKey(k);
+        for (const k of gls.anchors.keys()) considerKey(k);
+
+        if (resolvedA < 0) {
+          resolvedA = bestPrev >= 0 ? bestPrev : fallbackNearest;
+        }
+        if (resolvedB < 0 && bestNext < TOTAL_FRAMES && bestNext > resolvedA) {
+          resolvedB = bestNext;
+        }
+      }
+
+      const texA = resolvedA >= 0 ? getGpuTexture(resolvedA) : null;
       if (!texA) return;
 
-      const texB = resolvedA === idxA && idxB !== idxA ? getGpuTexture(idxB) : null;
-      const alpha = texB ? Math.max(0, Math.min(1, frac)) : 0;
-      const renderKey = `${resolvedA}:${texB ? idxB : resolvedA}:${alpha.toFixed(3)}:${Math.round(portraitBlend * 100)}:${cw}x${ch}`;
+      const texB = resolvedB > resolvedA ? getGpuTexture(resolvedB) : null;
+      const alpha =
+        texB && resolvedB > resolvedA
+          ? Math.max(0, Math.min(1, (floatIdx - resolvedA) / (resolvedB - resolvedA)))
+          : 0;
+      const renderKey = `${resolvedA}:${texB ? resolvedB : resolvedA}:${alpha.toFixed(3)}:${Math.round(portraitBlend * 100)}:${cw}x${ch}`;
       if (lastRenderKeyRef.current === renderKey) return;
       lastRenderKeyRef.current = renderKey;
 
@@ -397,18 +428,20 @@ export function CinematicFrameCanvas({
   );
 
   const pumpDecodes = useCallback(() => {
-    if (activeDecodesRef.current >= MAX_CONCURRENT_DECODES) return;
+    const maxDecodes = getMaxConcurrentDecodes();
+    if (activeDecodesRef.current >= maxDecodes) return;
+    const anchorStep = getAnchorStep();
     const target = Math.round(targetFloatIdxRef.current);
     const dir = scrollDirRef.current;
 
     const candidates: number[] = [target];
-    for (let step = 1; step <= 14; step++) {
+    for (let step = 1; step <= 20; step++) {
       candidates.push(target + dir * step);
-      if (step <= 5) candidates.push(target - dir * step);
+      if (step <= 6) candidates.push(target - dir * step);
     }
 
     for (const idx of candidates) {
-      if (activeDecodesRef.current >= MAX_CONCURRENT_DECODES) break;
+      if (activeDecodesRef.current >= maxDecodes) break;
       if (idx < 0 || idx >= TOTAL_FRAMES) continue;
       if (hasFrameInGpu(idx) || inFlightDecodeSetRef.current.has(idx)) continue;
       const blob = blobCacheRef.current.get(idx);
@@ -416,7 +449,7 @@ export function CinematicFrameCanvas({
 
       activeDecodesRef.current += 1;
       inFlightDecodeSetRef.current.add(idx);
-      const isAnchor = idx % ANCHOR_STEP === 0 || idx === TOTAL_FRAMES - 1;
+      const isAnchor = idx % anchorStep === 0 || idx === TOTAL_FRAMES - 1;
 
       void decodeBitmapFullQuality(blob)
         .then((bmp) => {
@@ -519,6 +552,15 @@ export function CinematicFrameCanvas({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const nextW = Math.min(3840, Math.max(320, Math.floor(rect.width * dpr)));
       const nextH = Math.min(2160, Math.max(200, Math.floor(rect.height * dpr)));
+      // Ignore mobile browser URL-bar height-only jitters while scrolling
+      if (
+        rect.width < 768 &&
+        canvas.width === nextW &&
+        canvas.height > 0 &&
+        Math.abs(nextH - canvas.height) < 160
+      ) {
+        return;
+      }
       if (canvas.width !== nextW || canvas.height !== nextH) {
         canvas.width = nextW;
         canvas.height = nextH;
@@ -553,8 +595,9 @@ export function CinematicFrameCanvas({
     let cancelled = false;
 
     const run = async () => {
+      const anchorStep = getAnchorStep();
       const anchorIndices: number[] = [];
-      for (let i = 0; i < TOTAL_FRAMES; i += ANCHOR_STEP) anchorIndices.push(i);
+      for (let i = 0; i < TOTAL_FRAMES; i += anchorStep) anchorIndices.push(i);
       if (anchorIndices[anchorIndices.length - 1] !== TOTAL_FRAMES - 1) {
         anchorIndices.push(TOTAL_FRAMES - 1);
       }

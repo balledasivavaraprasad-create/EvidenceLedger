@@ -11,8 +11,8 @@ export const PROCESS_STAGES: ProcessStage[] = [
   {
     step: "01",
     title: "Research Claim",
-    subtitle: "Identify the performance assertion in prose",
-    artifactTag: "NLP + Span Anchor",
+    subtitle: "Identify the performance claim in prose",
+    artifactTag: "Text Span Anchor",
     detail:
       "Locate quantitative speedup, latency, or memory-efficiency assertions verbatim inside the abstract, evaluation narrative, or figure captions.",
     extractedSample: "“2.4× higher throughput at 18.4 ms/tok median decode latency”",
@@ -30,7 +30,7 @@ export const PROCESS_STAGES: ProcessStage[] = [
     step: "03",
     title: "Experimental Conditions",
     subtitle: "Capture the full execution regime",
-    artifactTag: "Silicon Envelope",
+    artifactTag: "Execution Regime",
     detail:
       "Extract model scale, draft architecture, quantization format, GPU count/interconnect, input/output sequence lengths (ISL/OSL), and continuous batching policy.",
     extractedSample: "70B / 8B · BF16 · 8× H100 SXM · ISL 1024 / OSL 256 · bs=16",
@@ -207,7 +207,7 @@ export const VERIFICATION_BOUNDARIES = {
   boundaries: [
     "Does not automatically re-execute proprietary cluster benchmarks to certify author truthfulness.",
     "Does not treat structured records, schema checks, or hashes as proof of theoretical soundness.",
-    "Does not rank incompatible execution regimes together on a single synthetic leaderboard.",
-    "All demonstration metrics on this landing page are explicitly illustrative until live curated datasets load.",
+    "Does not rank incompatible execution regimes together on a single leaderboard.",
+    "All demonstration metrics on this landing page are illustrative examples.",
   ],
 } as const;

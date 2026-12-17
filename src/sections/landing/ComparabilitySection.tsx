@@ -35,20 +35,20 @@ export function ComparabilitySection() {
         <div className="grid grid-cols-1 items-end gap-8 border-b border-[#0E141B]/12 pb-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="block font-mono text-xs tracking-[0.14em] text-[#2563EB] uppercase">
-              06 · Interactive Results Experience
+              06 · Condition-Gated Comparison
             </span>
             <h2
               id="comparability-heading"
               ref={headingRef}
               className="font-sans text-[clamp(1.9rem,3.8vw,3.15rem)] leading-[1.08] font-semibold tracking-[-0.03em]"
             >
-              Compare runs only within matching execution envelopes.
+              Compare results only under matched conditions.
             </h2>
           </div>
 
           <div className="space-y-3 lg:col-span-5">
             <p className="font-sans text-sm leading-relaxed text-[#4A5568] sm:text-base">
-              Instead of forcing incompatible benchmarks into one synthetic leaderboard, EvidenceLedger plots condition-matched Pareto frontiers and explicitly walls off mismatched batch policies.
+              Instead of mixing incompatible benchmarks into a single leaderboard, EvidenceLedger plots condition-matched Pareto frontiers and excludes mismatched batching regimes.
             </p>
             <div className="inline-block border border-[#0E141B]/18 bg-white px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-[#4A5568] uppercase">
               Illustrative benchmark data · Not measured paper figures

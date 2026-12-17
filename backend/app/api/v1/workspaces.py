@@ -184,9 +184,7 @@ async def start_research_run(
         if project is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
 
-    understanding = _deterministic_understand(
-        payload.question, profile=payload.execution_profile
-    )
+    understanding = _deterministic_understand(payload.question, profile=payload.execution_profile)
     pico = payload.pico or understanding.pico
 
     mongo_client = getattr(request.app.state, "mongo_client", None)

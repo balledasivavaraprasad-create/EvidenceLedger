@@ -179,14 +179,16 @@ def _render_email_card(
     detail_rows = ""
     if details:
         rows_html = "".join(
-            '<tr>'
-            '<td style="padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;'
-            'font-size:13px;font-weight:500;color:#64748B;border-bottom:1px solid #E2E8F0;'
+            "<tr>"
+            '<td style="padding:10px 14px;font-family:-apple-system,'
+            "BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;"
+            "font-size:13px;font-weight:500;color:#64748B;border-bottom:1px solid #E2E8F0;"
             f'width:36%;vertical-align:top;">{html.escape(label)}</td>'
-            '<td style="padding:10px 14px;font-family:\'SFMono-Regular\',Consolas,\'Liberation Mono\',Menlo,monospace;'
-            'font-size:13px;color:#0F172A;border-bottom:1px solid #E2E8F0;'
+            "<td style=\"padding:10px 14px;font-family:'SFMono-Regular',"
+            "Consolas,'Liberation Mono',Menlo,monospace;"
+            "font-size:13px;color:#0F172A;border-bottom:1px solid #E2E8F0;"
             f'word-break:break-word;vertical-align:top;">{html.escape(value)}</td>'
-            '</tr>'
+            "</tr>"
             for label, value in details
         )
         detail_rows = (
@@ -204,58 +206,57 @@ def _render_email_card(
             'border:1px solid #E2E8F0;border-radius:10px;">'
             '<p style="margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0.08em;'
             'text-transform:uppercase;color:#64748B;">Or paste this code</p>'
-            '<p style="margin:0;font-family:\'SFMono-Regular\',Consolas,\'Liberation Mono\',Menlo,monospace;'
-            f'font-size:13px;line-height:1.5;color:#0F172A;word-break:break-all;">{html.escape(token)}</p>'
+            "<p style=\"margin:0;font-family:'SFMono-Regular',"
+            "Consolas,'Liberation Mono',Menlo,monospace;"
+            f'font-size:13px;line-height:1.5;color:#0F172A;word-break:break-all;">'
+            f"{html.escape(token)}</p>"
             "</div>"
         )
 
     safe_url = html.escape(cta_url, quote=True)
     footer_note = html.escape(
-        footnote
-        or "EvidenceLedger · Verifiable Scientific Research Platform"
+        footnote or "EvidenceLedger · Verifiable Scientific Research Platform"
     )
 
     return (
         '<!DOCTYPE html><html><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1.0"></head>'
         '<body style="margin:0;padding:0;background-color:#F4F2ED;'
-        'font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;'
+        "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"
         '-webkit-font-smoothing:antialiased;">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
         'style="background-color:#F4F2ED;padding:36px 16px;">'
         '<tr><td align="center">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
         'style="max-width:580px;background-color:#FFFFFF;border:1px solid #E2E0D8;'
-        'border-top:4px solid #1D4ED8;border-radius:12px;overflow:hidden;'
+        "border-top:4px solid #1D4ED8;border-radius:12px;overflow:hidden;"
         'box-shadow:0 4px 20px rgba(15,23,42,0.06);">'
         '<tr><td style="padding:22px 28px;border-bottom:1px solid #F1F5F9;">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>'
         '<td style="vertical-align:middle;">'
         '<span style="display:inline-block;padding:5px 9px;border-radius:6px;'
-        'background-color:#0F172A;color:#FFFFFF;font-family:\'SFMono-Regular\',Consolas,monospace;'
+        "background-color:#0F172A;color:#FFFFFF;font-family:'SFMono-Regular',Consolas,monospace;"
         'font-size:11px;font-weight:700;letter-spacing:0.06em;">EL</span>'
         '<span style="margin-left:10px;font-size:15px;font-weight:700;'
         'color:#0F172A;letter-spacing:-0.02em;">EvidenceLedger</span>'
         "</td>"
         '<td style="text-align:right;vertical-align:middle;">'
         '<span style="display:inline-block;padding:4px 10px;border-radius:999px;'
-        'background-color:#EFF6FF;border:1px solid #BFDBFE;font-size:11px;font-weight:600;'
+        "background-color:#EFF6FF;border:1px solid #BFDBFE;font-size:11px;font-weight:600;"
         f'letter-spacing:0.04em;text-transform:uppercase;color:#1D4ED8;">{html.escape(eyebrow)}</span>'
         "</td></tr></table></td></tr>"
         '<tr><td style="padding:30px 28px 26px;">'
         f'<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;'
         f'font-weight:700;color:#0F172A;letter-spacing:-0.025em;">{html.escape(heading)}</h1>'
-        f'<p style="margin:0;font-size:15px;line-height:1.65;color:#334155;">{html.escape(body)}</p>'
+        '<p style="margin:0;font-size:15px;line-height:1.65;color:#334155;">'
+        f"{html.escape(body)}</p>"
         f"{detail_rows}"
-        '<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0 14px;"><tr>'
+        '<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0 8px;"><tr>'
         '<td style="border-radius:8px;background-color:#1D4ED8;">'
         f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
         'style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;'
         f'color:#FFFFFF;text-decoration:none;border-radius:8px;">{html.escape(cta_label)}</a>'
         "</td></tr></table>"
-        '<p style="margin:0;font-size:12px;line-height:1.5;color:#64748B;word-break:break-all;">'
-        f'Direct link: <a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
-        f'style="color:#1D4ED8;text-decoration:underline;">{safe_url}</a></p>'
         f"{token_block}"
         "</td></tr>"
         '<tr><td style="padding:16px 28px;background-color:#F8FAFC;border-top:1px solid #F1F5F9;">'
@@ -333,7 +334,10 @@ async def send_welcome_email(
             ("Researcher Handle", f"@{username}"),
             ("Capabilities", "PICO Synthesis · Source Tracing · Condition Comparison"),
         ],
-        footnote="You are receiving this welcome note because your EvidenceLedger account was just activated.",
+        footnote=(
+            "You are receiving this welcome note because your EvidenceLedger account "
+            "was just activated."
+        ),
     )
     return await send_transactional_email(
         settings=settings,
@@ -366,14 +370,16 @@ async def send_signin_alert_email(
         f"- Device: {device_label}\n"
         f"- IP Address: {ip_address}\n"
         f"- Time: {signed_in_at}\n\n"
-        f"If this was you, no action is needed. Otherwise, review your security settings: {security_url}\n"
+        f"If this was you, no action is needed. Otherwise, review your security settings: "
+        f"{security_url}\n"
     )
     html_body = _render_email_card(
         eyebrow="Security Alert",
         heading="New sign-in detected",
         body=(
             f"A sign-in to @{username} just completed. If this was you, no action is needed. "
-            "If you do not recognize this activity, change your password and review active sessions."
+            "If you do not recognize this activity, change your password and review active "
+            "sessions."
         ),
         cta_url=security_url,
         cta_label="Review Security & Sessions",
@@ -384,7 +390,10 @@ async def send_signin_alert_email(
             ("IP Address", ip_address),
             ("Time", signed_in_at),
         ],
-        footnote="Security notification from EvidenceLedger. Enable 2FA in Security Settings for stronger protection.",
+        footnote=(
+            "Security notification from EvidenceLedger. Enable 2FA in Security Settings "
+            "for stronger protection."
+        ),
     )
     return await send_transactional_email(
         settings=settings,
@@ -411,7 +420,8 @@ async def send_password_updated_email(
     subject = "Your EvidenceLedger password was updated"
     text_body = (
         f"Hello @{username},\n\n"
-        "Your EvidenceLedger account password was just updated, and all active sessions were signed out.\n\n"
+        "Your EvidenceLedger account password was just updated, and all active sessions "
+        "were signed out.\n\n"
         f"- Device: {device_label}\n"
         f"- IP Address: {ip_address}\n"
         f"- Time: {updated_at}\n\n"
@@ -421,8 +431,8 @@ async def send_password_updated_email(
         eyebrow="Password Updated",
         heading="Your password was updated",
         body=(
-            f"The password for @{username} has been changed and all previous sessions were signed out. "
-            "If you made this change, no further action is needed."
+            f"The password for @{username} has been changed and all previous sessions were "
+            "signed out. If you made this change, no further action is needed."
         ),
         cta_url=recover_url,
         cta_label="If This Wasn't You, Recover Account",
@@ -432,7 +442,9 @@ async def send_password_updated_email(
             ("IP Address", ip_address),
             ("Time", updated_at),
         ],
-        footnote="Security confirmation from EvidenceLedger. All prior refresh tokens have been revoked.",
+        footnote=(
+            "Security confirmation from EvidenceLedger. All prior refresh tokens have been revoked."
+        ),
     )
     return await send_transactional_email(
         settings=settings,
@@ -467,148 +479,6 @@ async def send_recovery_email(
         cta_url=reset_url,
         cta_label="Reset Password",
         token=token,
-    )
-    return await send_transactional_email(
-        settings=settings,
-        to_email=to_email,
-        subject=subject,
-        text_body=text_body,
-        html_body=html_body,
-    )
-
-
-async def send_welcome_email(
-    *,
-    settings: Settings,
-    to_email: str,
-    username: str,
-    frontend_base: str | None = None,
-) -> EmailDeliveryResult:
-    """Send a welcome message once a researcher verifies their account or finishes onboarding."""
-    base = (frontend_base or settings.frontend_base_url).rstrip("/")
-    workspace_url = f"{base}/app"
-    subject = "Welcome to EvidenceLedger"
-    text_body = (
-        f"Welcome to EvidenceLedger, @{username}.\n\n"
-        "Your researcher workspace is ready. Ask an LLM inference efficiency question, "
-        "inspect extracted PICO structure, trace claims back to source passages, "
-        "and compare results under matched experimental conditions.\n\n"
-        f"Open your workspace: {workspace_url}\n"
-    )
-    html_body = _render_email_card(
-        eyebrow="Welcome",
-        heading=f"Welcome to EvidenceLedger, @{username}",
-        body=(
-            "Your workspace is ready. Ask an LLM inference efficiency question, inspect the "
-            "extracted PICO structure, trace every claim back to its source passage, and compare "
-            "results under matched hardware and serving conditions."
-        ),
-        cta_url=workspace_url,
-        cta_label="Open Workspace",
-        details=[
-            ("Researcher Handle", f"@{username}"),
-            ("Capabilities", "PICO Synthesis · Source Tracing · Condition Comparison"),
-        ],
-        footnote="You are receiving this welcome note because your EvidenceLedger account was just activated.",
-    )
-    return await send_transactional_email(
-        settings=settings,
-        to_email=to_email,
-        subject=subject,
-        text_body=text_body,
-        html_body=html_body,
-    )
-
-
-async def send_signin_alert_email(
-    *,
-    settings: Settings,
-    to_email: str,
-    username: str,
-    device_label: str,
-    ip_address: str,
-    signed_in_at: str,
-    method: str,
-    frontend_base: str | None = None,
-) -> EmailDeliveryResult:
-    """Notify researcher of a new sign-in with device, IP, method, and timestamp."""
-    base = (frontend_base or settings.frontend_base_url).rstrip("/")
-    security_url = f"{base}/app/security"
-    subject = "New sign-in detected on EvidenceLedger"
-    text_body = (
-        f"Hello @{username},\n\n"
-        "A new sign-in to your EvidenceLedger account was detected:\n\n"
-        f"- Method: {method}\n"
-        f"- Device: {device_label}\n"
-        f"- IP Address: {ip_address}\n"
-        f"- Time: {signed_in_at}\n\n"
-        f"If this was you, no action is needed. Otherwise, review your security settings: {security_url}\n"
-    )
-    html_body = _render_email_card(
-        eyebrow="Security Alert",
-        heading="New sign-in detected",
-        body=(
-            f"A sign-in to @{username} just completed. If this was you, no action is needed. "
-            "If you do not recognize this activity, change your password and review active sessions."
-        ),
-        cta_url=security_url,
-        cta_label="Review Security & Sessions",
-        details=[
-            ("Account", f"@{username}"),
-            ("Method", method),
-            ("Device", device_label),
-            ("IP Address", ip_address),
-            ("Time", signed_in_at),
-        ],
-        footnote="Security notification from EvidenceLedger. Enable 2FA in Security Settings for stronger protection.",
-    )
-    return await send_transactional_email(
-        settings=settings,
-        to_email=to_email,
-        subject=subject,
-        text_body=text_body,
-        html_body=html_body,
-    )
-
-
-async def send_password_updated_email(
-    *,
-    settings: Settings,
-    to_email: str,
-    username: str,
-    device_label: str,
-    ip_address: str,
-    updated_at: str,
-    frontend_base: str | None = None,
-) -> EmailDeliveryResult:
-    """Notify researcher that their password was changed or reset."""
-    base = (frontend_base or settings.frontend_base_url).rstrip("/")
-    recover_url = f"{base}/auth/recover-account"
-    subject = "Your EvidenceLedger password was updated"
-    text_body = (
-        f"Hello @{username},\n\n"
-        "Your EvidenceLedger account password was just updated, and all active sessions were signed out.\n\n"
-        f"- Device: {device_label}\n"
-        f"- IP Address: {ip_address}\n"
-        f"- Time: {updated_at}\n\n"
-        f"If you did not make this change, start account recovery immediately: {recover_url}\n"
-    )
-    html_body = _render_email_card(
-        eyebrow="Password Updated",
-        heading="Your password was updated",
-        body=(
-            f"The password for @{username} has been changed and all previous sessions were signed out. "
-            "If you made this change, no further action is needed."
-        ),
-        cta_url=recover_url,
-        cta_label="If This Wasn't You, Recover Account",
-        details=[
-            ("Account", f"@{username}"),
-            ("Device", device_label),
-            ("IP Address", ip_address),
-            ("Time", updated_at),
-        ],
-        footnote="Security confirmation from EvidenceLedger. All prior refresh tokens have been revoked.",
     )
     return await send_transactional_email(
         settings=settings,

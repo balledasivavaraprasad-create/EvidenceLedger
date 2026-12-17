@@ -556,7 +556,7 @@ async def verify_email(
         send_welcome_email,
         settings=settings,
         to_email=updated.email,
-        username=updated.username,
+        username=updated.username or updated.email.split("@")[0],
         frontend_base=_resolve_frontend_origin(request, settings),
     )
     return updated.to_public()
@@ -664,7 +664,7 @@ async def login_user(
         send_signin_alert_email,
         settings=settings,
         to_email=user.email,
-        username=user.username,
+        username=user.username or user.email.split("@")[0],
         device_label=device_label,
         ip_address=ip_address,
         signed_in_at=signed_in_at,
@@ -775,7 +775,7 @@ async def complete_mfa_challenge(
         send_signin_alert_email,
         settings=settings,
         to_email=user.email,
-        username=user.username,
+        username=user.username or user.email.split("@")[0],
         device_label=device_label,
         ip_address=ip_address,
         signed_in_at=signed_in_at,
@@ -888,7 +888,7 @@ async def reset_password(
             send_password_updated_email,
             settings=settings,
             to_email=updated_user.email,
-            username=updated_user.username,
+            username=updated_user.username or updated_user.email.split("@")[0],
             device_label=device_label,
             ip_address=ip_address,
             updated_at=updated_at,
@@ -1030,7 +1030,7 @@ async def change_password(
         send_password_updated_email,
         settings=settings,
         to_email=current_user.email,
-        username=current_user.username,
+        username=current_user.username or current_user.email.split("@")[0],
         device_label=device_label,
         ip_address=ip_address,
         updated_at=updated_at,
@@ -1307,7 +1307,7 @@ async def complete_google_onboarding(
         send_welcome_email,
         settings=settings,
         to_email=updated.email,
-        username=updated.username,
+        username=updated.username or updated.email.split("@")[0],
         frontend_base=_resolve_frontend_origin(request, settings),
     )
     return tokens

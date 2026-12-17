@@ -16,7 +16,7 @@ class AuthTokenError(ValueError):
     """Raised when a bearer access or refresh token is expired, malformed, or invalid."""
 
 
-ScopedTokenType = Literal["access", "mfa_challenge", "oauth_onboarding"]
+ScopedTokenType = Literal["access", "mfa_challenge", "oauth_onboarding", "oauth_state"]
 
 
 class ScopedTokenClaims(StrictModel):

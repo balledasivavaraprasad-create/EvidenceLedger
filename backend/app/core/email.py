@@ -34,6 +34,7 @@ def _send_smtp_blocking(
     msg["Subject"] = subject
     msg["From"] = f"{settings.smtp_from_name} <{settings.smtp_from_email}>"
     msg["To"] = to_email
+    msg["Reply-To"] = settings.smtp_from_email
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
 
@@ -74,6 +75,7 @@ async def _send_resend_https(
                 json={
                     "from": f"{settings.smtp_from_name} <{from_addr}>",
                     "to": [to_email],
+                    "reply_to": settings.smtp_from_email,
                     "subject": subject,
                     "text": text_body,
                     "html": html_body,
@@ -108,8 +110,17 @@ async def send_transactional_email(
     text_body: str,
     html_body: str,
 ) -> EmailDeliveryResult:
-    """Send transactional email via HTTPS (Resend) when configured, falling back to SMTP."""
-    if settings.resend_api_key:
+    """Send transactional email via verified domain (Resend) or Gmail SMTP, with fallback."""
+    has_custom_resend_domain = bool(
+        settings.resend_api_key
+        and settings.resend_from_email
+        and not settings.resend_from_email.strip().lower().endswith("@resend.dev")
+    )
+    has_smtp = bool(settings.smtp_password and settings.smtp_host)
+
+    # Prefer verified custom Resend domain, else Gmail SMTP when configured (avoids sandbox spam),
+    # else Resend sandbox (`onboarding@resend.dev`).
+    if settings.resend_api_key and (has_custom_resend_domain or not has_smtp):
         resend_result = await _send_resend_https(
             settings=settings,
             to_email=to_email,
@@ -117,7 +128,7 @@ async def send_transactional_email(
             text_body=text_body,
             html_body=html_body,
         )
-        if resend_result.sent or not settings.smtp_password or not settings.smtp_host:
+        if resend_result.sent or not has_smtp:
             return resend_result
     if not settings.smtp_password or not settings.smtp_host:
         return EmailDeliveryResult(
@@ -169,18 +180,19 @@ def _render_email_card(
     if details:
         rows_html = "".join(
             '<tr>'
-            '<td style="padding:8px 12px;font-family:Inter,Arial,sans-serif;font-size:12px;'
-            f'color:#94A3B8;border-bottom:1px solid #1E293B;width:36%;">{html.escape(label)}</td>'
-            '<td style="padding:8px 12px;font-family:\'IBM Plex Mono\',monospace,sans-serif;'
-            'font-size:12px;color:#F1F5F9;border-bottom:1px solid #1E293B;'
-            f'word-break:break-word;">{html.escape(value)}</td>'
+            '<td style="padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Arial,sans-serif;'
+            'font-size:13px;font-weight:500;color:#64748B;border-bottom:1px solid #E2E8F0;'
+            f'width:36%;vertical-align:top;">{html.escape(label)}</td>'
+            '<td style="padding:10px 14px;font-family:\'SFMono-Regular\',Consolas,\'Liberation Mono\',Menlo,monospace;'
+            'font-size:13px;color:#0F172A;border-bottom:1px solid #E2E8F0;'
+            f'word-break:break-word;vertical-align:top;">{html.escape(value)}</td>'
             '</tr>'
             for label, value in details
         )
         detail_rows = (
             '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
-            'style="margin:20px 0;background:#080C15;border:1px solid #1E293B;'
-            'border-radius:10px;border-collapse:separate;overflow:hidden;">'
+            'style="margin:22px 0;background-color:#F8FAFC;border:1px solid #E2E8F0;'
+            'border-radius:10px;border-collapse:collapse;">'
             f"{rows_html}"
             "</table>"
         )
@@ -188,56 +200,68 @@ def _render_email_card(
     token_block = ""
     if token:
         token_block = (
-            '<div style="margin:20px 0 0;padding:12px 14px;background:#080C15;'
-            'border:1px solid #1E293B;border-radius:8px;">'
-            '<p style="margin:0 0 6px;font-size:11px;letter-spacing:0.08em;'
-            'text-transform:uppercase;color:#94A3B8;">Manual verification code</p>'
-            f'<code style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;'
-            f'color:#93C5FD;word-break:break-all;">{html.escape(token)}</code>'
+            '<div style="margin:20px 0 0;padding:14px 16px;background-color:#F8FAFC;'
+            'border:1px solid #E2E8F0;border-radius:10px;">'
+            '<p style="margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0.08em;'
+            'text-transform:uppercase;color:#64748B;">Or paste this code</p>'
+            '<p style="margin:0;font-family:\'SFMono-Regular\',Consolas,\'Liberation Mono\',Menlo,monospace;'
+            f'font-size:13px;line-height:1.5;color:#0F172A;word-break:break-all;">{html.escape(token)}</p>'
             "</div>"
         )
 
+    safe_url = html.escape(cta_url, quote=True)
     footer_note = html.escape(
         footnote
-        or "Sent by EvidenceLedger · Verifiable Scientific Research Platform."
+        or "EvidenceLedger · Verifiable Scientific Research Platform"
     )
 
     return (
-        '<div style="margin:0;padding:32px 16px;background:#070A10;'
-        'font-family:Inter,-apple-system,BlinkMacSystemFont,\'Segoe UI\',Arial,sans-serif;">'
+        '<!DOCTYPE html><html><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1.0"></head>'
+        '<body style="margin:0;padding:0;background-color:#F4F2ED;'
+        'font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;'
+        '-webkit-font-smoothing:antialiased;">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
-        'style="max-width:580px;margin:0 auto;background:#0D131F;'
-        'border:1px solid #1E293B;border-radius:14px;overflow:hidden;">'
-        '<tr><td style="padding:20px 28px;border-bottom:1px solid #1E293B;'
-        'background:linear-gradient(180deg,#11192A 0%,#0D131F 100%);">'
+        'style="background-color:#F4F2ED;padding:36px 16px;">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
+        'style="max-width:580px;background-color:#FFFFFF;border:1px solid #E2E0D8;'
+        'border-top:4px solid #1D4ED8;border-radius:12px;overflow:hidden;'
+        'box-shadow:0 4px 20px rgba(15,23,42,0.06);">'
+        '<tr><td style="padding:22px 28px;border-bottom:1px solid #F1F5F9;">'
         '<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>'
         '<td style="vertical-align:middle;">'
-        '<span style="display:inline-block;padding:5px 8px;border-radius:6px;'
-        'background:#1D4ED8;color:#FFFFFF;font-family:\'IBM Plex Mono\',monospace;'
+        '<span style="display:inline-block;padding:5px 9px;border-radius:6px;'
+        'background-color:#0F172A;color:#FFFFFF;font-family:\'SFMono-Regular\',Consolas,monospace;'
         'font-size:11px;font-weight:700;letter-spacing:0.06em;">EL</span>'
-        '<span style="margin-left:10px;font-size:14px;font-weight:600;'
-        'color:#F8FAFC;letter-spacing:-0.01em;">EvidenceLedger</span>'
+        '<span style="margin-left:10px;font-size:15px;font-weight:700;'
+        'color:#0F172A;letter-spacing:-0.02em;">EvidenceLedger</span>'
         "</td>"
         '<td style="text-align:right;vertical-align:middle;">'
-        '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:10px;'
-        f'letter-spacing:0.14em;text-transform:uppercase;color:#60A5FA;">'
-        f"{html.escape(eyebrow)}</span>"
+        '<span style="display:inline-block;padding:4px 10px;border-radius:999px;'
+        'background-color:#EFF6FF;border:1px solid #BFDBFE;font-size:11px;font-weight:600;'
+        f'letter-spacing:0.04em;text-transform:uppercase;color:#1D4ED8;">{html.escape(eyebrow)}</span>'
         "</td></tr></table></td></tr>"
-        '<tr><td style="padding:28px;">'
-        f'<h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;'
-        f'font-weight:600;color:#F8FAFC;letter-spacing:-0.02em;">{html.escape(heading)}</h1>'
-        f'<p style="margin:0;font-size:15px;line-height:1.65;color:#CBD5E1;">{html.escape(body)}</p>'
+        '<tr><td style="padding:30px 28px 26px;">'
+        f'<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;'
+        f'font-weight:700;color:#0F172A;letter-spacing:-0.025em;">{html.escape(heading)}</h1>'
+        f'<p style="margin:0;font-size:15px;line-height:1.65;color:#334155;">{html.escape(body)}</p>'
         f"{detail_rows}"
-        '<p style="margin:24px 0 4px;">'
-        f'<a href="{html.escape(cta_url, quote=True)}" '
-        'style="display:inline-block;padding:12px 24px;background:#2563EB;color:#FFFFFF;'
-        'text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;'
-        f'letter-spacing:-0.01em;">{html.escape(cta_label)}</a></p>'
+        '<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0 14px;"><tr>'
+        '<td style="border-radius:8px;background-color:#1D4ED8;">'
+        f'<a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
+        'style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;'
+        f'color:#FFFFFF;text-decoration:none;border-radius:8px;">{html.escape(cta_label)}</a>'
+        "</td></tr></table>"
+        '<p style="margin:0;font-size:12px;line-height:1.5;color:#64748B;word-break:break-all;">'
+        f'Direct link: <a href="{safe_url}" target="_blank" rel="noopener noreferrer" '
+        f'style="color:#1D4ED8;text-decoration:underline;">{safe_url}</a></p>'
         f"{token_block}"
         "</td></tr>"
-        '<tr><td style="padding:16px 28px;border-top:1px solid #1E293B;background:#090E18;">'
+        '<tr><td style="padding:16px 28px;background-color:#F8FAFC;border-top:1px solid #F1F5F9;">'
         f'<p style="margin:0;font-size:12px;line-height:1.5;color:#64748B;">{footer_note}</p>'
-        "</td></tr></table></div>"
+        "</td></tr></table>"
+        "</td></tr></table></body></html>"
     )
 
 

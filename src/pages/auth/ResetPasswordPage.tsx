@@ -109,6 +109,12 @@ export function ResetPasswordPage() {
           </div>
         ) : null}
 
+        {queryToken ? (
+          <div className="rounded-lg border border-[#34D399]/35 bg-[#064E3B]/25 px-4 py-2.5 font-sans text-xs text-[#A7F3D0]">
+            Recovery token loaded from your email link. Choose a new password below.
+          </div>
+        ) : null}
+
         <FormField
           label="Single-use recovery token"
           required
@@ -132,7 +138,7 @@ export function ResetPasswordPage() {
           required
           tone="obsidian"
           autoComplete="new-password"
-          placeholder="Minimum 10 characters"
+          placeholder="Minimum 8 characters"
           error={errors.newPassword?.message}
           {...register("newPassword")}
         />

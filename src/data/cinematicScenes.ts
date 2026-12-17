@@ -53,7 +53,7 @@ export const OPENING_HERO_CONTENT = {
   primaryHeadline: "Research you can trace.",
   secondaryHeadline: "Results you can compare.",
   supportingText:
-    "EvidenceLedger connects published LLM inference findings—speculative decoding, KV-cache optimization, quantization, and serving—to their experimental conditions and original evidence.",
+    "EvidenceLedger traces published LLM inference results—speculative decoding, KV-cache optimization, quantization, and serving—back to their exact experimental conditions and primary source passages.",
   eyebrow: "EvidenceLedger · LLM Inference Efficiency",
   /** Longer gentle scroll-out glide across 0.02..0.075 progress */
   fadeOutWindow: [0.02, 0.075] as [number, number],
@@ -68,8 +68,8 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     chapterTitle: "01 · The Paper",
     headline: "Every finding has an origin.",
     supportingCopy:
-      "A reported measurement is only the beginning of a research result.",
-    metadataTag: "Illustrative claim trace · Span & unit anchor",
+      "A reported number is only the surface of an experimental result.",
+    metadataTag: "Illustrative trace · Source span & unit",
     startSec: 1.0,
     endSec: 3.3,
     envelope: [0.055, 0.095, 0.135, 0.175],
@@ -89,7 +89,7 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     chapterTitle: "02 · The Archive",
     headline: "Behind every result is a system.",
     supportingCopy:
-      "Models, hardware and workloads shape the measurements researchers observe.",
+      "Model scale, hardware topology, and request workloads shape every measurement.",
     metadataTag: "70B / 8B · 8× H100 SXM · ISL/OSL profile",
     startSec: 3.7,
     endSec: 6.2,
@@ -110,7 +110,7 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     chapterTitle: "03 · The Conditions",
     headline: "Context changes everything.",
     supportingCopy:
-      "Precision, batch size, sequence length and serving configuration can fundamentally change what a performance number means.",
+      "Precision, batch size, sequence length, and serving policy determine what a latency or throughput number actually means.",
     metadataTag: "BF16 / FP8 · Continuous bs=16 vs. static bs=128",
     startSec: 6.5,
     endSec: 9.8,
@@ -129,10 +129,10 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     id: "chapter-comparison",
     navTitle: "Comparison",
     chapterTitle: "04 · The Comparison",
-    headline: "Not every result belongs beside another.",
+    headline: "Not every benchmark belongs side by side.",
     supportingCopy:
-      "Meaningful comparisons require compatible experimental conditions and clearly identified differences.",
-    metadataTag: "Condition-matched frontier · Regime isolation",
+      "Valid comparisons require matched experimental conditions and clearly flagged differences.",
+    metadataTag: "Matched conditions · Regime isolation",
     startSec: 10.1,
     endSec: 13.8,
     envelope: [0.455, 0.50, 0.59, 0.635],
@@ -152,8 +152,8 @@ export const CINEMATIC_CHAPTERS: CinematicChapterConfig[] = [
     chapterTitle: "05 · The Resolution",
     headline: "Follow every result back to its evidence.",
     supportingCopy:
-      "Inspect the original source, reported measurement, experimental setup and review history.",
-    metadataTag: "Illustrative Table B · Audit flags preserved",
+      "Inspect the primary paper passage, reported metric, experimental setup, and verification notes.",
+    metadataTag: "Illustrative Table B · Audit notes",
     startSec: 14.1,
     endSec: 20.0,
     envelope: [0.625, 0.675, 0.94, 0.995],

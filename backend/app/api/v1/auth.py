@@ -6,7 +6,7 @@ from datetime import timedelta
 from urllib.parse import urlencode, urlparse
 
 import pyotp
-from fastapi import APIRouter, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response, status
 from pydantic import Field
 from pymongo.errors import DuplicateKeyError
 
@@ -23,7 +23,13 @@ from app.core.auth import (
     hash_refresh_token,
     verify_password,
 )
-from app.core.email import send_recovery_email, send_verification_email, send_welcome_email
+from app.core.email import (
+    send_password_updated_email,
+    send_recovery_email,
+    send_signin_alert_email,
+    send_verification_email,
+    send_welcome_email,
+)
 from app.models.common import StrictModel, utc_now
 from app.models.user import (
     AuthActionTokenDocument,
@@ -94,6 +100,46 @@ class AuthCapabilitiesResponse(StrictModel):
     google_oauth_enabled: bool
     smtp_configured: bool
     smtp_from_email: str
+
+
+def _extract_client_context(request: Request) -> tuple[str, str, str]:
+    """Return (device_label, ip_address, utc_timestamp) from HTTP request headers."""
+    ua = (request.headers.get("user-agent") or "").lower()
+    if "iphone" in ua:
+        os_name = "iPhone"
+    elif "ipad" in ua:
+        os_name = "iPad"
+    elif "android" in ua:
+        os_name = "Android"
+    elif "mac os x" in ua or "macintosh" in ua:
+        os_name = "macOS"
+    elif "windows" in ua:
+        os_name = "Windows"
+    elif "linux" in ua:
+        os_name = "Linux"
+    else:
+        os_name = "Unknown device"
+
+    if "edg/" in ua:
+        browser = "Edge"
+    elif "crios/" in ua or ("chrome/" in ua and "edg/" not in ua):
+        browser = "Chrome"
+    elif "firefox/" in ua or "fxios/" in ua:
+        browser = "Firefox"
+    elif "safari/" in ua and "chrome/" not in ua:
+        browser = "Safari"
+    else:
+        browser = "Browser"
+
+    device_label = f"{browser} on {os_name}" if os_name != "Unknown device" else browser
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip_address = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "Unknown")
+    )
+    timestamp = utc_now().strftime("%Y-%m-%d %H:%M UTC")
+    return device_label, ip_address, timestamp
 
 
 def _resolve_frontend_origin(request: Request, settings: SettingsDep) -> str:
@@ -485,7 +531,9 @@ async def register_user(
 @router.post("/verify-email", response_model=UserPublic)
 async def verify_email(
     payload: VerifyEmailRequest,
+    request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> UserPublic:
@@ -504,10 +552,12 @@ async def verify_email(
     await _issue_session_response(
         user=updated, auth_repo=auth_repo, settings=settings, response=response
     )
-    await send_welcome_email(
+    background_tasks.add_task(
+        send_welcome_email,
         settings=settings,
         to_email=updated.email,
         username=updated.username,
+        frontend_base=_resolve_frontend_origin(request, settings),
     )
     return updated.to_public()
 
@@ -558,6 +608,7 @@ async def login_user(
     payload: LoginRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
@@ -605,9 +656,22 @@ async def login_user(
         )
         return AuthTokensResponse(mfa_required=True, challenge_token=challenge)
 
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username,
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Password",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
+    return tokens
 
 
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
@@ -659,6 +723,7 @@ async def complete_mfa_challenge(
     payload: MfaChallengeRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
@@ -702,9 +767,22 @@ async def complete_mfa_challenge(
         )
 
     _clear_auth_rate_limit(rate_key)
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username,
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Password + 2FA",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
+    return tokens
 
 
 @router.post("/mfa/disable", response_model=UserPublic)
@@ -783,7 +861,9 @@ async def recover_account(
 @router.post("/reset-password", response_model=RecoverAccountResponse)
 async def reset_password(
     payload: ResetPasswordRequest,
+    request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RecoverAccountResponse:
@@ -796,12 +876,24 @@ async def reset_password(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Reset token is invalid or expired",
         )
-    await auth_repo.update_user_fields(
+    updated_user = await auth_repo.update_user_fields(
         token_doc.user_id,
         {"password_hash": hash_password(payload.new_password), "email_verified": True},
     )
     await auth_repo.revoke_all_user_sessions(token_doc.user_id)
     _clear_session_cookies(response, settings)
+    if updated_user is not None:
+        device_label, ip_address, updated_at = _extract_client_context(request)
+        background_tasks.add_task(
+            send_password_updated_email,
+            settings=settings,
+            to_email=updated_user.email,
+            username=updated_user.username,
+            device_label=device_label,
+            ip_address=ip_address,
+            updated_at=updated_at,
+            frontend_base=_resolve_frontend_origin(request, settings),
+        )
     return RecoverAccountResponse(message="Password updated and all sessions signed out.")
 
 
@@ -915,8 +1007,11 @@ async def update_profile(
 @router.post("/change-password", response_model=RecoverAccountResponse)
 async def change_password(
     payload: ChangePasswordRequest,
+    request: Request,
+    background_tasks: BackgroundTasks,
     current_user: CurrentUserDep,
     auth_repo: AuthRepoDep,
+    settings: SettingsDep,
 ) -> RecoverAccountResponse:
     """Change authenticated user's password and revoke sibling refresh sessions."""
     if not current_user.password_hash or not verify_password(
@@ -930,6 +1025,17 @@ async def change_password(
         current_user.id, {"password_hash": hash_password(payload.new_password)}
     )
     await auth_repo.revoke_all_user_sessions(current_user.id)
+    device_label, ip_address, updated_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_password_updated_email,
+        settings=settings,
+        to_email=current_user.email,
+        username=current_user.username,
+        device_label=device_label,
+        ip_address=ip_address,
+        updated_at=updated_at,
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
     return RecoverAccountResponse(message="Password updated successfully.")
 
 
@@ -990,6 +1096,7 @@ async def google_oauth_callback(
     payload: GoogleOAuthCallbackRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     http_client: HttpClientDep,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
@@ -1141,13 +1248,27 @@ async def google_oauth_callback(
     tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username,
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Google OAuth",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
     return GoogleOAuthCallbackResponse(status="authenticated", user=tokens.user)
 
 
 @router.post("/oauth/google/complete-onboarding", response_model=AuthTokensResponse)
 async def complete_google_onboarding(
     payload: CompleteOAuthOnboardingRequest,
+    request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
@@ -1182,9 +1303,11 @@ async def complete_google_onboarding(
     tokens = await _issue_session_response(
         user=updated, auth_repo=auth_repo, settings=settings, response=response
     )
-    await send_welcome_email(
+    background_tasks.add_task(
+        send_welcome_email,
         settings=settings,
         to_email=updated.email,
         username=updated.username,
+        frontend_base=_resolve_frontend_origin(request, settings),
     )
     return tokens

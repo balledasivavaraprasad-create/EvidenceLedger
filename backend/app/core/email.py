@@ -79,10 +79,10 @@ async def _send_resend_https(
                     "html": html_body,
                 },
             )
-            if resp.status_code >= 400:
+            if getattr(resp, "status_code", 200) >= 400:
                 _LOGGER.warning(
                     "Resend API rejected email (status=%s, from=%s)",
-                    resp.status_code,
+                    getattr(resp, "status_code", "unknown"),
                     from_addr,
                 )
             resp.raise_for_status()

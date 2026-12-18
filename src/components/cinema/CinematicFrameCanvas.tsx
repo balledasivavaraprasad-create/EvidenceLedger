@@ -22,7 +22,7 @@ function getAnchorStep(): number {
 }
 
 function getMaxConcurrentDecodes(): number {
-  return isMobileViewport() ? 2 : 4;
+  return isMobileViewport() ? 2 : 3;
 }
 
 const VERT_SRC = `#version 300 es
@@ -87,14 +87,15 @@ interface GlState {
 }
 
 function getMaxLruTextures(): number {
-  if (typeof window === "undefined") return 20;
-  return window.innerWidth < 768 ? 10 : 20;
+  if (typeof window === "undefined") return 14;
+  return window.innerWidth < 768 ? 8 : 14;
 }
 
-function decodeBitmapFullQuality(blob: Blob): Promise<ImageBitmap> {
-  // Desktop preserves native 3840x2160 4K pixels; mobile caps cleanly at 1280px width for fast 60/120fps decode & VRAM stability.
-  if (isMobileViewport()) {
-    return createImageBitmap(blob, { resizeWidth: 1280, resizeQuality: "high" });
+function decodeBitmapForViewport(blob: Blob, targetWidth: number): Promise<ImageBitmap> {
+  // Match decoded bitmap width to actual canvas resolution so 1080p Windows & mobile GPUs
+  // never stall uploading 33MB 4K RGBA textures, while 4K displays preserve full 3840px detail.
+  if (targetWidth < 3600) {
+    return createImageBitmap(blob, { resizeWidth: targetWidth, resizeQuality: "high" });
   }
   return createImageBitmap(blob);
 }
@@ -206,6 +207,9 @@ export function CinematicFrameCanvas({
   const [firstFrameReady, setFirstFrameReady] = useState(false);
 
   const blobCacheRef = useRef<Map<number, Blob>>(new Map());
+  const targetDecodeWidthRef = useRef<number>(
+    typeof window !== "undefined" && window.innerWidth < 768 ? 1200 : 1920,
+  );
   const inFlightFetchRef = useRef<Set<number>>(new Set());
   const activeDecodesRef = useRef(0);
   const inFlightDecodeSetRef = useRef<Set<number>>(new Set());
@@ -451,7 +455,7 @@ export function CinematicFrameCanvas({
       inFlightDecodeSetRef.current.add(idx);
       const isAnchor = idx % anchorStep === 0 || idx === TOTAL_FRAMES - 1;
 
-      void decodeBitmapFullQuality(blob)
+      void decodeBitmapForViewport(blob, targetDecodeWidthRef.current)
         .then((bmp) => {
           const staging = decodedStagingRef.current;
           // Prioritize immediate GPU upload for the exact current frame or very first frame so canvas paints fast
@@ -499,7 +503,7 @@ export function CinematicFrameCanvas({
         if (decodeAsAnchor && !hasFrameInGpu(idx)) {
           const blob = blobCacheRef.current.get(idx)!;
           try {
-            const bmp = await decodeBitmapFullQuality(blob);
+            const bmp = await decodeBitmapForViewport(blob, targetDecodeWidthRef.current);
             uploadBitmap(idx, bmp, true);
             lastRenderKeyRef.current = "";
             renderAtFloatIndex(renderedFloatIdxRef.current);
@@ -518,7 +522,7 @@ export function CinematicFrameCanvas({
         const blob = await res.blob();
         blobCacheRef.current.set(idx, blob);
         if (decodeAsAnchor && !hasFrameInGpu(idx)) {
-          const bmp = await decodeBitmapFullQuality(blob);
+          const bmp = await decodeBitmapForViewport(blob, targetDecodeWidthRef.current);
           uploadBitmap(idx, bmp, true);
           lastRenderKeyRef.current = "";
           renderAtFloatIndex(renderedFloatIdxRef.current);
@@ -552,6 +556,10 @@ export function CinematicFrameCanvas({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const nextW = Math.min(3840, Math.max(320, Math.floor(rect.width * dpr)));
       const nextH = Math.min(2160, Math.max(200, Math.floor(rect.height * dpr)));
+      targetDecodeWidthRef.current = Math.min(
+        3840,
+        Math.max(isMobileViewport() ? 1080 : 1600, Math.ceil(nextW * 1.05)),
+      );
       // Ignore mobile browser URL-bar height-only jitters while scrolling
       if (
         rect.width < 768 &&
@@ -656,9 +664,12 @@ export function CinematicFrameCanvas({
     const tickFrame = () => {
       if (!visibleRef.current) return;
 
-      // Upload at most 1 decoded 4K bitmap per vsync to prevent 132MB burst stalls
+      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
+
+      // Upload at most 1 decoded bitmap per vsync, and defer upload if the previous frame ran long
+      // so fast scrolling never compounds a decode/upload stall on mobile or Windows GPUs.
       const staging = decodedStagingRef.current;
-      if (staging.size > 0) {
+      if (staging.size > 0 && dt <= 0.032) {
         let bestIdx = -1;
         let bestDist = Infinity;
         for (const k of staging.keys()) {
@@ -691,8 +702,7 @@ export function CinematicFrameCanvas({
         return;
       }
 
-      const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-      const speed = Math.abs(diff) > 15 ? 48 : 34;
+      const speed = Math.abs(diff) > 15 ? 42 : 28;
       const ease = 1 - Math.exp(-speed * dt);
       const next = cur + diff * ease;
       renderedFloatIdxRef.current = next;

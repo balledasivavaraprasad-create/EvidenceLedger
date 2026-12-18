@@ -21,6 +21,9 @@ export function LiquidGlassPanel({ chapter, hostRef }: LiquidGlassPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
+      return;
+    }
     const host = hostRef?.current;
     const panel = panelRef.current;
     if (!host || !panel) return;

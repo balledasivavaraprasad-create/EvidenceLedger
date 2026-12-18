@@ -4,6 +4,7 @@ import { ChapterNavigation } from "@/components/cinema/ChapterNavigation";
 import { useOptionalAuth } from "@/lib/auth/AuthContext";
 import { CinematicScrollStage } from "@/components/cinema/CinematicScrollStage";
 import { FinalCTA } from "@/components/cinema/FinalCTA";
+import { InteractiveProofSpecimen } from "@/components/cinema/InteractiveProofSpecimen";
 import { SceneProgressIndicator } from "@/components/cinema/SceneProgressIndicator";
 import { FolioIndexDialog } from "@/components/layout/FolioIndexDialog";
 import { PreloaderVeil } from "@/components/layout/PreloaderVeil";
@@ -185,6 +186,7 @@ export function CinematicLandingPage() {
           onDiscoverHow={handleDiscoverHow}
         />
 
+        <InteractiveProofSpecimen />
         <MemoComparabilitySection />
         <MemoMethodologySection />
         <MemoFinalCTA

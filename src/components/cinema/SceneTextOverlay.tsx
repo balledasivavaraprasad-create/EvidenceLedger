@@ -60,7 +60,6 @@ export function SceneTextOverlay({
         heroEl.style.visibility = heroOpacity <= 0.005 ? "hidden" : "visible";
         heroEl.style.transform = `translate3d(0, ${heroTy.toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
         heroEl.style.pointerEvents = heroOpacity > 0.45 ? "auto" : "none";
-        heroEl.inert = heroOpacity <= 0.45;
         heroEl.setAttribute("aria-hidden", heroOpacity <= 0.02 ? "true" : "false");
       }
 

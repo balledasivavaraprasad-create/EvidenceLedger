@@ -27,7 +27,7 @@ export function SceneProgressIndicator({
         className={`pointer-events-auto relative flex flex-col items-center gap-2.5 rounded-full border px-2 py-3 ${
           isDark
             ? "border-white/18 text-[#F4F2ED]"
-            : "border-[#0E141B]/16 bg-[#EFECE6]/92 text-[#0E141B] shadow-sm backdrop-blur-md"
+            : "border-[#131313]/16 bg-[#EFECE6]/92 text-[#131313] shadow-sm backdrop-blur-md"
         }`}
       >
         {isDark && (
@@ -43,11 +43,11 @@ export function SceneProgressIndicator({
         <div
           aria-hidden="true"
           className={`relative z-10 h-12 w-[2px] overflow-hidden rounded-full ${
-            isDark ? "bg-white/14" : "bg-[#0E141B]/14"
+            isDark ? "bg-white/14" : "bg-[#131313]/14"
           }`}
         >
           <div
-            className="h-full w-full origin-top rounded-full bg-[#3B82F6]"
+            className="h-full w-full origin-top rounded-full bg-[#7b7b7b]"
             style={{
               transform: isPastFilm
                 ? "scaleY(1)"
@@ -73,8 +73,8 @@ export function SceneProgressIndicator({
                   aria-hidden="true"
                   className={`pointer-events-none absolute right-7 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 ${
                     isDark
-                      ? "border border-white/15 bg-[#101215]/95 text-[#F5F3EE]"
-                      : "border border-[#D9D7D0] bg-[#FCFBF8]/95 text-[#151719] shadow-sm"
+                      ? "border border-white/15 bg-[#121212]/95 text-[#F5F3EE]"
+                      : "border border-[#D9D7D0] bg-[#FCFBF8]/95 text-[#171717] shadow-sm"
                   }`}
                 >
                   {chapter.number} · {chapter.title}
@@ -83,11 +83,11 @@ export function SceneProgressIndicator({
                   className={`block rounded-full transition-all duration-300 ${
                     isCurrent
                       ? isDark
-                        ? "h-2.5 w-2.5 bg-[#608CE8] ring-4 ring-[#608CE8]/20"
-                        : "h-2.5 w-2.5 bg-[#3457A5] ring-4 ring-[#3457A5]/20"
+                        ? "h-2.5 w-2.5 bg-[#898989] ring-4 ring-[#898989]/20"
+                        : "h-2.5 w-2.5 bg-[#555555] ring-4 ring-[#555555]/20"
                       : isDark
                         ? "h-1.5 w-1.5 bg-white/30 group-hover:scale-125 group-hover:bg-white/80"
-                        : "h-1.5 w-1.5 bg-[#151719]/25 group-hover:scale-125 group-hover:bg-[#151719]/80"
+                        : "h-1.5 w-1.5 bg-[#171717]/25 group-hover:scale-125 group-hover:bg-[#171717]/80"
                   }`}
                 />
               </button>

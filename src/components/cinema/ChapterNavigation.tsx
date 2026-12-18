@@ -39,7 +39,7 @@ export function ChapterNavigation({
         className={`folio-container flex h-14 items-center justify-between gap-2 rounded-full border px-3.5 transition-colors duration-500 sm:h-16 sm:gap-4 sm:px-6 ${
           isDark
             ? "liquid-glass-pill border-white/16 text-[#F4F2ED]"
-            : "border-[#0E141B]/14 bg-[#F7F8FA]/90 text-[#0E141B] shadow-sm backdrop-blur-md"
+            : "border-[#131313]/14 bg-[#f8f8f8]/90 text-[#131313] shadow-sm backdrop-blur-md"
         }`}
       >
         <a
@@ -68,11 +68,11 @@ export function ChapterNavigation({
             />
             <path
               d="M7 15.5C9.5 15.5 10.5 8.5 13 8.5C14.8 8.5 15.2 12.2 17.5 12.2"
-              stroke={isDark ? "#60A5FA" : "#2563EB"}
+              stroke={isDark ? "#9c9c9c" : "#606060"}
               strokeWidth="1.75"
               strokeLinecap="round"
             />
-            <circle cx="17.5" cy="12.2" r="1.8" fill={isDark ? "#60A5FA" : "#2563EB"} />
+            <circle cx="17.5" cy="12.2" r="1.8" fill={isDark ? "#9c9c9c" : "#606060"} />
           </svg>
           <span className="font-sans text-base font-semibold tracking-[-0.02em] sm:text-lg">
             EvidenceLedger
@@ -93,11 +93,11 @@ export function ChapterNavigation({
                 className={`min-h-[40px] whitespace-nowrap transition-colors ${
                   active
                     ? isDark
-                      ? "text-[#60A5FA]"
-                      : "text-[#2563EB]"
+                      ? "text-[#9c9c9c]"
+                      : "text-[#606060]"
                     : isDark
-                      ? "text-[#E2E8F0] hover:text-white"
-                      : "text-[#475569] hover:text-[#0E141B]"
+                      ? "text-[#e7e7e7] hover:text-white"
+                      : "text-[#535353] hover:text-[#131313]"
                 }`}
               >
                 {item.navLabel}
@@ -112,8 +112,8 @@ export function ChapterNavigation({
             onClick={onSkipFilm}
             className={`hidden min-h-[40px] whitespace-nowrap rounded-full px-3 font-mono text-[11px] tracking-[0.06em] uppercase transition-colors md:inline-flex md:items-center ${
               isDark
-                ? "text-[#9AA5B8] hover:text-[#F4F2ED]"
-                : "text-[#4A5568] hover:text-[#0E141B]"
+                ? "text-[#a4a4a4] hover:text-[#F4F2ED]"
+                : "text-[#545454] hover:text-[#131313]"
             }`}
           >
             Skip Film
@@ -125,11 +125,11 @@ export function ChapterNavigation({
             aria-label="Open full chapter index"
             className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors sm:min-h-[44px] sm:gap-2 sm:px-3.5 sm:text-xs ${
               isDark
-                ? "border-white/18 bg-white/6 text-[#F4F2ED] hover:border-[#60A5FA]"
-                : "border-[#0E141B]/16 bg-[#0E141B]/5 text-[#0E141B] hover:border-[#2563EB]"
+                ? "border-white/18 bg-white/6 text-[#F4F2ED] hover:border-[#9c9c9c]"
+                : "border-[#131313]/16 bg-[#131313]/5 text-[#131313] hover:border-[#606060]"
             }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#7b7b7b]" aria-hidden="true" />
             <span className="hidden sm:inline">Index</span>
             <span className="sm:hidden">Menu</span>
             <span className="tabular-nums opacity-75">{activeChapter.number}/08</span>
@@ -139,8 +139,8 @@ export function ChapterNavigation({
             to={isAuthenticated ? "/app" : "/auth/sign-in"}
             className={`hidden min-h-[40px] whitespace-nowrap rounded-full px-3 font-sans text-xs font-medium transition-colors sm:inline-flex sm:items-center ${
               isDark
-                ? "text-[#D7DFEB] hover:text-white"
-                : "text-[#3B4656] hover:text-[#0E141B]"
+                ? "text-[#dedede] hover:text-white"
+                : "text-[#454545] hover:text-[#131313]"
             }`}
           >
             {isAuthenticated
@@ -152,8 +152,8 @@ export function ChapterNavigation({
             to={isAuthenticated ? "/app" : "/auth/sign-up"}
             className={`hidden min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-sans text-xs font-semibold transition-colors sm:inline-flex ${
               isDark
-                ? "bg-[#F4F2ED] text-[#080B12] hover:bg-[#60A5FA]"
-                : "bg-[#0E141B] text-[#F4F2ED] hover:bg-[#2563EB]"
+                ? "bg-[#F4F2ED] text-[#0b0b0b] hover:bg-[#9c9c9c]"
+                : "bg-[#131313] text-[#F4F2ED] hover:bg-[#606060]"
             }`}
           >
             <span>{isAuthenticated ? "Open Ledger" : "Create Account"}</span>

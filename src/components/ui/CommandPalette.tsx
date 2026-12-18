@@ -115,6 +115,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(() => {
@@ -132,8 +133,16 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (!open) return;
     setQuery("");
     setActiveIndex(0);
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const id = window.setTimeout(() => inputRef.current?.focus(), 20);
-    return () => window.clearTimeout(id);
+    return () => {
+      window.clearTimeout(id);
+      document.body.style.overflow = overflow;
+      previous?.focus();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -141,6 +150,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       setActiveIndex(0);
     }
   }, [filtered.length, activeIndex]);
+
+  useEffect(() => {
+    dialogRef.current?.querySelectorAll("li button")[activeIndex]?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   if (!open) return null;
 
@@ -150,25 +163,27 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#101215]/60 px-4 pt-[12vh]"
+    <dialog ref={dialogRef}
+      className="command-dialog"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
       role="dialog"
       aria-modal="true"
       aria-label="Workspace command palette"
-      onClick={onClose}
+      onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
     >
       <div
         className="el-panel-reveal w-full max-w-lg overflow-hidden rounded-2xl border border-[#D9D7D0] bg-[#FCFBF8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[#D9D7D0] px-4 py-3">
-          <Search className="h-4 w-4 shrink-0 text-[#3457A5]" aria-hidden="true" />
+          <Search className="h-4 w-4 shrink-0 text-[#555555]" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
               if (e.key === "Escape") {
                 e.preventDefault();
                 onClose();
@@ -187,21 +202,21 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             }}
             placeholder="Jump to workspace, literature, history, or settings..."
             aria-label="Filter commands"
-            className="w-full bg-transparent font-sans text-sm text-[#151719] placeholder:text-[#535960] focus:outline-none"
+            className="w-full bg-transparent font-sans text-sm text-[#171717] placeholder:text-[#585858] focus:outline-none"
           />
           <button
             type="button"
-            onClick={onClose}
+            onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
             aria-label="Close command palette"
-            className="rounded-md p-1 text-[#535960] hover:bg-[#ECEAE4] hover:text-[#151719]"
+            className="rounded-md p-1 text-[#585858] hover:bg-[#ECEAE4] hover:text-[#171717]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <ul role="listbox" aria-label="Available commands" className="max-h-80 overflow-y-auto p-2">
+        <ul aria-label="Available commands" className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <li className="px-3 py-6 text-center font-sans text-xs text-[#535960]">
+            <li className="px-3 py-6 text-center font-sans text-xs text-[#585858]">
               No matching commands.
             </li>
           ) : (
@@ -209,27 +224,28 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               const Icon = item.icon;
               const isSelected = idx === activeIndex;
               return (
-                <li key={item.id} role="option" aria-selected={isSelected}>
+                <li key={item.id}>
                   <button
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
+                    onFocus={() => setActiveIndex(idx)}
                     onClick={() => selectItem(item)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-colors ${
                       isSelected
-                        ? "bg-[#3457A5] text-[#FCFBF8]"
-                        : "text-[#151719] hover:bg-[#ECEAE4]"
+                        ? "bg-[#555555] text-[#FCFBF8]"
+                        : "text-[#171717] hover:bg-[#ECEAE4]"
                     }`}
                   >
                     <span className="flex items-center gap-3">
                       <Icon
-                        className={`h-4 w-4 ${isSelected ? "text-[#FCFBF8]" : "text-[#3457A5]"}`}
+                        className={`h-4 w-4 ${isSelected ? "text-[#FCFBF8]" : "text-[#555555]"}`}
                         aria-hidden="true"
                       />
                       <span className="font-sans text-sm font-medium">{item.label}</span>
                     </span>
                     <span
                       className={`font-mono text-[11px] ${
-                        isSelected ? "text-[#FCFBF8]/85" : "text-[#535960]"
+                        isSelected ? "text-[#FCFBF8]/85" : "text-[#585858]"
                       }`}
                     >
                       {item.hint}
@@ -241,11 +257,11 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           )}
         </ul>
 
-        <div className="flex items-center justify-between border-t border-[#D9D7D0] bg-[#F5F3EE] px-4 py-2 font-mono text-[10px] text-[#535960]">
+        <div className="flex items-center justify-between border-t border-[#D9D7D0] bg-[#F5F3EE] px-4 py-2 font-mono text-[10px] text-[#585858]">
           <span>↑↓ Navigate · ↵ Open</span>
           <span>ESC Close</span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

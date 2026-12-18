@@ -108,7 +108,7 @@ export function ParetoFrontierCanvas({
         ctx.lineTo(box.right, y);
         ctx.stroke();
 
-        ctx.fillStyle = "#4A5568";
+        ctx.fillStyle = "#545454";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
         ctx.fillText(String(val), box.left - 10, y);
@@ -123,7 +123,7 @@ export function ParetoFrontierCanvas({
         ctx.lineTo(x, box.bottom);
         ctx.stroke();
 
-        ctx.fillStyle = "#4A5568";
+        ctx.fillStyle = "#545454";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.fillText(`${val} ms`, x, box.bottom + 10);
@@ -138,7 +138,7 @@ export function ParetoFrontierCanvas({
       ctx.stroke();
 
       // Axis labels
-      ctx.fillStyle = "#4A5568";
+      ctx.fillStyle = "#545454";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText("THROUGHPUT (TOK/S PER GPU ↑)", box.left + 8, box.top);
@@ -163,7 +163,7 @@ export function ParetoFrontierCanvas({
 
       if (frontierCoords.length >= 2) {
         ctx.save();
-        ctx.strokeStyle = "#2563EB";
+        ctx.strokeStyle = "#606060";
         ctx.lineWidth = 2;
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -180,7 +180,7 @@ export function ParetoFrontierCanvas({
       const focusState = stateRef.current[focusId];
       if (focusState && focusState.alpha > 0.2) {
         ctx.save();
-        ctx.strokeStyle = "rgba(37, 99, 235, 0.35)";
+        ctx.strokeStyle = "rgba(125, 104, 71, 0.35)";
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -212,9 +212,9 @@ export function ParetoFrontierCanvas({
           ctx.setLineDash([]);
           ctx.fillStyle = "rgba(194, 106, 10, 0.28)";
         } else if (pt.coords[curRegime].onFrontier) {
-          ctx.fillStyle = isFocus ? "#2563EB" : "#0E8A61";
+          ctx.fillStyle = isFocus ? "#606060" : "#0E8A61";
         } else {
-          ctx.fillStyle = "#64748B";
+          ctx.fillStyle = "#727272";
         }
 
         ctx.beginPath();
@@ -222,14 +222,14 @@ export function ParetoFrontierCanvas({
         ctx.fill();
 
         if (isFocus) {
-          ctx.strokeStyle = "#0E141B";
+          ctx.strokeStyle = "#131313";
           ctx.lineWidth = 1.75;
           ctx.beginPath();
           ctx.arc(st.x, st.y, st.radius + 6, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        ctx.fillStyle = pt.compatible ? "#0E141B" : "#C26A0A";
+        ctx.fillStyle = pt.compatible ? "#131313" : "#C26A0A";
         ctx.font = isFocus
           ? '600 11px "JetBrains Mono", monospace'
           : '11px "JetBrains Mono", monospace';

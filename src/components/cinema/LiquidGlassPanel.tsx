@@ -44,30 +44,30 @@ export function LiquidGlassPanel({ chapter, hostRef }: LiquidGlassPanelProps) {
     >
       <div
         className={`mb-3 flex items-center justify-between gap-3 border-b pb-2.5 font-mono text-[11px] tracking-[0.14em] uppercase ${
-          isLightSurface ? "border-[#0E141B]/12" : "border-white/12"
+          isLightSurface ? "border-[#131313]/12" : "border-white/12"
         }`}
       >
         <span
           className={`flex items-center gap-2 ${
-            isLightSurface ? "text-[#1D4ED8]" : "text-[#60A5FA]"
+            isLightSurface ? "text-[#4d4d4d]" : "text-[#9c9c9c]"
           }`}
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              isLightSurface ? "bg-[#1D4ED8]" : "bg-[#60A5FA]"
+              isLightSurface ? "bg-[#4d4d4d]" : "bg-[#9c9c9c]"
             }`}
             aria-hidden="true"
           />
           <span>{chapter.chapterTitle}</span>
         </span>
-        <span className={isLightSurface ? "text-[#475569]" : "text-[#A3AEBF]"}>
+        <span className={isLightSurface ? "text-[#535353]" : "text-[#adadad]"}>
           {chapter.number} / 05
         </span>
       </div>
 
       <h2
         className={`font-sans text-[clamp(1.45rem,2.3vw,2.05rem)] leading-[1.12] font-semibold tracking-[-0.03em] ${
-          isLightSurface ? "text-[#0E141B]" : "text-[#F8FAFC]"
+          isLightSurface ? "text-[#131313]" : "text-[#fafafa]"
         }`}
       >
         {chapter.headline}
@@ -75,7 +75,7 @@ export function LiquidGlassPanel({ chapter, hostRef }: LiquidGlassPanelProps) {
 
       <p
         className={`mt-3 font-sans text-sm leading-relaxed sm:text-[15px] ${
-          isLightSurface ? "text-[#1E293B]" : "text-[#E2E8F0]"
+          isLightSurface ? "text-[#282828]" : "text-[#e7e7e7]"
         }`}
       >
         {chapter.supportingCopy}
@@ -84,8 +84,8 @@ export function LiquidGlassPanel({ chapter, hostRef }: LiquidGlassPanelProps) {
       <div
         className={`mt-4 border-t pt-3 font-mono text-[11px] tracking-[0.03em] ${
           isLightSurface
-            ? "border-[#0E141B]/12 text-[#475569]"
-            : "border-white/14 text-[#CBD5E1]"
+            ? "border-[#131313]/12 text-[#535353]"
+            : "border-white/14 text-[#d4d4d4]"
         }`}
       >
         {chapter.metadataTag}

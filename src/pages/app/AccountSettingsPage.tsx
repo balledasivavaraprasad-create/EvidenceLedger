@@ -37,15 +37,15 @@ export function AccountSettingsPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
+        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#606060] uppercase">
           Account Preferences
         </p>
-        <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
+        <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#131313]">
           Account Settings
         </h1>
       </div>
 
-      <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6">
+      <section className="rounded-2xl border border-[#131313]/12 bg-white p-6">
         <form
           onSubmit={(e) => {
             void handleSaveProfile(e);
@@ -105,7 +105,7 @@ export function AccountSettingsPage() {
                 type="text"
                 readOnly
                 value={`@${user?.username ?? ""}`}
-                className={`${inputClassName("light")} bg-[#F4F2ED]! font-mono text-[#586375]!`}
+                className={`${inputClassName("light")} bg-[#F4F2ED]! font-mono text-[#626262]!`}
               />
             )}
           </FormField>
@@ -117,7 +117,7 @@ export function AccountSettingsPage() {
                 type="email"
                 readOnly
                 value={user?.email ?? ""}
-                className={`${inputClassName("light")} bg-[#F4F2ED]! text-[#586375]!`}
+                className={`${inputClassName("light")} bg-[#F4F2ED]! text-[#626262]!`}
               />
             )}
           </FormField>
@@ -128,7 +128,7 @@ export function AccountSettingsPage() {
             </Button>
             <Link
               to="/app/settings/security"
-              className="font-sans text-xs font-medium text-[#2563EB] hover:underline"
+              className="font-sans text-xs font-medium text-[#606060] hover:underline"
             >
               Go to Two-Factor &amp; Session Security →
             </Link>

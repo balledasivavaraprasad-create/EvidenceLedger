@@ -143,14 +143,14 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
   return (
     <section
       aria-label="Full-text access rights and retrieval"
-      className="space-y-4 rounded-2xl border border-[#0E141B]/12 bg-white/95 p-5 shadow-xs"
+      className="space-y-4 rounded-2xl border border-[#131313]/12 bg-white/95 p-5 shadow-xs"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#2563EB] uppercase">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#606060] uppercase">
             Full-Text Access &amp; Licensing
           </p>
-          <h2 className="mt-0.5 font-sans text-sm font-semibold text-[#0E141B]">
+          <h2 className="mt-0.5 font-sans text-sm font-semibold text-[#131313]">
             Rights Verification &amp; Permitted Retrieval
           </h2>
         </div>
@@ -163,11 +163,11 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
         <PermissionPill label="AI / RAG Processing" value={rights.ai_processing_permitted} />
       </div>
 
-      <div className="space-y-1.5 rounded-xl border border-[#0E141B]/10 bg-[#FAF8F4] p-3.5 text-xs">
+      <div className="space-y-1.5 rounded-xl border border-[#131313]/10 bg-[#FAF8F4] p-3.5 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[11px] text-[#4A5568]">
+          <span className="font-mono text-[11px] text-[#545454]">
             License:{" "}
-            <strong className="text-[#0E141B]">
+            <strong className="text-[#131313]">
               {rights.license_name || "Unverified / Not disclosed"}
             </strong>
             {rights.license_source ? ` (via ${rights.license_source})` : ""}
@@ -177,7 +177,7 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
               href={rights.license_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-[11px] text-[#2563EB] hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[11px] text-[#606060] hover:underline"
             >
               <span>License terms</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -185,11 +185,11 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
           ) : null}
         </div>
         {rights.usage_terms ? (
-          <p className="font-sans text-xs text-[#3D4756]">{rights.usage_terms}</p>
+          <p className="font-sans text-xs text-[#464646]">{rights.usage_terms}</p>
         ) : null}
         {rights.fulltext_format !== "none" ? (
-          <p className="font-mono text-[11px] text-[#4A5568]">
-            Preferred format: <span className="text-[#0E141B] uppercase">{rights.fulltext_format}</span>
+          <p className="font-mono text-[11px] text-[#545454]">
+            Preferred format: <span className="text-[#131313] uppercase">{rights.fulltext_format}</span>
             {rights.article_version ? ` · Version: ${rights.article_version}` : ""}
           </p>
         ) : null}
@@ -198,16 +198,16 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
       {/* OA Locations */}
       {rights.oa_locations.length > 0 ? (
         <div className="space-y-1.5">
-          <p className="font-mono text-[10px] font-semibold tracking-wider text-[#4A5568] uppercase">
+          <p className="font-mono text-[10px] font-semibold tracking-wider text-[#545454] uppercase">
             Resolved Open-Access Locations ({rights.oa_locations.length})
           </p>
           <ul className="space-y-1">
             {rights.oa_locations.slice(0, 4).map((loc) => (
               <li
                 key={`${loc.source_provider}-${loc.url}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#0E141B]/8 bg-white px-3 py-1.5 font-mono text-[11px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#131313]/8 bg-white px-3 py-1.5 font-mono text-[11px]"
               >
-                <span className="text-[#4A5568]">
+                <span className="text-[#545454]">
                   {loc.source_provider} · {loc.host_type}
                   {loc.license ? ` · ${loc.license}` : ""}
                 </span>
@@ -215,7 +215,7 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
                   href={loc.xml_url || loc.pdf_url || loc.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[#2563EB] hover:underline"
+                  className="inline-flex items-center gap-1 text-[#606060] hover:underline"
                 >
                   <span>{loc.xml_url ? "XML" : loc.pdf_url ? "PDF" : "Source"}</span>
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -227,10 +227,10 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
       ) : null}
 
       {/* Retrieval Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0E141B]/10 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#131313]/10 pt-3">
         <label
           className={`flex items-center gap-2 font-sans text-xs ${
-            aiAllowed ? "text-[#0E141B]" : "cursor-not-allowed text-[#64748B]"
+            aiAllowed ? "text-[#131313]" : "cursor-not-allowed text-[#727272]"
           }`}
         >
           <input
@@ -238,7 +238,7 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
             checked={runRagExtraction}
             disabled={!aiAllowed || isJobRunning}
             onChange={(e) => setRunRagExtraction(e.target.checked)}
-            className="h-4 w-4 rounded border-[#0E141B]/25 text-[#2563EB]"
+            className="h-4 w-4 rounded border-[#131313]/25 text-[#606060]"
           />
           <span>
             Run Gemini evidence extraction after retrieval{" "}
@@ -278,7 +278,7 @@ export function AccessRightsPanel({ paperId, initialRights }: AccessRightsPanelP
               ? "border-[#1B7F5C]/35 bg-[#ECFDF5] text-[#065F46]"
               : activeJob.status === "failed"
                 ? "border-[#B91C1C]/35 bg-[#FEF2F2] text-[#991B1B]"
-                : "border-[#2563EB]/30 bg-[#EFF6FF] text-[#1E3A8A]"
+                : "border-[#606060]/30 bg-[#f5f5f5] text-[#3a3a3a]"
           }`}
         >
           <div className="flex items-center justify-between gap-2">

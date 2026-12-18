@@ -80,8 +80,8 @@ const queryClient = new QueryClient({
 function RouteFallback() {
   return (
     <div className="el-obsidian-grid flex min-h-dvh items-center justify-center p-6 text-[#F4F2ED]">
-      <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0E131D]/90 px-4 py-2 font-sans text-xs">
-        <Loader2 className="h-4 w-4 animate-spin text-[#60A5FA]" aria-hidden="true" />
+      <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#131313]/90 px-4 py-2 font-sans text-xs">
+        <Loader2 className="h-4 w-4 animate-spin text-[#9c9c9c]" aria-hidden="true" />
         <span>Loading view…</span>
       </div>
     </div>

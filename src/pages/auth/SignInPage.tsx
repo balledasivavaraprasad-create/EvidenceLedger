@@ -105,7 +105,7 @@ export function SignInPage() {
           New to EvidenceLedger?{" "}
           <Link
             to="/auth/sign-up"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Create a researcher account
           </Link>
@@ -117,7 +117,7 @@ export function SignInPage() {
 
         <div className="relative flex items-center" aria-hidden="true">
           <div className="w-full border-t border-white/12" />
-          <span className="shrink-0 px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E9AAE]">
+          <span className="shrink-0 px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">
             Or sign in with credentials
           </span>
           <div className="w-full border-t border-white/12" />
@@ -163,7 +163,7 @@ export function SignInPage() {
                       }
                     })();
                   }}
-                  className="inline-flex font-medium text-[#93C5FD] underline underline-offset-4 hover:text-white disabled:opacity-60"
+                  className="inline-flex font-medium text-[#bebebe] underline underline-offset-4 hover:text-white disabled:opacity-60"
                 >
                   {resendingVerification
                     ? "Sending verification email…"
@@ -212,18 +212,18 @@ export function SignInPage() {
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <label className="inline-flex cursor-pointer items-center gap-2 font-sans text-xs text-[#C8D0DC]">
+            <label className="inline-flex cursor-pointer items-center gap-2 font-sans text-xs text-[#cfcfcf]">
               <input
                 type="checkbox"
                 {...register("rememberIdentifier")}
-                className="h-4 w-4 rounded border-white/25 bg-[#0B0F18] accent-[#2563EB]"
+                className="h-4 w-4 rounded border-white/25 bg-[#0f0f0f] accent-[#606060]"
               />
               <span>Remember email or handle on this device</span>
             </label>
 
             <Link
               to="/auth/recover-account"
-              className="font-sans text-xs font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+              className="font-sans text-xs font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
             >
               Forgot password?
             </Link>

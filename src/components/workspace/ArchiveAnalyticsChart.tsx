@@ -11,8 +11,10 @@ interface ArchiveAnalyticsChartProps {
 const STATUS_BUCKETS = [
   { key: "completed", label: "Completed", color: "#28745B" },
   { key: "partial", label: "Partial", color: "#A88B5C" },
-  { key: "cancelled", label: "Cancelled", color: "#535960" },
-  { key: "active", label: "Queued / Running", color: "#3457A5" },
+  { key: "failed", label: "Failed", color: "#991B1B" },
+  { key: "insufficient_evidence", label: "Insufficient evidence", color: "#775B30" },
+  { key: "cancelled", label: "Cancelled", color: "#585858" },
+  { key: "active", label: "Queued / Running", color: "#555555" },
 ] as const;
 
 /**
@@ -26,13 +28,17 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
     const map: Record<string, number> = {
       completed: 0,
       partial: 0,
+      failed: 0,
+      insufficient_evidence: 0,
       cancelled: 0,
       active: 0,
     };
     for (const run of runs) {
       const s = run.status.toLowerCase();
       if (s === "completed") map.completed += 1;
-      else if (s.includes("partial") || s === "failed") map.partial += 1;
+      else if (s === "partially_completed") map.partial += 1;
+      else if (s === "failed") map.failed += 1;
+      else if (s === "insufficient_evidence") map.insufficient_evidence += 1;
       else if (s === "cancelled") map.cancelled += 1;
       else map.active += 1;
     }
@@ -49,16 +55,16 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#535960] uppercase">
+          <p className="font-mono text-[10px] font-medium tracking-[0.12em] text-[#585858] uppercase">
             Archive Distribution
           </p>
-          <h2 className="mt-0.5 font-serif text-lg text-[#151719]">
+          <h2 className="mt-0.5 font-serif text-lg text-[#171717]">
             Research Runs by Completion State ({runs.length})
           </h2>
         </div>
         <div
           aria-live="polite"
-          className="font-mono text-xs text-[#535960] tabular-nums"
+          className="font-mono text-xs text-[#585858] tabular-nums"
         >
           {hoveredBucket
             ? `${hoveredBucket.label}: ${counts[hoveredBucket.key]} run(s)`
@@ -67,7 +73,7 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
       </div>
 
       {runs.length === 0 ? (
-        <p className="py-4 font-sans text-xs text-[#535960]">
+        <p className="py-4 font-sans text-xs text-[#585858]">
           Run a synthesis to see your actual completion distribution here.
         </p>
       ) : (
@@ -82,7 +88,7 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
                 onMouseLeave={() => setHoveredKey(null)}
                 className="grid grid-cols-12 items-center gap-3"
               >
-                <span className="col-span-4 font-mono text-[11px] text-[#535960] sm:col-span-3">
+                <span className="col-span-4 font-mono text-[11px] text-[#585858] sm:col-span-3">
                   {bucket.label}
                 </span>
                 <div className="col-span-6 h-2.5 overflow-hidden rounded-full bg-[#ECEAE4] sm:col-span-8">
@@ -94,7 +100,7 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
                     }}
                   />
                 </div>
-                <span className="col-span-2 text-right font-mono text-xs font-semibold text-[#151719] tabular-nums sm:col-span-1">
+                <span className="col-span-2 text-right font-mono text-xs font-semibold text-[#171717] tabular-nums sm:col-span-1">
                   {val}
                 </span>
               </div>

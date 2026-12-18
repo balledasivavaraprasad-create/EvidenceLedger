@@ -43,7 +43,7 @@ export function SecuritySettingsPage() {
       const dataUrl = await QRCode.toDataURL(setup.otpauth_uri, {
         width: 200,
         margin: 1,
-        color: { dark: "#0E141B", light: "#FFFFFF" },
+        color: { dark: "#131313", light: "#FFFFFF" },
       });
       setSetupSecret(setup.secret);
       setQrDataUrl(dataUrl);
@@ -124,25 +124,25 @@ export function SecuritySettingsPage() {
   return (
     <div className="max-w-3xl space-y-8">
       <div>
-        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#2563EB] uppercase">
+        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#606060] uppercase">
           Account Security
         </p>
-        <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#0E141B]">
+        <h1 className="mt-1 font-sans text-2xl font-semibold tracking-[-0.025em] text-[#131313]">
           Two-Factor Authentication &amp; Sessions
         </h1>
       </div>
 
       {/* Section 1: TOTP Two-Factor Authentication */}
-      <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6 space-y-5">
+      <section className="rounded-2xl border border-[#131313]/12 bg-white p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#2563EB]" aria-hidden="true" />
-              <h2 className="font-sans text-base font-semibold text-[#0E141B]">
+              <ShieldCheck className="h-5 w-5 text-[#606060]" aria-hidden="true" />
+              <h2 className="font-sans text-base font-semibold text-[#131313]">
                 Authenticator App (TOTP 2FA)
               </h2>
             </div>
-            <p className="font-sans text-xs text-[#4D5768]">
+            <p className="font-sans text-xs text-[#565656]">
               Protect research sessions with time-based one-time codes and single-use backup codes.
             </p>
           </div>
@@ -179,7 +179,7 @@ export function SecuritySettingsPage() {
               {backupCodes.map((c) => (
                 <code
                   key={c}
-                  className="rounded-md border border-[#1B7F5C]/25 bg-white px-2.5 py-1.5 text-center font-mono text-xs font-semibold text-[#0E141B]"
+                  className="rounded-md border border-[#1B7F5C]/25 bg-white px-2.5 py-1.5 text-center font-mono text-xs font-semibold text-[#131313]"
                 >
                   {c}
                 </code>
@@ -190,12 +190,12 @@ export function SecuritySettingsPage() {
 
         {!user?.totp_enabled ? (
           setupSecret && qrDataUrl ? (
-            <div className="grid grid-cols-1 gap-6 rounded-xl border border-[#0E141B]/12 bg-[#FAF9F5] p-5 sm:grid-cols-12 sm:items-center">
+            <div className="grid grid-cols-1 gap-6 rounded-xl border border-[#131313]/12 bg-[#FAF9F5] p-5 sm:grid-cols-12 sm:items-center">
               <div className="flex flex-col items-center space-y-2 sm:col-span-4">
                 <img
                   src={qrDataUrl}
                   alt="Scan this QR code with your authenticator app"
-                  className="h-44 w-44 rounded-lg border border-[#0E141B]/12 bg-white p-2"
+                  className="h-44 w-44 rounded-lg border border-[#131313]/12 bg-white p-2"
                 />
                 <button
                   type="button"
@@ -203,7 +203,7 @@ export function SecuritySettingsPage() {
                     void navigator.clipboard?.writeText(setupSecret);
                     setCopiedSecret(true);
                   }}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#2563EB] hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#606060] hover:underline"
                 >
                   <Copy className="h-3 w-3" aria-hidden="true" />
                   <span>{copiedSecret ? "Copied setup key" : "Copy manual setup key"}</span>
@@ -290,8 +290,8 @@ export function SecuritySettingsPage() {
       </section>
 
       {/* Section 2: Password Rotation */}
-      <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6 space-y-4">
-        <h2 className="font-sans text-base font-semibold text-[#0E141B]">Change Password</h2>
+      <section className="rounded-2xl border border-[#131313]/12 bg-white p-6 space-y-4">
+        <h2 className="font-sans text-base font-semibold text-[#131313]">Change Password</h2>
         {pwMessage ? (
           <p
             role="status"
@@ -341,8 +341,8 @@ export function SecuritySettingsPage() {
       {/* Section 3: Active Sessions */}
       <section className="rounded-2xl border border-[#B91C1C]/20 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-sans text-base font-semibold text-[#0E141B]">Revoke All Sessions</h2>
-          <p className="font-sans text-xs text-[#4D5768]">
+          <h2 className="font-sans text-base font-semibold text-[#131313]">Revoke All Sessions</h2>
+          <p className="font-sans text-xs text-[#565656]">
             Immediately sign out from all browsers and invalidate all active refresh tokens.
           </p>
         </div>

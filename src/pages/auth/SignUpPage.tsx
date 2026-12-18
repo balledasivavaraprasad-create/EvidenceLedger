@@ -108,7 +108,7 @@ export function SignUpPage() {
     "bg-white/10",
     "bg-[#EF4444]",
     "bg-[#F59E0B]",
-    "bg-[#60A5FA]",
+    "bg-[#9c9c9c]",
     "bg-[#10B981]",
   ];
 
@@ -122,7 +122,7 @@ export function SignUpPage() {
           Already registered?{" "}
           <Link
             to="/auth/sign-in"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Sign in to your account
           </Link>
@@ -134,7 +134,7 @@ export function SignUpPage() {
 
         <div className="relative flex items-center" aria-hidden="true">
           <div className="w-full border-t border-white/12" />
-          <span className="shrink-0 bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E9AAE]">
+          <span className="shrink-0 bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">
             Or register with email
           </span>
           <div className="w-full border-t border-white/12" />
@@ -224,7 +224,7 @@ export function SignUpPage() {
             }
             labelExtra={
               usernameCheck.status === "checking" ? (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9BA6B6]">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#a5a5a5]">
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                   Checking…
                 </span>
@@ -246,7 +246,7 @@ export function SignUpPage() {
               <div className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#7E8999]"
+                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#888888]"
                 >
                   @
                 </span>
@@ -290,7 +290,7 @@ export function SignUpPage() {
                   />
                 ))}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#9BA6B6]">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#a5a5a5]">
                 <span>Strength: {strength.label}</span>
                 <span>
                   {strength.checks.minLength ? "8+ chars ✓" : "8+ chars"} ·{" "}

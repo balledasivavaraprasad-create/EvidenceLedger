@@ -174,7 +174,7 @@ function PinnedCinemaRuntime({
     <div
       id="cinematic-film"
       ref={stageContainerRef}
-      className="relative bg-[#080B12] text-[#F6F7F9]"
+      className="relative bg-[#0b0b0b] text-[#f7f7f7]"
     >
       {/* Semantic anchor markers along vertical travel */}
       <div aria-hidden="true">
@@ -225,7 +225,7 @@ function PinnedCinemaRuntime({
           <div className="h-[2px] w-full bg-white/12">
             <div
               ref={scrubberBarRef}
-              className="h-full origin-left bg-[#3B82F6] will-change-transform"
+              className="h-full origin-left bg-[#7b7b7b] will-change-transform"
               style={{ transform: "scaleX(0.01)" }}
             />
           </div>

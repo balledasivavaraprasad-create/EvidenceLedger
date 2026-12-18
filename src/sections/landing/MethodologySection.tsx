@@ -17,11 +17,11 @@ export function MethodologySection() {
       id="methodology"
       ref={sectionRef}
       aria-labelledby="methodology-heading"
-      className="relative bg-[#0D131F] py-24 text-[#F4F2ED] sm:py-32"
+      className="relative bg-[#131313] py-24 text-[#F4F2ED] sm:py-32"
     >
       <div className="folio-container space-y-12">
         <div className="space-y-4 border-b border-white/12 pb-10">
-          <span className="block font-mono text-xs tracking-[0.14em] text-[#60A5FA] uppercase">
+          <span className="block font-mono text-xs tracking-[0.14em] text-[#9c9c9c] uppercase">
             07 · Trust &amp; Methodology
           </span>
           <h2
@@ -31,7 +31,7 @@ export function MethodologySection() {
           >
             Clear provenance. Honest boundaries.
           </h2>
-          <p className="max-w-2xl font-sans text-sm leading-relaxed text-[#9AA5B8] sm:text-base">
+          <p className="max-w-2xl font-sans text-sm leading-relaxed text-[#a4a4a4] sm:text-base">
             Structured extraction makes experimental assumptions inspectable—without claiming that provenance metadata automatically certifies hardware benchmarks or paper claims.
           </p>
         </div>
@@ -41,7 +41,7 @@ export function MethodologySection() {
             <div className="font-mono text-xs tracking-[0.12em] text-[#10B981] uppercase">
               What EvidenceLedger Verifies
             </div>
-            <ul className="space-y-4 font-sans text-sm leading-relaxed text-[#C7D0DE] sm:text-base">
+            <ul className="space-y-4 font-sans text-sm leading-relaxed text-[#cfcfcf] sm:text-base">
               {VERIFICATION_BOUNDARIES.verifies.map((item) => (
                 <li key={item} className="flex items-start gap-3">
                   <Check className="mt-1 h-4 w-4 shrink-0 text-[#10B981]" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function MethodologySection() {
             <div className="font-mono text-xs tracking-[0.12em] text-[#F59E0B] uppercase">
               What We Never Claim
             </div>
-            <ul className="space-y-4 font-sans text-sm leading-relaxed text-[#C7D0DE] sm:text-base">
+            <ul className="space-y-4 font-sans text-sm leading-relaxed text-[#cfcfcf] sm:text-base">
               {VERIFICATION_BOUNDARIES.boundaries.map((item) => (
                 <li key={item} className="flex items-start gap-3">
                   <ShieldAlert

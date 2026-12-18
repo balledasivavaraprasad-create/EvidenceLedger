@@ -133,7 +133,7 @@ export function VerifyEmailPage() {
           Already verified?{" "}
           <Link
             to="/auth/sign-in"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Go to sign in
           </Link>
@@ -141,20 +141,20 @@ export function VerifyEmailPage() {
       }
     >
       <div className="space-y-6">
-        <div className="flex items-start gap-3 rounded-xl border border-[#60A5FA]/25 bg-[#1E3A8A]/20 p-4">
-          <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#60A5FA]" aria-hidden="true" />
-          <div className="space-y-1 font-sans text-xs text-[#DBEAFE]">
+        <div className="flex items-start gap-3 rounded-xl border border-[#9c9c9c]/25 bg-[#3a3a3a]/20 p-4">
+          <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#9c9c9c]" aria-hidden="true" />
+          <div className="space-y-1 font-sans text-xs text-[#e8e8e8]">
             <p className="font-semibold">
               {state?.email
                 ? `Verification pending for ${state.email}`
                 : "Enter your email verification token"}
             </p>
-            <p className="text-[#BFDBFE]/85">
+            <p className="text-[#d8d8d8]/85">
               {state?.deliveryNote ||
                 "Open the verification link sent to your inbox, or click Verify Email Address below."}
             </p>
             {state?.debugToken ? (
-              <p className="mt-2 rounded bg-black/35 px-2.5 py-1.5 font-mono text-[11px] text-[#93C5FD]">
+              <p className="mt-2 rounded bg-black/35 px-2.5 py-1.5 font-mono text-[11px] text-[#bebebe]">
                 Local dev/test token pre-filled below — click Verify Email Address to sign right in.
               </p>
             ) : null}
@@ -241,7 +241,7 @@ export function VerifyEmailPage() {
                   onClick={() => {
                     void handleResend();
                   }}
-                  className="shrink-0 bg-[#1B2333]! text-[#F4F2ED]! border-white/16! hover:bg-[#242F44]!"
+                  className="shrink-0 bg-[#222222]! text-[#F4F2ED]! border-white/16! hover:bg-[#2e2e2e]!"
                 >
                   Resend Link
                 </Button>

@@ -44,7 +44,7 @@ export function SegmentedOtpInput({
         <label
           htmlFor={inputId}
           className={`block font-sans text-xs font-medium tracking-wide ${
-            isObsidian ? "text-[#E5E2DA]" : "text-[#0E141B]"
+            isObsidian ? "text-[#E5E2DA]" : "text-[#131313]"
           }`}
         >
           {label}
@@ -62,8 +62,8 @@ export function SegmentedOtpInput({
           onChange={(e) => handleChange(e.target.value)}
           className={`w-full rounded-lg border px-3.5 py-2.5 font-mono text-sm tracking-[0.18em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isObsidian
-              ? "border-[#F4F2ED]/18 bg-[#0B0F18]/90 text-[#F4F2ED] placeholder:text-[#667285] focus-visible:outline-[#60A5FA]"
-              : "border-[#0E141B]/20 bg-white text-[#0E141B] placeholder:text-[#7D8796] focus-visible:outline-[#2563EB]"
+              ? "border-[#F4F2ED]/18 bg-[#0f0f0f]/90 text-[#F4F2ED] placeholder:text-[#717171] focus-visible:outline-[#9c9c9c]"
+              : "border-[#131313]/20 bg-white text-[#131313] placeholder:text-[#868686] focus-visible:outline-[#606060]"
           }`}
         />
         {error ? (
@@ -86,7 +86,7 @@ export function SegmentedOtpInput({
       <label
         htmlFor={inputId}
         className={`block font-sans text-xs font-medium tracking-wide ${
-          isObsidian ? "text-[#E5E2DA]" : "text-[#0E141B]"
+          isObsidian ? "text-[#E5E2DA]" : "text-[#131313]"
         }`}
       >
         {label}
@@ -104,19 +104,19 @@ export function SegmentedOtpInput({
                 className={`flex h-12 items-center justify-center rounded-lg border font-mono text-lg font-medium tabular-nums transition-all duration-150 ${
                   error
                     ? isObsidian
-                      ? "border-[#EF4444] bg-[#0B0F18]/90 text-[#F4F2ED]"
-                      : "border-[#B91C1C] bg-white text-[#0E141B]"
+                      ? "border-[#EF4444] bg-[#0f0f0f]/90 text-[#F4F2ED]"
+                      : "border-[#B91C1C] bg-white text-[#131313]"
                     : isActiveCell
                       ? isObsidian
-                        ? "border-[#60A5FA] bg-[#131B2A] text-[#F4F2ED] ring-2 ring-[#60A5FA]/35"
-                        : "border-[#2563EB] bg-[#EFF6FF] text-[#0E141B] ring-2 ring-[#2563EB]/25"
+                        ? "border-[#9c9c9c] bg-[#1a1a1a] text-[#F4F2ED] ring-2 ring-[#9c9c9c]/35"
+                        : "border-[#606060] bg-[#f5f5f5] text-[#131313] ring-2 ring-[#606060]/25"
                       : hasDigit
                         ? isObsidian
-                          ? "border-[#F4F2ED]/30 bg-[#101624] text-[#F4F2ED]"
-                          : "border-[#0E141B]/30 bg-white text-[#0E141B]"
+                          ? "border-[#F4F2ED]/30 bg-[#161616] text-[#F4F2ED]"
+                          : "border-[#131313]/30 bg-white text-[#131313]"
                         : isObsidian
-                          ? "border-[#F4F2ED]/14 bg-[#0B0F18]/75 text-[#667285]"
-                          : "border-[#0E141B]/16 bg-[#F9F7F1] text-[#8B95A5]"
+                          ? "border-[#F4F2ED]/14 bg-[#0f0f0f]/75 text-[#717171]"
+                          : "border-[#131313]/16 bg-[#F9F7F1] text-[#949494]"
                 }`}
               >
                 {hasDigit ? digit : "·"}

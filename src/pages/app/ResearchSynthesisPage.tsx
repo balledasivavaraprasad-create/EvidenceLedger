@@ -111,7 +111,7 @@ export function ResearchSynthesisPage() {
         </p>
         <Link
           to="/app/history"
-          className="mt-2 inline-block font-sans text-xs text-[#2563EB] hover:underline"
+          className="mt-2 inline-block font-sans text-xs text-[#606060] hover:underline"
         >
           ← Back to History
         </Link>
@@ -129,7 +129,7 @@ export function ResearchSynthesisPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/app/history"
-          className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#3D4756] hover:text-[#0E141B]"
+          className="inline-flex items-center gap-1.5 font-sans text-xs font-medium text-[#464646] hover:text-[#131313]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to History</span>
@@ -150,11 +150,11 @@ export function ResearchSynthesisPage() {
       </div>
 
       {/* Question & Status Header */}
-      <section className="rounded-2xl border border-[#0E141B]/12 bg-white p-6 shadow-2xs">
+      <section className="rounded-2xl border border-[#131313]/12 bg-white p-6 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#2563EB] uppercase">
+              <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#606060] uppercase">
                 Research Run · {run._id}
               </span>
               {run.domain ? <StatusBadge tone="neutral">{run.domain}</StatusBadge> : null}
@@ -165,7 +165,7 @@ export function ResearchSynthesisPage() {
                 <StatusBadge tone="neutral">iteration {run.current_iteration}</StatusBadge>
               ) : null}
             </div>
-            <h1 className="font-sans text-xl font-semibold text-[#0E141B] sm:text-2xl">
+            <h1 className="font-sans text-xl font-semibold text-[#131313] sm:text-2xl">
               {run.question}
             </h1>
           </div>
@@ -174,24 +174,24 @@ export function ResearchSynthesisPage() {
           </StatusBadge>
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#0E141B]/8 pt-4 font-mono text-xs sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#131313]/8 pt-4 font-mono text-xs sm:grid-cols-4">
           <div>
-            <dt className="text-[10px] text-[#4A5568] uppercase">Population / Target</dt>
-            <dd className="mt-0.5 text-[#0E141B]">{run.pico.population.value || "Unspecified"}</dd>
+            <dt className="text-[10px] text-[#545454] uppercase">Population / Target</dt>
+            <dd className="mt-0.5 text-[#131313]">{run.pico.population.value || "Unspecified"}</dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#4A5568] uppercase">Intervention / Technique</dt>
-            <dd className="mt-0.5 text-[#0E141B]">
+            <dt className="text-[10px] text-[#545454] uppercase">Intervention / Technique</dt>
+            <dd className="mt-0.5 text-[#131313]">
               {run.pico.intervention.value || "Unspecified"}
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#4A5568] uppercase">Comparison</dt>
-            <dd className="mt-0.5 text-[#0E141B]">{run.pico.comparison.value || "Unspecified"}</dd>
+            <dt className="text-[10px] text-[#545454] uppercase">Comparison</dt>
+            <dd className="mt-0.5 text-[#131313]">{run.pico.comparison.value || "Unspecified"}</dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#4A5568] uppercase">Outcome</dt>
-            <dd className="mt-0.5 text-[#0E141B]">{run.pico.outcome.value || "Unspecified"}</dd>
+            <dt className="text-[10px] text-[#545454] uppercase">Outcome</dt>
+            <dd className="mt-0.5 text-[#131313]">{run.pico.outcome.value || "Unspecified"}</dd>
           </div>
         </dl>
       </section>
@@ -215,10 +215,10 @@ export function ResearchSynthesisPage() {
           ].map((m) => (
             <div
               key={m.label}
-              className="rounded-xl border border-[#0E141B]/12 bg-white px-3.5 py-3"
+              className="rounded-xl border border-[#131313]/12 bg-white px-3.5 py-3"
             >
-              <p className="font-mono text-[10px] text-[#4A5568] uppercase">{m.label}</p>
-              <p className="mt-1 font-mono text-xl font-semibold text-[#0E141B] tabular-nums">
+              <p className="font-mono text-[10px] text-[#545454] uppercase">{m.label}</p>
+              <p className="mt-1 font-mono text-xl font-semibold text-[#131313] tabular-nums">
                 {m.val}
               </p>
             </div>
@@ -227,31 +227,31 @@ export function ResearchSynthesisPage() {
       ) : null}
 
       {/* SSE / Polled Execution Stages */}
-      <section className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+      <section className="rounded-xl border border-[#131313]/12 bg-white p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h2 className="font-sans text-sm font-semibold text-[#0E141B]">
+          <h2 className="font-sans text-sm font-semibold text-[#131313]">
             Execution &amp; Grounding Stages
             {run.loop_termination_reason ? (
-              <span className="ml-2 font-mono text-[11px] font-normal text-[#4A5568]">
+              <span className="ml-2 font-mono text-[11px] font-normal text-[#545454]">
                 ({run.loop_termination_reason.replace(/_/g, " ")})
               </span>
             ) : null}
           </h2>
           {isActive ? (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#2563EB]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#606060]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               <span>Executing pipeline…</span>
             </span>
           ) : null}
         </div>
         {displayStages.length === 0 ? (
-          <p className="font-mono text-xs text-[#4A5568]">Queued for research orchestrator…</p>
+          <p className="font-mono text-xs text-[#545454]">Queued for research orchestrator…</p>
         ) : (
           <ol className="space-y-3">
             {displayStages.map((stage) => (
               <li
                 key={stage.seq}
-                className="flex items-start justify-between gap-4 rounded-lg border border-[#0E141B]/8 bg-[#FAF9F5] px-4 py-3"
+                className="flex items-start justify-between gap-4 rounded-lg border border-[#131313]/8 bg-[#FAF9F5] px-4 py-3"
               >
                 <div className="flex items-start gap-3">
                   {stage.status === "completed" ? (
@@ -261,7 +261,7 @@ export function ResearchSynthesisPage() {
                     />
                   ) : stage.status === "running" ? (
                     <Loader2
-                      className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-[#2563EB]"
+                      className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-[#606060]"
                       aria-hidden="true"
                     />
                   ) : (
@@ -271,10 +271,10 @@ export function ResearchSynthesisPage() {
                     />
                   )}
                   <div>
-                    <p className="font-sans text-xs font-semibold text-[#0E141B]">
+                    <p className="font-sans text-xs font-semibold text-[#131313]">
                       {stage.seq}. {stage.label}
                     </p>
-                    <p className="font-sans text-xs text-[#4D5768]">{stage.detail}</p>
+                    <p className="font-sans text-xs text-[#565656]">{stage.detail}</p>
                   </div>
                 </div>
                 <StatusBadge
@@ -343,19 +343,19 @@ export function ResearchSynthesisPage() {
               <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#28745B] uppercase">
                 Research Summary
               </p>
-              <p className="mt-3 max-w-[70ch] font-serif text-[17px] leading-[1.72] text-[#151719]">
+              <p className="mt-3 max-w-[70ch] font-serif text-[17px] leading-[1.72] text-[#171717]">
                 {syn.research_summary || syn.summary_note}
               </p>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+            <div className="rounded-xl border border-[#131313]/12 bg-white p-5">
               <h3 className="font-mono text-xs font-semibold text-[#15694B] uppercase">
                 Key &amp; Supporting Findings (
                 {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).length})
               </h3>
-              <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#0E141B]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#131313]">
                 {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).map(
                   (finding, idx) => (
                     <li key={idx}>{finding}</li>
@@ -363,16 +363,16 @@ export function ResearchSynthesisPage() {
                 )}
                 {(syn.key_findings?.length ? syn.key_findings : syn.supporting_findings).length ===
                 0 ? (
-                  <li className="list-none pl-0 text-[#586375]">No grounded findings available.</li>
+                  <li className="list-none pl-0 text-[#626262]">No grounded findings available.</li>
                 ) : null}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
+            <div className="rounded-xl border border-[#131313]/12 bg-white p-5">
               <h3 className="font-mono text-xs font-semibold text-[#B45309] uppercase">
                 Contradictions, Limitations &amp; Gaps
               </h3>
-              <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#3D4756]">
+              <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs leading-relaxed text-[#464646]">
                 {syn.contradictory_findings.map((c, idx) => (
                   <li key={`c-${idx}`}>{c}</li>
                 ))}
@@ -389,11 +389,11 @@ export function ResearchSynthesisPage() {
           {(syn.quantitative_results?.length || syn.methodology?.length) ? (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {syn.quantitative_results?.length ? (
-                <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
-                  <h3 className="font-mono text-xs font-semibold text-[#2563EB] uppercase">
+                <div className="rounded-xl border border-[#131313]/12 bg-white p-5">
+                  <h3 className="font-mono text-xs font-semibold text-[#606060] uppercase">
                     Quantitative Results
                   </h3>
-                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#0E141B]">
+                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#131313]">
                     {syn.quantitative_results.map((q, i) => (
                       <li key={i}>{q}</li>
                     ))}
@@ -401,11 +401,11 @@ export function ResearchSynthesisPage() {
                 </div>
               ) : null}
               {syn.methodology?.length ? (
-                <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
-                  <h3 className="font-mono text-xs font-semibold text-[#4A5568] uppercase">
+                <div className="rounded-xl border border-[#131313]/12 bg-white p-5">
+                  <h3 className="font-mono text-xs font-semibold text-[#545454] uppercase">
                     Methodology &amp; Conditions
                   </h3>
-                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#3D4756]">
+                  <ul className="mt-3 list-disc space-y-2 pl-4 font-sans text-xs text-[#464646]">
                     {syn.methodology.map((m, i) => (
                       <li key={i}>{m}</li>
                     ))}
@@ -415,12 +415,12 @@ export function ResearchSynthesisPage() {
             </div>
           ) : null}
 
-          <div className="rounded-xl border border-[#0E141B]/12 bg-white p-5">
-            <h3 className="mb-3 font-sans text-sm font-semibold text-[#0E141B]">
+          <div className="rounded-xl border border-[#131313]/12 bg-white p-5">
+            <h3 className="mb-3 font-sans text-sm font-semibold text-[#131313]">
               Verifiable Citations &amp; Supporting Passages ({syn.citations.length})
             </h3>
             {syn.citations.length === 0 ? (
-              <p className="font-sans text-xs text-[#586375]">
+              <p className="font-sans text-xs text-[#626262]">
                 No verified passage citations linked to this run yet.
               </p>
             ) : (
@@ -428,17 +428,17 @@ export function ResearchSynthesisPage() {
                 {syn.citations.map((cit, idx) => (
                   <li
                     key={idx}
-                    className="space-y-2 rounded-xl border border-[#0E141B]/10 bg-[#FAF9F5] p-4"
+                    className="space-y-2 rounded-xl border border-[#131313]/10 bg-[#FAF9F5] p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1">
                         <Link
                           to={`/app/papers/${cit.paper_id}`}
-                          className="font-sans text-xs font-semibold text-[#0E141B] hover:text-[#2563EB]"
+                          className="font-sans text-xs font-semibold text-[#131313] hover:text-[#606060]"
                         >
                           {cit.paper_title}
                         </Link>
-                        <p className="font-mono text-[11px] text-[#4A5568]">
+                        <p className="font-mono text-[11px] text-[#545454]">
                           {cit.location_label}
                           {cit.doi ? ` · DOI:${cit.doi}` : ""}
                           {cit.pmid ? ` · PMID:${cit.pmid}` : ""}
@@ -459,7 +459,7 @@ export function ResearchSynthesisPage() {
                             href={cit.source_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#2563EB] hover:underline"
+                            className="inline-flex items-center gap-1 font-mono text-[11px] text-[#606060] hover:underline"
                           >
                             <span>Source</span>
                             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -478,7 +478,7 @@ export function ResearchSynthesisPage() {
                       </div>
                     </div>
                     {cit.supporting_passage ? (
-                      <blockquote className="border-l-2 border-[#2563EB]/40 pl-3 font-serif text-xs italic text-[#3D4756]">
+                      <blockquote className="border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
                         “{cit.supporting_passage}”
                       </blockquote>
                     ) : null}

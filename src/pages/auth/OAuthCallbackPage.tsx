@@ -129,8 +129,8 @@ export function OAuthCallbackPage() {
         subtitle="Verifying authorization state with EvidenceLedger backend."
       >
         <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-          <Loader2 className="h-7 w-7 animate-spin text-[#60A5FA]" aria-hidden="true" />
-          <p className="font-sans text-sm text-[#D8DCE3]">Exchanging OAuth authorization code…</p>
+          <Loader2 className="h-7 w-7 animate-spin text-[#9c9c9c]" aria-hidden="true" />
+          <p className="font-sans text-sm text-[#dcdcdc]">Exchanging OAuth authorization code…</p>
         </div>
       </AuthShell>
     );
@@ -150,7 +150,7 @@ export function OAuthCallbackPage() {
           </div>
           <Link
             to="/auth/sign-in"
-            className="inline-flex w-full items-center justify-center rounded-lg bg-[#F4F2ED] px-4 py-3 font-sans text-sm font-medium text-[#080B12] hover:bg-[#60A5FA]"
+            className="inline-flex w-full items-center justify-center rounded-lg bg-[#F4F2ED] px-4 py-3 font-sans text-sm font-medium text-[#0b0b0b] hover:bg-[#9c9c9c]"
           >
             Back to Sign In
           </Link>
@@ -191,7 +191,7 @@ export function OAuthCallbackPage() {
           }
           labelExtra={
             usernameCheck.status === "checking" ? (
-              <span className="font-mono text-[11px] text-[#9BA6B6]">Checking…</span>
+              <span className="font-mono text-[11px] text-[#a5a5a5]">Checking…</span>
             ) : usernameCheck.status === "available" ? (
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#34D399]">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -210,7 +210,7 @@ export function OAuthCallbackPage() {
             <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#7E8999]"
+                className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#888888]"
               >
                 @
               </span>

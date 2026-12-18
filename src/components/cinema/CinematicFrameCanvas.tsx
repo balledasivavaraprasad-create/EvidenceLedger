@@ -101,7 +101,10 @@ function decodeBitmapForViewport(blob: Blob, targetWidth: number): Promise<Image
 }
 
 function frameUrl(indexZeroBased: number): string {
-  const num = String(Math.min(TOTAL_FRAMES, Math.max(1, indexZeroBased + 1))).padStart(4, "0");
+  const small = window.innerWidth < 900;
+  const frame = small ? Math.min(299, Math.round(indexZeroBased / 5) * 5) : indexZeroBased;
+  const num = String(Math.min(TOTAL_FRAMES, Math.max(1, frame + 1))).padStart(4, "0");
+  if (small) return "/frames/responsive/frame_" + num + ".webp";
   return VIDEO_MEDIA_CONFIG.frame4kPattern.replace("{index}", num);
 }
 
@@ -336,7 +339,7 @@ export function CinematicFrameCanvas({
             ? coverScale * (1 - portraitBlend) +
               Math.min(coverScale, cw / (iw * 0.68)) * portraitBlend
             : coverScale;
-        ctx.fillStyle = "#080B12";
+        ctx.fillStyle = "#0b0b0b";
         ctx.fillRect(0, 0, cw, ch);
         const dw = iw * targetScale;
         const dh = ih * targetScale;
@@ -521,6 +524,11 @@ export function CinematicFrameCanvas({
         if (!res.ok) return;
         const blob = await res.blob();
         blobCacheRef.current.set(idx, blob);
+        if (blobCacheRef.current.size > 64) {
+          const candidates = [...blobCacheRef.current.keys()].filter(key => key % 30 !== 0 && key !== TOTAL_FRAMES - 1);
+          candidates.sort((a, b) => Math.abs(b - targetFloatIdxRef.current) - Math.abs(a - targetFloatIdxRef.current));
+          if (candidates[0] !== undefined) blobCacheRef.current.delete(candidates[0]);
+        }
         if (decodeAsAnchor && !hasFrameInGpu(idx)) {
           const bmp = await decodeBitmapForViewport(blob, targetDecodeWidthRef.current);
           uploadBitmap(idx, bmp, true);
@@ -600,10 +608,8 @@ export function CinematicFrameCanvas({
 
   // Continuous directional streaming (all 300 4K blobs cached cleanly in ~45MB RAM)
   useEffect(() => {
-    let cancelled = false;
-
     const run = async () => {
-      const anchorStep = getAnchorStep();
+      const anchorStep = Math.max(getAnchorStep(), 30);
       const anchorIndices: number[] = [];
       for (let i = 0; i < TOTAL_FRAMES; i += anchorStep) anchorIndices.push(i);
       if (anchorIndices[anchorIndices.length - 1] !== TOTAL_FRAMES - 1) {
@@ -618,41 +624,12 @@ export function CinematicFrameCanvas({
       ]);
       await Promise.all(anchorIndices.map((idx) => fetchFrameBlob(idx, true)));
 
-      const pending = Array.from({ length: TOTAL_FRAMES }, (_, i) => i).filter(
-        (i) => !blobCacheRef.current.has(i),
-      );
 
-      const worker = async () => {
-        while (!cancelled && pending.length > 0) {
-          if (document.visibilityState === "hidden") {
-            await new Promise((r) => setTimeout(r, 200));
-            continue;
-          }
-          const cur = Math.round(targetFloatIdxRef.current);
-          const dir = scrollDirRef.current;
-          let bestPos = 0;
-          let bestScore = Infinity;
-          for (let j = 0; j < pending.length; j++) {
-            const idx = pending[j];
-            const ahead = (idx - cur) * dir >= 0 ? 0.5 : 1.0;
-            const score = Math.abs(idx - cur) * ahead;
-            if (score < bestScore) {
-              bestScore = score;
-              bestPos = j;
-            }
-          }
-          const [nextIdx] = pending.splice(bestPos, 1);
-          await fetchFrameBlob(nextIdx, false);
-        }
-      };
-
-      await Promise.all([worker(), worker(), worker(), worker()]);
     };
 
     void run();
 
     return () => {
-      cancelled = true;
       blobCacheRef.current.clear();
       decodedStagingRef.current.forEach((item) => item.bmp.close());
       decodedStagingRef.current.clear();
@@ -748,7 +725,7 @@ export function CinematicFrameCanvas({
   ]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#080B12]">
+    <div className="relative h-full w-full overflow-hidden bg-[#0b0b0b]">
       {!firstFrameReady && (
         <img
           src={posterSrc}

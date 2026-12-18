@@ -151,7 +151,7 @@ export function CinematicLandingPage() {
   }, [auth?.status, navigate]);
 
   return (
-    <div ref={rootRef} className="relative min-h-dvh bg-[#080B12] text-[#F4F2ED]">
+    <div ref={rootRef} className="relative min-h-dvh bg-[#0b0b0b] text-[#F4F2ED]">
       <PreloaderVeil />
 
       <a href="#main-content" className="skip-link visually-hidden">

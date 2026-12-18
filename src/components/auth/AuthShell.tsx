@@ -28,7 +28,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
   return (
     <div
       ref={containerRef}
-      className="el-obsidian-grid relative min-h-dvh text-[#F4F2ED] selection:bg-[#2563EB] selection:text-white"
+      className="el-obsidian-grid relative min-h-dvh text-[#F4F2ED] selection:bg-[#606060] selection:text-white"
     >
       <a href="#auth-main" className="skip-link visually-hidden">
         Skip to authentication form
@@ -38,11 +38,11 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Link
           to="/"
-          className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-[#F4F2ED] transition-colors hover:text-[#60A5FA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#60A5FA]"
+          className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-[#F4F2ED] transition-colors hover:text-[#9c9c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9c9c9c]"
         >
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#F4F2ED]/20 bg-[#141A26] font-mono text-[11px] font-semibold text-[#60A5FA]"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#F4F2ED]/20 bg-[#1a1a1a] font-mono text-[11px] font-semibold text-[#9c9c9c]"
           >
             EL
           </span>
@@ -51,7 +51,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
 
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#F4F2ED]/14 bg-[#0D1119]/80 px-3.5 py-1.5 font-sans text-xs font-medium text-[#C8D0DC] transition-colors hover:border-[#60A5FA]/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#F4F2ED]/14 bg-[#111111]/80 px-3.5 py-1.5 font-sans text-xs font-medium text-[#cfcfcf] transition-colors hover:border-[#9c9c9c]/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9c9c9c]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Return to Archive</span>
@@ -65,22 +65,22 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
         {/* Left: Editorial Archive & Filament Trace */}
         <aside className="space-y-7 lg:col-span-5 lg:pt-6">
           <div data-motion="rise" className="space-y-3">
-            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#60A5FA] uppercase">
+            <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#9c9c9c] uppercase">
               {eyebrow}
             </p>
             <h1 className="font-sans text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
               {title}
             </h1>
-            <p className="max-w-md font-sans text-sm leading-relaxed text-[#A7B1C2]">{subtitle}</p>
+            <p className="max-w-md font-sans text-sm leading-relaxed text-[#b0b0b0]">{subtitle}</p>
           </div>
 
           {/* Cobalt Filament Proof Chain (hidden on compact mobile to keep form immediately above the fold) */}
           <div
             data-motion="rise"
-            className="hidden rounded-2xl border border-[#F4F2ED]/10 bg-[#0B0F18]/75 p-5 backdrop-blur-md lg:block"
+            className="hidden rounded-2xl border border-[#F4F2ED]/10 bg-[#0f0f0f]/75 p-5 backdrop-blur-md lg:block"
           >
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-[11px] tracking-[0.1em] text-[#8FA1B9] uppercase">
+              <span className="font-mono text-[11px] tracking-[0.1em] text-[#9f9f9f] uppercase">
                 Traceability Spine
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#34D399]">
@@ -100,13 +100,13 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
                 <path
                   data-filament-path="true"
                   d="M8 4 V176"
-                  stroke="#2563EB"
+                  stroke="#606060"
                   strokeWidth="1.75"
                   strokeLinecap="round"
                 />
-                <circle cx="8" cy="8" r="3" fill="#60A5FA" />
-                <circle cx="8" cy="64" r="2.5" fill="#2563EB" />
-                <circle cx="8" cy="120" r="2.5" fill="#2563EB" />
+                <circle cx="8" cy="8" r="3" fill="#9c9c9c" />
+                <circle cx="8" cy="64" r="2.5" fill="#606060" />
+                <circle cx="8" cy="120" r="2.5" fill="#606060" />
                 <circle cx="8" cy="172" r="3" fill="#1B7F5C" />
               </svg>
 
@@ -117,7 +117,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
                       <p className="font-sans text-xs font-medium text-[#ECEAE4]">
                         0{idx + 1}. {node.label}
                       </p>
-                      <p className="font-mono text-[11px] text-[#8A96A8]">{node.meta}</p>
+                      <p className="font-mono text-[11px] text-[#959595]">{node.meta}</p>
                     </div>
                   </li>
                 ))}
@@ -135,7 +135,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
           <div className="liquid-glass-deep-obsidian rounded-2xl p-6 sm:p-8">
             {children}
             {footer ? (
-              <div className="mt-6 border-t border-white/10 pt-5 text-center font-sans text-xs text-[#9BA6B6]">
+              <div className="mt-6 border-t border-white/10 pt-5 text-center font-sans text-xs text-[#a5a5a5]">
                 {footer}
               </div>
             ) : null}

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-obsidian: #101215;
   --color-obsidian-elevated: #22262C;
@@ -37,6 +37,14 @@
   --accent-jade: #28745B;
   --accent-amber: #A88B5C;
   --accent-brass: #A88B5C;
+  --border-light: #D9D7D0;
+  --border-dark: #41454B;
+
+  --dur-instant: 100ms;
+  --dur-micro: 180ms;
+  --dur-standard: 260ms;
+  --dur-panel: 340ms;
+  --ease-folio: cubic-bezier(0.16, 1, 0.3, 1);
 
   --space-gutter: clamp(1.25rem, 4.5vw, 4rem);
   --container-max: 1400px;
@@ -305,4 +313,43 @@ dialog.el-modal::backdrop {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Transitions.dev-adapted Panel Reveal & Skeleton Reveal (reduced-motion safe) */
+@keyframes elPanelRevealDesktop {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes elSheetRevealMobile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.el-panel-reveal {
+  animation: elSheetRevealMobile var(--dur-panel) var(--ease-folio) both;
+}
+
+@media (min-width: 768px) {
+  .el-panel-reveal {
+    animation-name: elPanelRevealDesktop;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-panel-reveal {
+    animation: none;
+  }
 }

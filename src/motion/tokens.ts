@@ -1,6 +1,8 @@
 export const DURATION = {
+  instant: 0.1,
   micro: 0.18,
-  ui: 0.32,
+  ui: 0.26,
+  panel: 0.34,
   editorial: 0.68,
   draw: 0.78,
 } as const;
@@ -8,6 +10,7 @@ export const DURATION = {
 export const EASE = {
   out: "power3.out",
   inOut: "power2.inOut",
+  folioCss: "cubic-bezier(0.16, 1, 0.3, 1)",
   scrub: "none",
 } as const;
 

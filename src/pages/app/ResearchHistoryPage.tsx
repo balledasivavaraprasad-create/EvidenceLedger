@@ -1,12 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, History, Search } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { literatureApi } from "@/lib/api/literature";
 import { workspacesApi } from "@/lib/api/workspaces";
+
+const ArchiveAnalyticsChart = lazy(() =>
+  import("@/components/workspace/ArchiveAnalyticsChart").then((m) => ({
+    default: m.ArchiveAnalyticsChart,
+  })),
+);
 
 export function ResearchHistoryPage() {
   const [filterText, setFilterText] = useState("");
@@ -49,6 +55,10 @@ export function ResearchHistoryPage() {
           className={`${inputClassName("light")} max-w-xs`}
         />
       </div>
+
+      <Suspense fallback={<CardSkeleton />}>
+        <ArchiveAnalyticsChart runs={runsQuery.data ?? []} />
+      </Suspense>
 
       {/* Unified Literature Searches (`GET /api/v1/literature/history`) */}
       <section className="space-y-3">

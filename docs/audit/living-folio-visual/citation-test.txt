@@ -1,0 +1,13 @@
+
+> evidenceledger@0.1.0 test
+> vitest run src/tests/workspaceFlows.test.tsx
+
+
+ RUN  v5.1.2 /Users/siva/Documents/EvidenceLedger
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:51:49
+   Duration  924ms (environment 41%, tests 25%, import 17%, transform 10%, setup 8%)
+

@@ -1,0 +1,59 @@
+[
+  {
+    "name": "dashboard",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "results",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "name": "history",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "palette",
+    "severe": []
+  },
+  {
+    "surface": "signin",
+    "severe": []
+  },
+  {
+    "surface": "signup",
+    "severe": []
+  },
+  {
+    "name": "dashboard",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "name": "results",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "name": "history",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "name": "dashboard",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "results",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "name": "history",
+    "width": 390,
+    "overflow": false
+  }
+]

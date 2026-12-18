@@ -45,7 +45,7 @@ dialog[data-presentation="drawer"]:not([open]) { transform:translateX(36px); opa
 .citation-popover { transition:opacity var(--motion-control) var(--motion-ease),transform var(--motion-control) var(--motion-ease),display var(--motion-control) allow-discrete,overlay var(--motion-control) allow-discrete; transform:translateY(0) scale(1); opacity:1; }
 .citation-popover:not(:popover-open) { opacity:0; transform:translateY(8px) scale(.985); }
 @starting-style { .citation-popover:popover-open { opacity:0; transform:translateY(8px) scale(.985); } }
-.control-icon { display:inline-flex; align-items:center; justify-content:center; animation:controlIconIn var(--motion-control) var(--motion-ease) both; }
+.control-icon { display:inline-flex; align-items:center; justify-content:center; animation:controlIconIn var(--motion-control) var(--motion-ease) backwards; transition:transform var(--motion-hover) var(--motion-ease); }
 [data-state="loading"] { cursor:progress; }
 .research-stage[data-stage-status="completed"] > div > .lucide path,
 [data-state="success"] .lucide path { stroke-dasharray:44; animation:verifiedStroke var(--motion-reveal) var(--motion-ease) both; }

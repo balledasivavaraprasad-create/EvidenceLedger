@@ -47,7 +47,7 @@ export function CinematicLandingPage() {
   useGSAP(
     () => {
       if (!rootRef.current) return;
-      const tailIds = ["comparability", "methodology", "invitation"];
+      const tailIds = ["proof-specimen", "comparability", "methodology", "invitation"];
 
       const triggers = tailIds
         .map((id) => {

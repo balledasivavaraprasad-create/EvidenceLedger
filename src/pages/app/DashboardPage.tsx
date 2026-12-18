@@ -338,13 +338,6 @@ export function DashboardPage() {
           >
             {projects.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#606060]"
-              style={{ width: `${Math.min(100, Math.max(12, projects.length * 22))}%` }}
-            />
-          </div>
           <Link
             to="/app/projects"
             className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
@@ -385,13 +378,6 @@ export function DashboardPage() {
           >
             {runs.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#1B7F5C]"
-              style={{ width: `${Math.min(100, Math.max(12, runs.length * 20))}%` }}
-            />
-          </div>
           <Link
             to="/app/history"
             className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
@@ -432,13 +418,6 @@ export function DashboardPage() {
           >
             {watchlists.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#B45309]"
-              style={{ width: `${Math.min(100, Math.max(12, watchlists.length * 25))}%` }}
-            />
-          </div>
           <Link
             to="/app/evidence#watchlists"
             className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"

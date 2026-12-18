@@ -68,7 +68,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#9c9c9c] uppercase">
               {eyebrow}
             </p>
-            <h1 className="font-sans text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[#F4F2ED] sm:text-4xl">
+            <h1 className="font-serif text-4xl font-normal leading-[1.12] tracking-[-0.03em] text-[#F4F2ED] sm:text-5xl">
               {title}
             </h1>
             <p className="max-w-md font-sans text-sm leading-relaxed text-[#b0b0b0]">{subtitle}</p>

@@ -429,7 +429,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
 
     await page.goto("/app");
     await page
-      .getByLabel(/Ask a verifiable LLM inference efficiency question/i)
+      .getByLabel(/Research question/i)
       .fill("Speculative decoding latency on H100");
     await page.getByRole("button", { name: /Run Synthesis/i }).click();
 
@@ -477,4 +477,20 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
     await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
   });
+});
+
+test("command palette contains focus and composing Enter does not submit research", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  await page.getByRole("button", { name: /Open command palette/ }).click();
+  const palette = page.getByRole("dialog", { name: "Workspace command palette" });
+  await expect(palette).toBeVisible();
+  for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
+  expect(await palette.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(palette).not.toBeVisible();
+  const question = page.getByLabel("Research question", { exact: true });
+  await question.fill("A composing research question");
+  await question.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(page).toHaveURL(/\/app$/);
 });

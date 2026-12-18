@@ -1,10 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { DURATION, EASE } from "@/motion/tokens";
 
 let registered = false;
@@ -21,9 +18,6 @@ export function registerMotion(): void {
   gsap.registerPlugin(
     useGSAP,
     ScrollTrigger,
-    SplitText,
-    DrawSVGPlugin,
-    MorphSVGPlugin,
     ScrollToPlugin
   );
 
@@ -41,8 +35,5 @@ export {
   gsap,
   useGSAP,
   ScrollTrigger,
-  SplitText,
-  DrawSVGPlugin,
-  MorphSVGPlugin,
   ScrollToPlugin,
 };

@@ -132,7 +132,7 @@ export function ChapterNavigation({
             <span className="h-1.5 w-1.5 rounded-full bg-[#7b7b7b]" aria-hidden="true" />
             <span className="hidden sm:inline">Index</span>
             <span className="sm:hidden">Menu</span>
-            <span className="tabular-nums opacity-75">{activeChapter.number}/08</span>
+            <span className="tabular-nums opacity-75">{activeChapter.number}/09</span>
           </button>
 
           <Link

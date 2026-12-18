@@ -60,7 +60,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
     <ModalDialog
       open={Boolean(recordId)}
       onClose={onClose}
-      title="5-Stage Evidence Traceability Inspection"
+      title="Evidence source"
       subtitle={
         rec
           ? `${rec.source_evidence.location_label} · Page ${rec.source_evidence.page_number}`

@@ -478,9 +478,9 @@ export function ResearchSynthesisPage() {
                       </div>
                     </div>
                     {cit.supporting_passage ? (
-                      <blockquote className="border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
+                      <details className="citation-preview"><summary>Read supporting passage</summary><blockquote className="border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
                         “{cit.supporting_passage}”
-                      </blockquote>
+                      </blockquote></details>
                     ) : null}
                   </li>
                 ))}

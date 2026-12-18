@@ -96,7 +96,7 @@ export function SceneProgressIndicator({
         </div>
 
         <span className="relative z-10 tabular-nums font-mono text-[10px] tracking-[0.12em] opacity-60">
-          08
+          09
         </span>
       </div>
     </aside>

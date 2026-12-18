@@ -130,7 +130,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   }, [query]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) { dialogRef.current?.close(); return; }
     setQuery("");
     setActiveIndex(0);
     const previous = document.activeElement as HTMLElement | null;
@@ -152,10 +152,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   }, [filtered.length, activeIndex]);
 
   useEffect(() => {
-    dialogRef.current?.querySelectorAll("li button")[activeIndex]?.scrollIntoView({ block: "nearest" });
-  }, [activeIndex]);
+    if (open) dialogRef.current?.querySelectorAll("li button")[activeIndex]?.scrollIntoView?.({ block: "nearest" });
+  }, [activeIndex, open]);
 
-  if (!open) return null;
 
   const selectItem = (item: CommandItem) => {
     onClose();

@@ -81,9 +81,7 @@ export function GoogleSignInButton({
       </Button>
       {oauthEnabled === false ? (
         <p className="text-center font-mono text-[11px] text-[#a5a5a5]">
-          Google OAuth requires <code className="text-[#bebebe]">GOOGLE_CLIENT_ID</code> &amp;{" "}
-          <code className="text-[#bebebe]">GOOGLE_CLIENT_SECRET</code> in{" "}
-          <code className="text-[#bebebe]">backend/.env</code>.
+          Google sign-in is currently unavailable.
         </p>
       ) : null}
     </div>

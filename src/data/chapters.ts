@@ -56,6 +56,15 @@ export const FOLIO_CHAPTERS: FolioChapter[] = [
   },
   {
     number: "06",
+    id: "proof-specimen",
+    href: "#proof-specimen",
+    title: "Source inspection",
+    navLabel: "06 · Source",
+    theme: "light",
+    summary: "Inspect a source summary and its research context.",
+  },
+  {
+    number: "07",
     id: "comparability",
     href: "#comparability",
     title: "Interactive Results",
@@ -64,7 +73,7 @@ export const FOLIO_CHAPTERS: FolioChapter[] = [
     summary: "Explore condition-matched LLM inference efficiency runs cleanly.",
   },
   {
-    number: "07",
+    number: "08",
     id: "methodology",
     href: "#methodology",
     title: "Trust & Methodology",
@@ -73,7 +82,7 @@ export const FOLIO_CHAPTERS: FolioChapter[] = [
     summary: "Explicit disclosure boundaries between verification and raw re-execution.",
   },
   {
-    number: "08",
+    number: "09",
     id: "invitation",
     href: "#invitation",
     title: "Your Evidence",

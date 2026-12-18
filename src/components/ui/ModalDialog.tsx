@@ -45,7 +45,6 @@ export function ModalDialog({
     }
   }, [open]);
 
-  if (!open) return null;
 
   return (
     <dialog

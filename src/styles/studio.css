@@ -152,3 +152,12 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
 #auth-main section .text-\[\#999999\], #auth-main section .text-\[\#a5a5a5\], #auth-main section .text-\[\#9BA6B6\] { color:#535960; }
 #auth-main section .text-\[\#F59E0B\] { color:#805219; }
 @media (prefers-reduced-transparency:reduce) { .studio-glass { background:#fcfbf8; backdrop-filter:none; } }
+.citation-preview-trigger > button { padding:.5rem 0; font-size:.8125rem; color:#535960; text-decoration:underline; text-underline-offset:4px; }
+.citation-popover { width:min(92vw,520px); max-height:70svh; padding:1.5rem; border-radius:18px; color:#17191b; overflow:auto; }
+.citation-popover-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding-bottom:1rem; border-bottom:1px solid #d9d7d0; }
+.citation-popover-heading h4 { font:400 1.3rem/1.2 var(--font-serif); }
+.citation-popover-heading p { font:400 .7rem/1.6 var(--font-mono); margin-top:.4rem; color:#535960; }
+.citation-popover-heading button { min-width:36px; min-height:36px; display:grid; place-items:center; border:1px solid #d9d7d0; border-radius:50%; }
+.citation-popover blockquote { margin:1rem 0 0; font:400 1.1rem/1.65 var(--font-serif); white-space:pre-wrap; }
+.citation-popover::backdrop { background:#10121530; }
+@supports not selector(:popover-open) { .citation-popover { display:none; } }

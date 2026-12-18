@@ -1,3 +1,4 @@
+import { CitationPreview } from "@/components/workspace/CitationPreview";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -478,9 +479,7 @@ export function ResearchSynthesisPage() {
                       </div>
                     </div>
                     {cit.supporting_passage ? (
-                      <details className="citation-preview studio-citation"><summary>Read supporting passage</summary><blockquote data-open="true" className="t-panel-slide border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
-                        “{cit.supporting_passage}”
-                      </blockquote></details>
+                      <CitationPreview title={cit.paper_title} location={cit.location_label} passage={cit.supporting_passage} />
                     ) : null}
                   </li>
                 ))}

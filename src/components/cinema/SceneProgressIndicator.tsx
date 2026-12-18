@@ -67,17 +67,27 @@ export function SceneProgressIndicator({
                 aria-label={`Jump to ${chapter.number}: ${chapter.title}`}
                 aria-current={isCurrent ? "location" : undefined}
                 title={`${chapter.number} · ${chapter.title}`}
-                className="group flex h-5 w-5 items-center justify-center rounded-full"
+                className="group relative flex h-5 w-5 items-center justify-center rounded-full"
               >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute right-7 whitespace-nowrap rounded-md px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                    isDark
+                      ? "border border-white/15 bg-[#101215]/95 text-[#F5F3EE]"
+                      : "border border-[#D9D7D0] bg-[#FCFBF8]/95 text-[#151719] shadow-sm"
+                  }`}
+                >
+                  {chapter.number} · {chapter.title}
+                </span>
                 <span
                   className={`block rounded-full transition-all duration-300 ${
                     isCurrent
                       ? isDark
-                        ? "h-2.5 w-2.5 bg-[#60A5FA] ring-4 ring-[#60A5FA]/20"
-                        : "h-2.5 w-2.5 bg-[#2563EB] ring-4 ring-[#2563EB]/20"
+                        ? "h-2.5 w-2.5 bg-[#608CE8] ring-4 ring-[#608CE8]/20"
+                        : "h-2.5 w-2.5 bg-[#3457A5] ring-4 ring-[#3457A5]/20"
                       : isDark
                         ? "h-1.5 w-1.5 bg-white/30 group-hover:scale-125 group-hover:bg-white/80"
-                        : "h-1.5 w-1.5 bg-[#0E141B]/25 group-hover:scale-125 group-hover:bg-[#0E141B]/80"
+                        : "h-1.5 w-1.5 bg-[#151719]/25 group-hover:scale-125 group-hover:bg-[#151719]/80"
                   }`}
                 />
               </button>

@@ -339,11 +339,11 @@ export function ResearchSynthesisPage() {
               <strong>Insufficient Grounded Evidence:</strong> {syn.summary_note}
             </div>
           ) : (
-            <div className="rounded-2xl border border-[#1B7F5C]/25 bg-white p-5 shadow-2xs">
-              <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#15694B] uppercase">
+            <div className="rounded-xl border border-[#D9D7D0] bg-[#FCFBF8] p-6 sm:p-8">
+              <p className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#28745B] uppercase">
                 Research Summary
               </p>
-              <p className="mt-2 font-sans text-sm leading-relaxed text-[#0E141B]">
+              <p className="mt-3 max-w-[70ch] font-serif text-[17px] leading-[1.72] text-[#151719]">
                 {syn.research_summary || syn.summary_note}
               </p>
             </div>

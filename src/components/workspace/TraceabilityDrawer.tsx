@@ -79,7 +79,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
           Could not load source evidence chunk for this record.
         </div>
       ) : rec ? (
-        <div className="space-y-5 text-sm">
+        <div className="el-panel-reveal space-y-5 text-sm">
           {/* Stage 1: Research Claim */}
           <div className="rounded-xl border border-[#0E141B]/12 bg-[#FAF9F5] p-4">
             <div className="mb-2 flex items-center justify-between gap-2">

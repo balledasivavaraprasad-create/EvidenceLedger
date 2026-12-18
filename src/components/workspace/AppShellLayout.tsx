@@ -3,20 +3,24 @@ import {
   Activity,
   Bell,
   Brain,
+  Command,
   Compass,
   FolderKanban,
   GitCompare,
   History,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Shield,
   User,
   X,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { watchlistsApi } from "@/lib/api/comparability";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -42,7 +46,20 @@ export function AppShellLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   usePageEntrance(contentRef, location.pathname);
   useInteractiveCards(contentRef, location.pathname);
@@ -241,12 +258,64 @@ export function AppShellLayout() {
         Skip to research workspace
       </a>
 
-      {/* Desktop persistent obsidian rail */}
+      {/* Desktop persistent obsidian rail (collapsible BoardUI pattern) */}
       <aside
         aria-label="Workspace sidebar"
-        className="hidden w-64 shrink-0 border-r border-[#0E141B]/12 bg-[#080B12] lg:block"
+        className={`hidden shrink-0 border-r border-[#41454B]/40 bg-[#101215] transition-[width] duration-200 lg:block ${
+          sidebarCollapsed ? "w-[74px]" : "w-64"
+        }`}
       >
-        <div className="sticky top-0 h-dvh overflow-y-auto">{navContent}</div>
+        <div className="sticky top-0 h-dvh overflow-y-auto">
+          {sidebarCollapsed ? (
+            <div className="flex h-full flex-col items-center justify-between py-4 text-[#F5F3EE]">
+              <div className="flex flex-col items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed(false)}
+                  aria-label="Expand sidebar"
+                  title="Expand sidebar"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-[#A7ADB4] hover:bg-white/10 hover:text-white"
+                >
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <nav aria-label="Collapsed primary navigation" className="flex flex-col gap-1.5">
+                  {NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.end}
+                        title={item.label}
+                        aria-label={item.label}
+                        className={({ isActive }) =>
+                          `flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                            isActive
+                              ? "bg-[#3457A5] text-white"
+                              : "text-[#A7ADB4] hover:bg-white/10 hover:text-white"
+                          }`
+                        }
+                      >
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </NavLink>
+                    );
+                  })}
+                </nav>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                aria-label="Sign out"
+                title="Sign out"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 text-[#A7ADB4] hover:border-[#EF4444]/40 hover:text-[#FECACA]"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            navContent
+          )}
+        </div>
       </aside>
 
       {/* Mobile slide-over drawer */}
@@ -279,6 +348,19 @@ export function AppShellLayout() {
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed((prev) => !prev)}
+                aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="hidden h-8 w-8 items-center justify-center rounded-lg border border-[#D9D7D0] bg-[#FCFBF8] text-[#535960] hover:bg-[#ECEAE4] hover:text-[#151719] lg:flex"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
@@ -296,6 +378,16 @@ export function AppShellLayout() {
             </div>
 
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setCommandOpen(true)}
+                aria-label="Open command palette (Cmd+K)"
+                className="hidden items-center gap-2 rounded-full border border-[#D9D7D0] bg-[#FCFBF8] px-3 py-1.5 font-mono text-[11px] text-[#535960] transition-colors hover:border-[#3457A5]/45 hover:text-[#151719] sm:inline-flex"
+              >
+                <Command className="h-3 w-3 text-[#3457A5]" aria-hidden="true" />
+                <span>Jump</span>
+                <kbd className="rounded bg-[#ECEAE4] px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+              </button>
               <Link
                 to="/app/evidence#watchlists"
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#0E141B]/14 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#3D4756] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB]/40 hover:text-[#2563EB]"
@@ -342,6 +434,7 @@ export function AppShellLayout() {
           <Outlet />
         </main>
       </div>
+      <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>
   );
 }

@@ -65,7 +65,7 @@ export function DashboardPage() {
   const runsCountRef = useRef<HTMLParagraphElement>(null);
   const watchlistsCountRef = useRef<HTMLParagraphElement>(null);
   const emptySvgRef = useRef<SVGSVGElement>(null);
-  const questionInputRef = useRef<HTMLInputElement>(null);
+  const questionInputRef = useRef<HTMLTextAreaElement>(null);
 
   const projectsQuery = useQuery({
     queryKey: ["projects"],
@@ -135,27 +135,18 @@ export function DashboardPage() {
       {/* Band 1: Obsidian Editorial Command Console */}
       <section
         data-motion="rise"
-        className="el-obsidian-grid relative overflow-hidden rounded-3xl border border-[#0E141B]/20 bg-[#080B12] p-6 text-[#F6F4EF] shadow-[0_24px_60px_-25px_rgba(8,11,18,0.45)] sm:p-8"
+        className="relative overflow-hidden rounded-2xl border border-[#41454B]/50 bg-[#101215] p-6 text-[#F5F3EE] shadow-[0_20px_50px_-24px_rgba(16,18,21,0.5)] sm:p-8"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#2563EB]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-[#1B7F5C]/12 blur-3xl"
-        />
-
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.15em] text-[#93C5FD] uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA]" aria-hidden="true" />
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.14em] text-[#A7ADB4] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#3457A5]" aria-hidden="true" />
               <span>Research Console · @{user?.username ?? "researcher"}</span>
             </p>
-            <h1 className="mt-2 font-sans text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+            <h1 className="mt-2 font-serif text-3xl font-normal tracking-[-0.02em] text-[#FCFBF8] sm:text-4xl">
               Good to see you, {user?.first_name || "Researcher"}.
             </h1>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-[#B4C0D0]">
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[#A7ADB4]">
               Query verified experimental evidence, decompose research questions with editable PICO,
               or resolve canonical papers by DOI / arXiv ID.
             </p>
@@ -163,14 +154,14 @@ export function DashboardPage() {
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/app/search"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 font-sans text-xs font-medium text-[#F6F4EF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#60A5FA]/50 hover:bg-white/[0.11]"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#41454B] bg-[#22262C] px-4 font-sans text-xs font-medium text-[#F5F3EE] transition-colors duration-200 hover:border-[#608CE8] hover:bg-[#2C3036]"
             >
-              <Search className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 text-[#608CE8]" aria-hidden="true" />
               <span>Explore Papers</span>
             </Link>
             <Link
               to="/app/projects"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#F6F4EF] px-4 font-sans text-xs font-semibold text-[#080B12] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FCFBF8] px-4 font-sans text-xs font-semibold text-[#151719] transition-colors duration-200 hover:bg-[#F5F3EE]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New Project</span>
@@ -178,8 +169,8 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* Frosted Dark-Glass Question Composer */}
-        <div className="relative mt-6 rounded-2xl border border-white/14 bg-white/[0.045] p-5 backdrop-blur-md sm:p-6">
+        {/* beUI-adapted Auto-Growing Research Composer */}
+        <div className="relative mt-6 rounded-xl border border-[#41454B]/70 bg-[#22262C]/70 p-4 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -194,22 +185,30 @@ export function DashboardPage() {
           >
             <label
               htmlFor="dashboard-question"
-              className="block font-sans text-xs font-semibold tracking-wider text-[#E2E8F0] uppercase"
+              className="block font-mono text-[11px] font-medium tracking-[0.12em] text-[#A7ADB4] uppercase"
             >
               Ask a verifiable LLM inference efficiency question
             </label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <textarea
                 ref={questionInputRef}
                 id="dashboard-question"
-                type="text"
+                rows={2}
                 value={question}
                 onChange={(e) => {
                   setQuestion(e.target.value);
+                  e.target.style.height = "auto";
+                  e.target.style.height = `${Math.min(160, e.target.scrollHeight)}px`;
                   if (runError) setRunError(null);
                 }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
                 placeholder="e.g., How does speculative decoding affect TPOT p50 on Llama-3 8B FP8 H100?"
-                className="min-h-[46px] flex-1 rounded-xl border border-white/18 bg-[#0B101A]/90 px-4 font-sans text-sm text-[#F6F4EF] placeholder:text-[#7E8CA0] transition-colors focus:border-[#60A5FA] focus:outline-none"
+                className="min-h-[52px] max-h-[160px] flex-1 resize-none rounded-xl border border-[#41454B] bg-[#101215] px-4 py-3 font-sans text-sm leading-relaxed text-[#FCFBF8] placeholder:text-[#A7ADB4]/60 transition-colors focus:border-[#608CE8] focus:outline-none"
               />
               <Button
                 type="submit"
@@ -217,7 +216,7 @@ export function DashboardPage() {
                 size="md"
                 loading={startRunMutation.isPending}
                 leftIcon={<Play className="h-4 w-4" />}
-                className="min-h-[46px] px-5 shadow-[0_10px_28px_-8px_rgba(37,99,235,0.75)]"
+                className="min-h-[46px] shrink-0 px-5"
               >
                 Run Synthesis
               </Button>

@@ -1,0 +1,200 @@
+[
+  {
+    "surface": "public-real-backend",
+    "width": 1440,
+    "network": {
+      "requests": 187,
+      "transferBytes": 29820740,
+      "scrollHeight": 10035
+    },
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "surface": "public-real-backend",
+    "width": 768,
+    "network": {
+      "requests": 187,
+      "transferBytes": 29820740,
+      "scrollHeight": 10987
+    },
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "surface": "public-real-backend",
+    "width": 390,
+    "network": {
+      "requests": 187,
+      "transferBytes": 29859066,
+      "scrollHeight": 11800
+    },
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "surface": "dashboard-fixture",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "search-fixture",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "history-fixture",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "evidence-fixture",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "settings-fixture",
+    "width": 1440,
+    "overflow": false
+  },
+  {
+    "surface": "dashboard-fixture",
+    "width": 768,
+    "overflow": true
+  },
+  {
+    "surface": "search-fixture",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "surface": "history-fixture",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "surface": "evidence-fixture",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "surface": "settings-fixture",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "surface": "dashboard-fixture",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "surface": "search-fixture",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "surface": "history-fixture",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "surface": "evidence-fixture",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "surface": "settings-fixture",
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "commandTabs": [
+      {
+        "tag": "BUTTON",
+        "text": "",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Start New ResearchDashboard",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Search & Discover Literature7 Providers",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Open Research ProjectsWorkspaces",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Evidence & Condition FrontierComparabili",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Research History & ArchiveRuns",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Memory & ContinuityPreferences",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Security & Two-Factor Auth2FA & Sessions",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Account SettingsPreferences",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Researcher ProfileIdentity",
+        "inDialog": true
+      },
+      {
+        "tag": "BUTTON",
+        "text": "Open Public FolioLanding Page",
+        "inDialog": true
+      },
+      {
+        "tag": "BODY",
+        "text": "\n    Skip to research workspaceEvidenceL",
+        "inDialog": false
+      },
+      {
+        "tag": "A",
+        "text": "Skip to research workspace",
+        "inDialog": false
+      },
+      {
+        "tag": "A",
+        "text": "EvidenceLedgerFolio Console",
+        "inDialog": false
+      },
+      {
+        "tag": "A",
+        "text": "Dashboard",
+        "inDialog": false
+      },
+      {
+        "tag": "A",
+        "text": "Search & Discover",
+        "inDialog": false
+      }
+    ]
+  },
+  {
+    "escapeClosed": false
+  },
+  {
+    "imeEnterUrl": "http://127.0.0.1:5173/app/research/run-e2e-1"
+  }
+]

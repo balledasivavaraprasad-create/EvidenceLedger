@@ -1,0 +1,59 @@
+[
+  {
+    "overflow": {
+      "width": 768,
+      "scrollWidth": 772,
+      "culprits": [
+        {
+          "tag": "DIV",
+          "cls": "flex items-center gap-2.5",
+          "text": "Jump⌘KWatchlists:0Public Folio@e2e_researcherEnable 2FA"
+        },
+        {
+          "tag": "A",
+          "cls": "hidden md:inline-flex",
+          "text": "Enable 2FA"
+        },
+        {
+          "tag": "SPAN",
+          "cls": "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] uppercase border-[#B45309]/25 bg-[#B45309]/10 text-[#92400E] ",
+          "text": "Enable 2FA"
+        }
+      ]
+    }
+  },
+  {
+    "width": 1440,
+    "traceDialog": {
+      "rect": {
+        "x": 368,
+        "y": 69.3125,
+        "width": 704
+      },
+      "animation": "none"
+    }
+  },
+  {
+    "width": 390,
+    "traceDialog": {
+      "rect": {
+        "x": 15.59375,
+        "y": 48.5,
+        "width": 358.796875
+      },
+      "animation": "none"
+    }
+  },
+  {
+    "freshMobile": {
+      "frames": 300,
+      "transferBytes": 46380648
+    }
+  },
+  {
+    "reducedMotion": {
+      "frames": 0,
+      "canvas": 0
+    }
+  }
+]

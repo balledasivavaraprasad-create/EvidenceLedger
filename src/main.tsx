@@ -11,3 +11,6 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>
 );
+
+import "@/styles/vendor/panel-reveal.css";
+import "@/styles/studio.css";

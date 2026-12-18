@@ -43,6 +43,20 @@ export function CinematicLandingPage() {
     }
   }, [fontsReady]);
 
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".studio-masthead h1 > span", { y: 28, opacity: 0.2, duration: 0.85, stagger: 0.12, ease: "power3.out", clearProps: "transform,opacity" });
+      gsap.utils.toArray<HTMLElement>("#proof-specimen, #comparability, #methodology").forEach((section) => {
+        gsap.from(section.querySelector("h2"), {
+          y: 24, opacity: 0.65, duration: 0.7, ease: "power3.out",
+          scrollTrigger: { trigger: section, start: "top 85%", once: true },
+        });
+      });
+    });
+    return () => media.revert();
+  }, { scope: rootRef });
+
   // Track unpinned lower product chapters (06 Comparability, 07 Methodology, 08 CTA)
   useGSAP(
     () => {
@@ -151,7 +165,7 @@ export function CinematicLandingPage() {
   }, [auth?.status, navigate]);
 
   return (
-    <div ref={rootRef} className="relative min-h-dvh bg-[#0b0b0b] text-[#F4F2ED]">
+    <div ref={rootRef} className="studio-folio relative min-h-dvh bg-[#0b0b0b] text-[#F4F2ED]">
       <PreloaderVeil />
 
       <a href="#main-content" className="skip-link visually-hidden">

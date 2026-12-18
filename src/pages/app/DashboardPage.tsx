@@ -138,11 +138,11 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="studio-dashboard space-y-7">
       {/* Band 1: Obsidian Editorial Command Console */}
       <section
         data-motion="rise"
-        className="relative overflow-hidden rounded-2xl border border-[#454545]/50 bg-[#121212] p-6 text-[#F5F3EE] shadow-[0_20px_50px_-24px_rgba(16,18,21,0.5)] sm:p-8"
+        className="studio-console relative overflow-hidden rounded-2xl border border-[#454545]/50 bg-[#121212] p-6 text-[#F5F3EE] shadow-[0_20px_50px_-24px_rgba(16,18,21,0.5)] sm:p-8"
       >
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -176,7 +176,7 @@ export function DashboardPage() {
         </div>
 
         {/* beUI-adapted Auto-Growing Research Composer */}
-        <div className="relative mt-6 rounded-xl border border-[#454545]/70 bg-[#262626]/70 p-4 sm:p-5">
+        <div className="studio-composer relative mt-6 rounded-xl border border-[#454545]/70 bg-[#262626]/70 p-4 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -263,6 +263,7 @@ export function DashboardPage() {
                   {(["quick", "deep"] as const).map((prof) => (
                     <button
                       key={prof}
+                      aria-pressed={executionProfile === prof}
                       type="button"
                       onClick={() => setExecutionProfile(prof)}
                       className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
@@ -436,7 +437,7 @@ export function DashboardPage() {
         <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#131313]">
-              Recent Research Syntheses
+              Recent research
             </h2>
             <Link to="/app/history" className="font-sans text-xs font-medium text-[#606060] hover:underline">
               All runs →
@@ -537,7 +538,7 @@ export function DashboardPage() {
         <div className="space-y-4 lg:col-span-5">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#131313]">
-              Resolve &amp; Ingest Paper
+              Find a paper
             </h2>
             <FileSearch className="h-4 w-4 text-[#606060]" aria-hidden="true" />
           </div>
@@ -583,7 +584,7 @@ export function DashboardPage() {
               loading={resolvePaperMutation.isPending}
               className="w-full"
             >
-              Resolve Canonical Metadata
+              Find paper
             </Button>
 
             {/* Quick-Load Public arXiv Specimens */}

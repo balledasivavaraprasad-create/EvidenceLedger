@@ -88,6 +88,7 @@ export function ChapterNavigation({
             return (
               <button
                 key={item.id}
+                aria-current={active ? "location" : undefined}
                 type="button"
                 onClick={() => onSelectChapter(item)}
                 className={`min-h-[40px] whitespace-nowrap transition-colors ${

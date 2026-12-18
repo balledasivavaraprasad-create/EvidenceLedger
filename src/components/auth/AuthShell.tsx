@@ -1,7 +1,7 @@
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useFilamentTrace, usePageEntrance } from "@/motion/workspaceMotion";
+import { usePageEntrance } from "@/motion/workspaceMotion";
 
 export interface AuthShellProps {
   eyebrow: string;
@@ -11,19 +11,10 @@ export interface AuthShellProps {
   footer?: ReactNode;
 }
 
-const ARCHIVE_SPINE_NODES = [
-  { id: "claim", label: "Research Claim", meta: "Verbatim quote & span" },
-  { id: "measurement", label: "Measurement", meta: "Normalized metric & unit" },
-  { id: "conditions", label: "Conditions", meta: "SKU, precision, ISL/OSL" },
-  { id: "evidence", label: "Source Evidence", meta: "Page, bbox, table cell" },
-];
-
 export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthShellProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const filamentRef = useRef<SVGSVGElement>(null);
 
   usePageEntrance(containerRef, title);
-  useFilamentTrace(filamentRef, eyebrow);
 
   return (
     <div
@@ -74,56 +65,6 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
             <p className="max-w-md font-sans text-sm leading-relaxed text-[#b0b0b0]">{subtitle}</p>
           </div>
 
-          {/* Cobalt Filament Proof Chain (hidden on compact mobile to keep form immediately above the fold) */}
-          <div
-            data-motion="rise"
-            className="hidden rounded-2xl border border-[#F4F2ED]/10 bg-[#0f0f0f]/75 p-5 backdrop-blur-md lg:block"
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono text-[11px] tracking-[0.1em] text-[#9f9f9f] uppercase">
-                Traceability Spine
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#34D399]">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                Zero client tokens
-              </span>
-            </div>
-
-            <div className="relative pl-6">
-              <svg
-                ref={filamentRef}
-                className="pointer-events-none absolute left-1.5 top-2 h-[calc(100%-1rem)] w-4"
-                viewBox="0 0 16 180"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  data-filament-path="true"
-                  d="M8 4 V176"
-                  stroke="#606060"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                />
-                <circle cx="8" cy="8" r="3" fill="#9c9c9c" />
-                <circle cx="8" cy="64" r="2.5" fill="#606060" />
-                <circle cx="8" cy="120" r="2.5" fill="#606060" />
-                <circle cx="8" cy="172" r="3" fill="#1B7F5C" />
-              </svg>
-
-              <ol className="space-y-4">
-                {ARCHIVE_SPINE_NODES.map((node, idx) => (
-                  <li key={node.id} className="flex items-baseline justify-between gap-3">
-                    <div>
-                      <p className="font-sans text-xs font-medium text-[#ECEAE4]">
-                        0{idx + 1}. {node.label}
-                      </p>
-                      <p className="font-mono text-[11px] text-[#959595]">{node.meta}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
         </aside>
 
         {/* Right: Liquid Glass Authentication Stage */}

@@ -198,7 +198,7 @@ export function ResearchSynthesisPage() {
 
       {/* Real Execution Counters */}
       {metrics ? (
-        <section
+        <details className="research-metrics"><summary>Research details</summary><section
           aria-label="Execution pipeline metrics"
           className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
         >
@@ -223,7 +223,7 @@ export function ResearchSynthesisPage() {
               </p>
             </div>
           ))}
-        </section>
+        </section></details>
       ) : null}
 
       {/* SSE / Polled Execution Stages */}
@@ -240,18 +240,18 @@ export function ResearchSynthesisPage() {
           {isActive ? (
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#606060]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              <span>Executing pipeline…</span>
+              <span>Research in progress…</span>
             </span>
           ) : null}
         </div>
         {displayStages.length === 0 ? (
           <p className="font-mono text-xs text-[#545454]">Queued for research orchestrator…</p>
         ) : (
-          <ol className="space-y-3">
+          <ol className="research-stages space-y-3" aria-live="polite">
             {displayStages.map((stage) => (
               <li
                 key={stage.seq}
-                className="flex items-start justify-between gap-4 rounded-lg border border-[#131313]/8 bg-[#FAF9F5] px-4 py-3"
+                data-stage-status={stage.status} className="research-stage flex items-start justify-between gap-4 rounded-lg border border-[#131313]/8 bg-[#FAF9F5] px-4 py-3"
               >
                 <div className="flex items-start gap-3">
                   {stage.status === "completed" ? (
@@ -478,7 +478,7 @@ export function ResearchSynthesisPage() {
                       </div>
                     </div>
                     {cit.supporting_passage ? (
-                      <details className="citation-preview"><summary>Read supporting passage</summary><blockquote className="border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
+                      <details className="citation-preview studio-citation"><summary>Read supporting passage</summary><blockquote data-open="true" className="t-panel-slide border-l-2 border-[#606060]/40 pl-3 font-serif text-xs italic text-[#464646]">
                         “{cit.supporting_passage}”
                       </blockquote></details>
                     ) : null}

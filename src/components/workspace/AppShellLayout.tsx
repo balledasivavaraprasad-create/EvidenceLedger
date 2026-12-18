@@ -1,3 +1,4 @@
+import { Kbd } from "@/components/vendor/arc/kbd";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
@@ -347,7 +348,7 @@ export function AppShellLayout() {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-[#131313]/10 bg-[#F9F7F1]/88 backdrop-blur-md">
+        <header data-workspace-header className="sticky top-0 z-30 border-b border-[#131313]/10 bg-[#F9F7F1]/88 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
@@ -396,7 +397,7 @@ export function AppShellLayout() {
               >
                 <Command className="h-3 w-3 text-[#555555]" aria-hidden="true" />
                 <span>Navigate</span>
-                <kbd className="rounded bg-[#ECEAE4] px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+                <Kbd keys="mod+k" size="sm" listen />
               </button>
               <Link
                 to="/app/evidence#watchlists"
@@ -441,7 +442,7 @@ export function AppShellLayout() {
             aria-hidden="true"
             className="pointer-events-none absolute top-0 right-4 left-4 h-[2px] rounded-full bg-gradient-to-r from-[#606060] via-[#9c9c9c] to-[#1B7F5C] opacity-0 sm:right-6 sm:left-6 lg:right-8 lg:left-8"
           />
-          <Outlet />
+          <div className="studio-route" key={location.pathname}><Outlet /></div>
         </main>
       </div>
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />

@@ -1,3 +1,4 @@
+import { Kbd } from "@/components/vendor/arc/kbd";
 import {
   Brain,
   Compass,
@@ -171,7 +172,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
     >
       <div
-        className="el-panel-reveal w-full max-w-lg overflow-hidden rounded-2xl border border-[#D9D7D0] bg-[#FCFBF8] shadow-2xl"
+        data-open={open} className="t-panel-slide studio-glass w-full max-w-lg overflow-hidden rounded-2xl border border-[#D9D7D0] bg-[#FCFBF8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[#D9D7D0] px-4 py-3">
@@ -205,7 +206,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           />
           <button
             type="button"
-            onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
+            onClick={onClose}
             aria-label="Close command palette"
             className="rounded-md p-1 text-[#585858] hover:bg-[#ECEAE4] hover:text-[#171717]"
           >
@@ -258,7 +259,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
         <div className="flex items-center justify-between border-t border-[#D9D7D0] bg-[#F5F3EE] px-4 py-2 font-mono text-[10px] text-[#585858]">
           <span>↑↓ Navigate · ↵ Open</span>
-          <span>ESC Close</span>
+          <Kbd keys="esc" size="sm" listen />
         </div>
       </div>
     </dialog>

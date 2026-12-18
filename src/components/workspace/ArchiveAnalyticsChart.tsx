@@ -18,7 +18,7 @@ const STATUS_BUCKETS = [
 ] as const;
 
 /**
- * Restrained EvilCharts-inspired SVG archive bar visualization backed strictly
+ * Accessible archive bar visualization backed strictly
  * by real user research run statuses (zero fabricated metrics).
  */
 export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
@@ -85,6 +85,10 @@ export function ArchiveAnalyticsChart({ runs }: ArchiveAnalyticsChartProps) {
               <div
                 key={bucket.key}
                 onMouseEnter={() => setHoveredKey(bucket.key)}
+                onFocus={() => setHoveredKey(bucket.key)}
+                onBlur={() => setHoveredKey(null)}
+                tabIndex={0}
+                aria-label={bucket.label + ": " + val + " runs"}
                 onMouseLeave={() => setHoveredKey(null)}
                 className="grid grid-cols-12 items-center gap-3"
               >

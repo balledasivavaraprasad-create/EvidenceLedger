@@ -124,7 +124,7 @@ export function SceneTextOverlay({
         ref={heroWrapRef}
         className="folio-container flex h-full flex-col justify-end pt-20 pb-8 sm:pb-14 will-change-transform"
       >
-        <div className="liquid-glass-light-vellum max-w-[630px] p-5 sm:p-8 lg:p-10">
+        <div className="studio-masthead liquid-glass-light-vellum max-w-[630px] p-5 sm:p-8 lg:p-10">
           <div className="mb-3 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] text-[#4d4d4d] uppercase sm:text-[11px]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#606060]" aria-hidden="true" />
             <span>{OPENING_HERO_CONTENT.eyebrow}</span>

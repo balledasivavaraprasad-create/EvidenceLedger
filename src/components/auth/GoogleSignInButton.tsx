@@ -52,6 +52,7 @@ export function GoogleSignInButton({
         variant="secondary"
         size="md"
         loading={loading}
+        disabled={oauthEnabled === false}
         onClick={() => {
           void handleClick();
         }}

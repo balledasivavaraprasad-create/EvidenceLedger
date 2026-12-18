@@ -97,7 +97,6 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
 .studio-folio #proof-specimen .rounded-xl { border-radius:0; box-shadow:none; border:0; border-top:1px solid #d9d7d0; }
 #auth-main { padding-top:7svh; column-gap:6vw; }
 #auth-main > aside h1 { font-size:clamp(3rem,4.7vw,5rem); letter-spacing:-.045em; }
-#auth-main > aside > div:last-child { display:none; }
 #auth-main > section > div { background:#fcfbf8; color:#17191b; border-radius:18px; border-color:#ffffff30; box-shadow:0 30px 90px #0003; }
 #auth-main input:not([type="checkbox"]) { background:#f5f3ee; color:#17191b; border-color:#d9d7d0; }
 #auth-main input::placeholder { color:#646a70; }
@@ -138,3 +137,18 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
  .studio-console > div:first-child > div:first-child > p:first-child { display:none; }
  #workspace-main .studio-console h1 { font-size:2.8rem; }
 }
+.studio-examples > summary { cursor:pointer; font-size:.75rem; color:#535960; padding:.35rem 0; }
+.studio-examples[open] > div { padding-top:.6rem; }
+.studio-composer textarea:focus { min-height:130px; }
+.studio-composer textarea { transition:min-height .25s var(--ease-standard); }
+[data-motion="route-rule"] { display:none; }
+.research-metrics > summary { cursor:pointer; padding:.8rem 0; font-size:.875rem; color:#535960; }
+#auth-main section button:not([type="submit"]) { color:#535960; }
+#auth-main section .font-sans:not(button) { text-shadow:none; }
+#auth-main .border-white\/12 { border-color:#d9d7d0; }
+@media(prefers-reduced-motion:reduce) { .studio-composer textarea { transition:none; } }
+#auth-main section [role="alert"] { color:#852525; background:#fff0ed; border-color:#e5b3a9; }
+#auth-main section input[type="checkbox"] { accent-color:#535960; }
+#auth-main section .text-\[\#999999\], #auth-main section .text-\[\#a5a5a5\], #auth-main section .text-\[\#9BA6B6\] { color:#535960; }
+#auth-main section .text-\[\#F59E0B\] { color:#805219; }
+@media (prefers-reduced-transparency:reduce) { .studio-glass { background:#fcfbf8; backdrop-filter:none; } }

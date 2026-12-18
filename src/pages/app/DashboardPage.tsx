@@ -229,7 +229,7 @@ export function DashboardPage() {
               </Button>
             </div>
 
-            {/* Starter Query Templates */}
+            <details className="studio-examples"><summary>Use an example question</summary>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#a1a1a1] uppercase">
                 <Sparkles className="h-3 w-3 text-[#9c9c9c]" aria-hidden="true" />
@@ -247,6 +247,7 @@ export function DashboardPage() {
               ))}
             </div>
 
+            </details>
             {runError ? (
               <p role="alert" className="font-sans text-xs text-[#FCA5A5]">
                 {runError}

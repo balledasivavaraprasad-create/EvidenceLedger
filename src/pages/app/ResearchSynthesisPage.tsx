@@ -230,7 +230,7 @@ export function ResearchSynthesisPage() {
       <section className="rounded-xl border border-[#131313]/12 bg-white p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="font-sans text-sm font-semibold text-[#131313]">
-            Execution &amp; Grounding Stages
+            Research activity
             {run.loop_termination_reason ? (
               <span className="ml-2 font-mono text-[11px] font-normal text-[#545454]">
                 ({run.loop_termination_reason.replace(/_/g, " ")})
@@ -272,7 +272,7 @@ export function ResearchSynthesisPage() {
                   )}
                   <div>
                     <p className="font-sans text-xs font-semibold text-[#131313]">
-                      {stage.seq}. {stage.label}
+                      {stage.label}
                     </p>
                     <p className="font-sans text-xs text-[#565656]">{stage.detail}</p>
                   </div>

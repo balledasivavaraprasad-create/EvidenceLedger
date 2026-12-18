@@ -485,6 +485,7 @@ test("command palette contains focus and composing Enter does not submit researc
   await page.getByRole("button", { name: /Open command palette/ }).click();
   const palette = page.getByRole("dialog", { name: "Workspace command palette" });
   await expect(palette).toBeVisible();
+  await assertZeroCriticalA11y(page);
   for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
   expect(await palette.evaluate(el => el.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");

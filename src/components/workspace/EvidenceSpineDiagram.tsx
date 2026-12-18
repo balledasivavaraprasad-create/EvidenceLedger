@@ -18,7 +18,7 @@ const SPINE_STAGES: SpineStage[] = [
     metricTag: "Span & Unit",
     summary:
       "Extracts concrete performance assertions (e.g., decode throughput, TPOT, VRAM) without extrapolating unstated claims.",
-    guarantee: "Unaltered claim phrasing mapped directly to its paper paragraph.",
+    guarantee: "Inspect the claim beside its available source passage.",
   },
   {
     id: "measurement",
@@ -36,7 +36,7 @@ const SPINE_STAGES: SpineStage[] = [
     metricTag: "Hardware & Context",
     summary:
       "Captures GPU SKU, tensor parallelism, quantization format, batch size, and input/output sequence lengths (ISL/OSL).",
-    guarantee: "Comparability gates prevent mixing mismatched batch sizes or FP8 vs FP16 runs.",
+    guarantee: "Review differences in batch size and precision before comparing.",
   },
   {
     id: "source",

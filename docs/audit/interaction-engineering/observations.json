@@ -1,0 +1,35 @@
+[
+  {
+    "width": 1440,
+    "sourceHighlights": 1
+  },
+  {
+    "width": 1440,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "width": 390,
+    "sourceHighlights": 1
+  },
+  {
+    "width": 390,
+    "errors": [],
+    "overflow": false
+  },
+  {
+    "magnetic": "matrix(1, 0, 0, 1, -3.9445, -0.63)"
+  },
+  {
+    "release": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+    "mobileFrames": {
+      "count": 14,
+      "bytes": 456874
+    }
+  },
+  {
+    "reducedFrames": 0
+  }
+]

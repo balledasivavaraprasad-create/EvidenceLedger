@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, PauseCircle, RefreshCw, ShieldAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, PauseCircle, RefreshCw, ShieldAlert } from "@/components/icons";
 import type { ProviderStatusItem } from "@/lib/api/contracts";
 
 interface ProviderStatusStripProps {

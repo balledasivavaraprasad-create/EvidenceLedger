@@ -1,4 +1,4 @@
-import { CheckCircle2, Copy, KeyRound, LogOut, ShieldAlert, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Copy, KeyRound, LogOut, ShieldAlert, ShieldCheck } from "@/components/icons";
 import QRCode from "qrcode";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";

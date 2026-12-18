@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, MailCheck, RefreshCw } from "lucide-react";
+import { ArrowRight, CheckCircle2, MailCheck, RefreshCw } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthShell } from "@/components/auth/AuthShell";

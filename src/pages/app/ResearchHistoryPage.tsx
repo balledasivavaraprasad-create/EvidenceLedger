@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, History, Search } from "lucide-react";
+import { ArrowUpRight, History, Search } from "@/components/icons";
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { inputClassName } from "@/components/ui/FormField";

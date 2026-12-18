@@ -1,3 +1,5 @@
+import { QuickResearch, DeepResearch } from "@/components/icons";
+import { SelectionGroup } from "@/components/ui/SelectionGroup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -6,11 +8,10 @@ import {
   BookOpen,
   FileSearch,
   FolderKanban,
-  Play,
   Plus,
   Search,
-  Sparkles,
-} from "lucide-react";
+  ClaimEvidence,
+} from "@/components/icons";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
@@ -222,7 +223,7 @@ export function DashboardPage() {
                 variant="cobalt"
                 size="md"
                 loading={startRunMutation.isPending}
-                leftIcon={<Play className="h-4 w-4" />}
+                leftIcon={executionProfile === "quick" ? <QuickResearch className="h-4 w-4" /> : <DeepResearch className="h-4 w-4" />}
                 className="min-h-[46px] shrink-0 px-5"
               >
                 Run Synthesis
@@ -232,7 +233,7 @@ export function DashboardPage() {
             <details className="studio-examples"><summary>Use an example question</summary>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
               <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#a1a1a1] uppercase">
-                <Sparkles className="h-3 w-3 text-[#9c9c9c]" aria-hidden="true" />
+                <ClaimEvidence className="h-3 w-3 text-[#9c9c9c]" aria-hidden="true" />
                 <span>Starter query templates:</span>
               </span>
               {STARTER_QUERY_TEMPLATES.map((tpl) => (
@@ -256,8 +257,8 @@ export function DashboardPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
               <div className="flex flex-wrap items-center gap-3">
-                <div
-                  role="group"
+                <SelectionGroup
+                  value={executionProfile}
                   aria-label="Research execution profile"
                   className="inline-flex rounded-lg border border-white/15 bg-white/[0.04] p-0.5"
                 >
@@ -273,10 +274,11 @@ export function DashboardPage() {
                           : "text-[#d4d4d4] hover:text-white"
                       }`}
                     >
+                      {prof === "quick" ? <QuickResearch aria-hidden="true" size={16} /> : <DeepResearch aria-hidden="true" size={16} />}
                       {prof === "quick" ? "Quick Research" : "Deep Research"}
                     </button>
                   ))}
-                </div>
+                </SelectionGroup>
                 <button
                   type="button"
                   onClick={() => setShowPico((prev) => !prev)}

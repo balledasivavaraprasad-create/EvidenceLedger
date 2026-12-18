@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "cobalt" | "secondary" | "ghost" | "danger" | "obsidian";
@@ -52,14 +52,16 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      data-control
+      data-state={loading ? "loading" : "idle"}
       className={`inline-flex items-center justify-center font-sans font-medium tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {loading ? (
-        <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+        <Loader2 key="loading" className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
       ) : (
         leftIcon && (
-          <span className="inline-flex shrink-0" aria-hidden="true">
+          <span key="idle" className="control-icon inline-flex shrink-0" aria-hidden="true">
             {leftIcon}
           </span>
         )

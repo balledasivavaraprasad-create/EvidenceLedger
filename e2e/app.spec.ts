@@ -495,3 +495,27 @@ test("command palette contains focus and composing Enter does not submit researc
   await question.dispatchEvent("keydown", { key: "Enter", isComposing: true });
   await expect(page).toHaveURL(/\/app$/);
 });
+
+test("reverses disclosure motion and settles a shared selection indicator under rapid input", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  const group = page.getByRole("group", { name: "Research execution profile" });
+  await group.getByRole("button", { name: "Deep Research", exact: true }).click();
+  await group.getByRole("button", { name: "Quick Research", exact: true }).click();
+  await group.getByRole("button", { name: "Deep Research", exact: true }).click();
+  await expect(group.getByRole("button", { name: "Deep Research", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => group.evaluate(element => {
+    const selected = element.querySelector('[aria-pressed="true"]')!.getBoundingClientRect();
+    const indicator = element.querySelector(".selection-indicator")!.getBoundingClientRect();
+    return Math.abs(selected.left - indicator.left) + Math.abs(selected.width - indicator.width);
+  })).toBeLessThan(2);
+  const disclosure = page.locator(".studio-examples");
+  await disclosure.locator("summary").evaluate(summary => {
+    for (let i = 0; i < 8; i++) (summary as HTMLElement).click();
+  });
+  await expect.poll(() => disclosure.evaluate(element => element.hasAttribute("open"))).toBe(false);
+  await expect.poll(() => disclosure.evaluate(element => (element as HTMLElement).style.height)).toBe("");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await disclosure.locator("summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
+});

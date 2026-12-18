@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { CLOSING_CONTENT, VIDEO_MEDIA_CONFIG } from "@/data/cinematicScenes";
 import { useOptionalAuth } from "@/lib/auth/AuthContext";

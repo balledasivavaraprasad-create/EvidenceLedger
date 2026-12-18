@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "@/components/icons";
 import { useState } from "react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { ParetoFrontierResponse, ParetoPointResult } from "@/lib/api/contracts";

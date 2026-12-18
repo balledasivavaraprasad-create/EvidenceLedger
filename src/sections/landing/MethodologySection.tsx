@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Check, ShieldAlert } from "lucide-react";
+import { Check, ShieldAlert } from "@/components/icons";
 import { VERIFICATION_BOUNDARIES } from "@/data/landingData";
 import { useRevealHeading } from "@/motion/useChapterMotion";
 

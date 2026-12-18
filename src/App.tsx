@@ -1,5 +1,6 @@
+import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -134,11 +135,13 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <InteractionLayer>
         <LiveAnnouncerProvider>
           <AuthProvider>
             <AppRoutes />
           </AuthProvider>
         </LiveAnnouncerProvider>
+        </InteractionLayer>
       </BrowserRouter>
     </QueryClientProvider>
   );

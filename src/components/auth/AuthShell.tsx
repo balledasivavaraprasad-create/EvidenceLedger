@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@/components/icons";
 import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { usePageEntrance } from "@/motion/workspaceMotion";

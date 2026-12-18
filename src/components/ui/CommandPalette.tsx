@@ -11,7 +11,7 @@ import {
   Shield,
   User,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -172,7 +172,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       onClick={(event) => { if (event.target === dialogRef.current) onClose(); }}
     >
       <div
-        data-open={open} className="t-panel-slide studio-glass w-full max-w-lg overflow-hidden rounded-2xl border border-[#D9D7D0] bg-[#FCFBF8] shadow-2xl"
+        data-open={open} data-material className="t-panel-slide studio-glass w-full max-w-lg overflow-hidden rounded-2xl border border-[#D9D7D0] bg-[#FCFBF8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[#D9D7D0] px-4 py-3">

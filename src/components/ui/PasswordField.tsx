@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/icons";
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
 import { FormField, inputClassName } from "./FormField";
 
@@ -49,11 +49,13 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
                   : "text-[#565656] hover:bg-[#131313]/6 hover:text-[#131313] focus-visible:outline-[#606060]"
               }`}
             >
+              <span key={visible ? "visible" : "hidden"} className="control-icon">
               {visible ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <Eye className="h-4 w-4" aria-hidden="true" />
               )}
+              </span>
             </button>
           </div>
         )}

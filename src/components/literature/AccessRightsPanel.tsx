@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldCheck,
   ShieldQuestion,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge } from "@/components/ui/StatusBadge";

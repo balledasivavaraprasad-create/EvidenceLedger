@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ClaimEvidence } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge, toneForPicoSource } from "@/components/ui/StatusBadge";
@@ -102,7 +102,7 @@ export function PicoEditorCard({ question, pico, onChange, disabled = false }: P
           size="sm"
           disabled={disabled}
           loading={parsing}
-          leftIcon={<Sparkles className="h-3.5 w-3.5 text-[#606060]" />}
+          leftIcon={<ClaimEvidence className="h-3.5 w-3.5 text-[#606060]" />}
           onClick={() => {
             void handleAutoParse();
           }}

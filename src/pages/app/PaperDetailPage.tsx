@@ -6,7 +6,7 @@ import {
   ExternalLink,
   FileText,
   Layers,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { AccessRightsPanel } from "@/components/literature/AccessRightsPanel";

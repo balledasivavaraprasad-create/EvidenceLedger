@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowDownRight, ArrowRight } from "lucide-react";
+import { ArrowDownRight, ArrowRight } from "@/components/icons";
 import { LiquidGlassPanel } from "@/components/cinema/LiquidGlassPanel";
 import {
   CINEMATIC_CHAPTERS,
@@ -147,6 +147,7 @@ export function SceneTextOverlay({
           <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-6 sm:gap-3.5">
             <button
               type="button"
+              data-magnetic
               onClick={onStartJourney}
               className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[#131313] px-5 font-sans text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#4d4d4d] sm:min-h-[48px] sm:px-6"
             >

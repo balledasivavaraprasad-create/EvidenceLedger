@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Trash2,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {

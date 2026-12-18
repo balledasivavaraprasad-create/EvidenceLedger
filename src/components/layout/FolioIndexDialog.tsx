@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, X } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { FOLIO_CHAPTERS, type FolioChapter } from "@/data/chapters";
 import { useOptionalAuth } from "@/lib/auth/AuthContext";

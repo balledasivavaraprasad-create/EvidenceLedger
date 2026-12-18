@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, FileText, ShieldAlert, Table2 } from "lucide-react";
+import { EvidenceVerified as CheckCircle2, Provenance as FileText, ShieldAlert, Table2 } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -55,6 +55,9 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
   const data = traceQuery.data;
   const rec = data?.record;
   const chunk = data?.chunk;
+  const sourceText = chunk?.text ?? "";
+  const claimText = rec?.claim.verbatim_quote ?? "";
+  const claimStart = claimText ? sourceText.indexOf(claimText) : -1;
 
   return (
     <ModalDialog
@@ -205,6 +208,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                           return (
                             <td
                               key={cIdx}
+                              data-source-hit={isHighlighted || undefined}
                               className={`px-3 py-2 tabular-nums ${
                                 isHighlighted
                                   ? "bg-[#606060]/14 font-semibold text-[#4d4d4d] ring-1 ring-inset ring-[#606060]"
@@ -222,7 +226,7 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
               </div>
             ) : chunk ? (
               <p className="rounded-lg border border-[#131313]/10 bg-white p-3 font-sans text-xs leading-relaxed text-[#464646]">
-                {chunk.text}
+                {claimStart >= 0 ? <>{sourceText.slice(0, claimStart)}<mark data-source-hit>{claimText}</mark>{sourceText.slice(claimStart + claimText.length)}</> : sourceText}
               </p>
             ) : (
               <p className="font-sans text-xs text-[#626262]">

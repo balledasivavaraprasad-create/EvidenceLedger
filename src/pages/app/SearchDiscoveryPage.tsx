@@ -5,10 +5,10 @@ import {
   BookOpen,
   ExternalLink,
   Filter,
-  Play,
+  ResearchOrchestration as Play,
   Search,
-  Sparkles,
-} from "lucide-react";
+  HybridRetrieval as ClaimEvidence,
+} from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AccessRightsBadge } from "@/components/literature/AccessRightsBadge";
@@ -288,7 +288,7 @@ export function SearchDiscoveryPage() {
                   : "bg-[#F4F2ED] text-[#464646] hover:bg-[#E7E3D8]"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#9c9c9c]" aria-hidden="true" />
+              <ClaimEvidence className="h-3.5 w-3.5 text-[#9c9c9c]" aria-hidden="true" />
               <span>
                 Unified Literature (
                 {unifiedSearchMutation.data ? unifiedSearchMutation.data.total_results : "7 sources"})

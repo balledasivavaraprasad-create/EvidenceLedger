@@ -1,6 +1,6 @@
 import { LiquidGlassPanel } from "@/components/cinema/LiquidGlassPanel";
 import { CINEMATIC_CHAPTERS, OPENING_HERO_CONTENT } from "@/data/cinematicScenes";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 
 interface VideoFallbackProps {
   onExploreResults: () => void;

@@ -1,3 +1,4 @@
+import { ClaimEvidence, Provenance, EvidenceVerified, ResearchComparison, Traceability } from "@/components/icons";
 import { useRef, useState } from "react";
 import { useFilamentTrace } from "@/motion/workspaceMotion";
 
@@ -68,6 +69,7 @@ export function EvidenceSpineDiagram() {
 
   useFilamentTrace(svgRef, activeIndex);
 
+  const stageIcons = [ClaimEvidence, ResearchComparison, Provenance, Traceability, EvidenceVerified];
   const activeStage = SPINE_STAGES[activeIndex];
   const nodePositions = [80, 260, 440, 620, 800];
   const activeX = nodePositions[activeIndex];
@@ -154,6 +156,7 @@ export function EvidenceSpineDiagram() {
       <div className="mt-3 grid grid-cols-1 gap-2 sm:mt-1 sm:grid-cols-5">
         {SPINE_STAGES.map((stage, idx) => {
           const isSelected = idx === activeIndex;
+          const StageIcon = stageIcons[idx];
           return (
             <button
               key={stage.id}
@@ -178,7 +181,7 @@ export function EvidenceSpineDiagram() {
                   {stage.metricTag}
                 </span>
               </div>
-              <p className="mt-1 font-sans text-xs font-semibold text-[#131313]">{stage.title}</p>
+              <p className="mt-1 font-sans text-xs font-semibold text-[#131313]"><StageIcon size={16} aria-hidden="true" className="evidence-stage-icon" />{stage.title}</p>
             </button>
           );
         })}

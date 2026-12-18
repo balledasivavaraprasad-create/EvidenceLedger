@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, BookOpen, CheckCircle2, Info } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, Info } from "@/components/icons";
 
 /**
  * Scene 04 — Interactive Claim-to-Passage Proof Specimen.

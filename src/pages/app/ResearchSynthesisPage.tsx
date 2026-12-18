@@ -8,7 +8,7 @@ import {
   ExternalLink,
   Loader2,
   StopCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";

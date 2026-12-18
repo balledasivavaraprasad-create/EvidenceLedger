@@ -1,7 +1,7 @@
 import { Kbd } from "@/components/vendor/arc/kbd";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Activity,
+  ResearchOrchestration as Activity,
   Bell,
   Brain,
   Command,
@@ -18,7 +18,7 @@ import {
   Shield,
   User,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { CommandPalette } from "@/components/ui/CommandPalette";

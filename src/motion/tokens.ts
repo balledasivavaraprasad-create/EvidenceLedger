@@ -9,7 +9,9 @@ export const DURATION = {
 
 export const EASE = {
   out: "power3.out",
+  spring: "back.out(1.15)",
   inOut: "power2.inOut",
+  springCss: "cubic-bezier(.2,.9,.25,1.12)",
   folioCss: "cubic-bezier(0.16, 1, 0.3, 1)",
   scrub: "none",
 } as const;

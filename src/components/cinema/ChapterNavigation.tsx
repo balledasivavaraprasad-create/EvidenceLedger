@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/icons";
 import { Link } from "react-router-dom";
 import { FOLIO_CHAPTERS, type FolioChapter } from "@/data/chapters";
 import { useOptionalAuth } from "@/lib/auth/AuthContext";
@@ -35,7 +35,7 @@ export function ChapterNavigation({
       data-site-header
       className="fixed top-3 right-0 left-0 z-[var(--z-header)] px-3 sm:top-4 sm:px-6"
     >
-      <div
+      <div data-material
         className={`folio-container flex h-14 items-center justify-between gap-2 rounded-full border px-3.5 transition-colors duration-500 sm:h-16 sm:gap-4 sm:px-6 ${
           isDark
             ? "liquid-glass-pill border-white/16 text-[#F4F2ED]"

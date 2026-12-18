@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 
 interface CitationPreviewProps {
   title: string;
@@ -22,6 +22,7 @@ export function CitationPreview({ title, location, passage }: CitationPreviewPro
       <div
         id={id}
         popover="auto"
+        data-material
         className="citation-popover studio-glass"
         onToggle={(event) => setOpen(event.newState === "open")}
         aria-label={"Supporting passage from " + title}

@@ -45,6 +45,17 @@ export function CinematicLandingPage() {
     }
   }, [fontsReady]);
 
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const refreshAfterCommit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    media.addEventListener("change", refreshAfterCommit);
+    return () => { media.removeEventListener("change", refreshAfterCommit); cancelAnimationFrame(frame); };
+  }, []);
+
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {

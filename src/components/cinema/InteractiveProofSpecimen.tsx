@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Provenance } from "@/components/icons";
 import { FOLIO_CHAPTERS } from "@/data/chapters";
-import { gsap } from "@/motion/register";
+import { gsap, ScrollTrigger } from "@/motion/register";
 
 /** Public paper summary: explicitly a paraphrase, never a fabricated quotation or live run. */
 export function InteractiveProofSpecimen() {
@@ -23,11 +23,12 @@ export function InteractiveProofSpecimen() {
     if (reduced) {
       gsap.set(surface, { height: passageOpen ? "auto" : 0 });
       gsap.set(passage, { opacity: 1, y: 0 });
+      ScrollTrigger.refresh();
       return;
     }
     gsap.fromTo(surface, { height: from }, {
       height: passageOpen ? passage.scrollHeight : 0, duration: 0.32, ease: "power3.out",
-      onComplete: () => { if (passageOpen) gsap.set(surface, { height: "auto" }); },
+      onComplete: () => { if (passageOpen) gsap.set(surface, { height: "auto" }); ScrollTrigger.refresh(); },
     });
     gsap.to(passage, { opacity: passageOpen ? 1 : 0, y: passageOpen ? 0 : -6, duration: 0.22, overwrite: true });
     const settle = () => {
@@ -35,6 +36,7 @@ export function InteractiveProofSpecimen() {
       gsap.killTweensOf(surface); gsap.killTweensOf(passage);
       gsap.set(surface, { height: passageOpen ? "auto" : 0 });
       gsap.set(passage, { opacity: 1, y: 0 });
+      ScrollTrigger.refresh();
     };
     media.addEventListener("change", settle);
     return () => { media.removeEventListener("change", settle); gsap.killTweensOf(surface); gsap.killTweensOf(passage); };

@@ -30,3 +30,13 @@ The retained film route now loads lazily, removing the previous cinematic implem
 ## Rollback
 
 The previous primary deployment is `dpl_J5m1AiJvNDaV494osP7GSdFzHSVC` at `59f0ebb`. Retain this deployment for rollback. Main is not merged as part of this branch release.
+
+## Production result
+
+Deployment `dpl_8pnCgSXTaSWYEUJ22rNSsySHHAXD` is READY, target production, source branch `revised-ui` at `bb6e275`. Vercel assigned `evidenceledger.vercel.app` successfully.
+
+Post-deployment Chromium checks at 390, 856 and 1440px passed the landing sample jump and source reveal with no overflow, page exceptions or serious/critical axe findings. Methodology, guide, sign-in, sign-up and recovery render; protected `/app` redirects to sign-in. Google OAuth start returns 200, points to `accounts.google.com`, and uses the correct primary-domain callback `/auth/oauth/callback`. This checks the handoff, not completion of a Google account login.
+
+Live API/CSRF/readiness checks were repeated successfully after deployment, with MongoDB connected and unauthenticated protected endpoints returning expected 401. Evidence is in `docs/audit/revised-ui/production-browser.json`, `live-api-after.json` and the production screenshots. Final frontend suite: 23 browser tests passed; lint, typecheck, 15 unit tests and production build passed. Final backend integration suite: 13 passed.
+
+Post-deployment cleanup review retained the referenced archive assets and rollback deployment. No orphan source modules were found. The old film is excluded from the startup bundle through lazy loading (main bundle 478.50 kB raw / 160.69 kB gzip, previously 554.18 / 182.08). There are no uncommitted application changes.

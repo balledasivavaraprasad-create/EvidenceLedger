@@ -7,7 +7,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
 import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
-import { CinematicLandingPage } from "@/pages/CinematicLandingPage";
+const CinematicLandingPage = lazy(() => import("@/pages/CinematicLandingPage").then((m) => ({ default: m.CinematicLandingPage })));
 
 const LandscapeLandingPage = lazy(() =>
   import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),

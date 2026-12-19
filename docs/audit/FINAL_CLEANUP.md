@@ -27,3 +27,15 @@ Lint, TypeScript, 15 unit/component tests and production build pass. The current
 The previous GitHub Security & Supply Chain run failed on four published advisories affecting backend dependency `orjson 3.13.0` (PYSEC-2026-4403 through 4406). PyPI still reports 3.13.0 as the latest release at this check. No patched version is currently available from that source. The dependency audit remains enabled and findings are not suppressed. This cleanup does not certify a clean backend dependency audit or solve the upstream advisories.
 
 Live signed-in research and email delivery retain the account/provider limitations documented in `docs/operations/REVISED_UI_RELEASE.md`. Local authenticated UI tests use explicit fixtures.
+
+## GitHub and production outcome
+
+Application commit `c843d84` is live on `evidenceledger.vercel.app`, deployment `dpl_DayShxnoFAK8wfBDygAKAWHTMpyw` (READY, production). The same Render backend is preserved.
+
+GitHub checks for that application commit:
+
+- [Frontend CI](https://github.com/balledasivavaraprasad-create/EvidenceLedger/actions/runs/50485656348): success.
+- [Backend CI](https://github.com/balledasivavaraprasad-create/EvidenceLedger/actions/runs/50485656405): success; Ruff, ty and Compose validation pass; 118 tests passed, one skipped.
+- [Security & Supply Chain CI](https://github.com/balledasivavaraprasad-create/EvidenceLedger/actions/runs/50485656452): failure; same four upstream `orjson` advisories. No suppression or check removal.
+
+Production browser verification at 390/856/1440px passed the sample jump and exact source reveal with no overflow, page exceptions or serious/critical axe findings. Guide, methodology and authentication routes rendered; unauthenticated workspace access redirects to sign-in. Google OAuth handoff returned 200 with the correct primary-domain callback. The retired video URL now returns 404. See `final-cleanup/production-browser.json` and production captures. These checks do not certify a live authenticated research execution or email inbox delivery.

@@ -40,3 +40,7 @@ Post-deployment Chromium checks at 390, 856 and 1440px passed the landing sample
 Live API/CSRF/readiness checks were repeated successfully after deployment, with MongoDB connected and unauthenticated protected endpoints returning expected 401. Evidence is in `docs/audit/revised-ui/production-browser.json`, `live-api-after.json` and the production screenshots. Final frontend suite: 23 browser tests passed; lint, typecheck, 15 unit tests and production build passed. Final backend integration suite: 13 passed.
 
 Post-deployment cleanup review retained the referenced archive assets and rollback deployment. No orphan source modules were found. The old film is excluded from the startup bundle through lazy loading (main bundle 478.50 kB raw / 160.69 kB gzip, previously 554.18 / 182.08). There are no uncommitted application changes.
+
+## Final cleanup update
+
+The subsequent approved cleanup retires the previously retained film and its media. The archive addresses now redirect to the current landing. Current deployed application commit is `c843d84`; see `docs/audit/FINAL_CLEANUP.md` for navigation fixes, atmosphere interaction, removals and GitHub check results. This supersedes the earlier film-retention decision above.

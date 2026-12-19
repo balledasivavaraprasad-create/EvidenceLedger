@@ -81,3 +81,12 @@
 
 .workspace-view-status { min-height:240px; padding:40px 0; color:#465837; font:400 14px/1.7 var(--font-sans); }
 .workspace-view-status button { margin-top:16px; padding:12px 20px; border-radius:24px; background:var(--folio-leaf); color:white; cursor:pointer; }
+
+.run-status { display:inline-block; flex-shrink:0; padding:3px 0; color:#536146; font:500 12px/1.5 var(--font-sans); text-align:right; }
+.run-status[data-status=failed] { color:#913b32; }
+.paper-example { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; width:100%; padding:9px 0; border:0; border-bottom:1px solid #e4e8dd; background:transparent; color:#35451e; text-align:left; font:400 12px/1.5 var(--font-sans); cursor:pointer; }
+.paper-example:hover > span:first-child { text-decoration:underline; text-underline-offset:4px; }
+.paper-example:focus-visible { outline:2px solid var(--folio-leaf); outline-offset:4px; }
+.paper-example-id { font:400 10px/1.5 var(--font-mono); color:#637057; }
+
+@media(max-width:639px) { .research-run-heading { flex-direction:column; gap:4px; } .research-run-heading .run-status { text-align:left; } }

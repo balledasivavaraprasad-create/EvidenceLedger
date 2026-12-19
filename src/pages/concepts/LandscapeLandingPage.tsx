@@ -1,3 +1,4 @@
+import { prefetchSignIn } from "@/lib/auth/signInRoute";
 import { QuestionWorkshop, ReviewSignals } from "@/components/public/ResearchTools";
 import "@/pages/public/public-research.css";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -25,11 +26,12 @@ function Cloud({ className = "" }: { className?: string }) {
 }
 
 function Tiles({ className = "" }: { className?: string }) {
-  return <div className={"concept-tiles " + className} aria-hidden="true">{TILES.map(([x, y], i) => <span key={i} style={{ "--tile-x": x, "--tile-y": y } as CSSProperties} />)}</div>;
+  return <div className={"concept-tiles " + className} aria-hidden="true">{TILES.map(([x, y], i) => <span key={i} style={{ "--tile-x": x, "--tile-y": y } as CSSProperties}><i /></span>)}</div>;
 }
 
 export function LandscapeLandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { const timer = window.setTimeout(prefetchSignIn, 900); return () => window.clearTimeout(timer); }, []);
   const processRef = useRef<HTMLElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLOListElement>(null);
@@ -68,6 +70,7 @@ export function LandscapeLandingPage() {
         .from(".concept-cloud--left", { x: -55, opacity: 0, duration: 1.2 }, 0)
         .from(".concept-cloud--right", { x: 55, opacity: 0, duration: 1.2 }, 0);
       gsap.to(".concept-hero-landscape", { yPercent: 11, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .45 } });
+      gsap.utils.toArray<HTMLElement>(".concept-tiles").forEach(group => gsap.from(group.querySelectorAll("i"), { y: 22, scale: .92, opacity: 0, stagger: .065, duration: .85, ease: "folioEditorial", scrollTrigger: { trigger: group, start: "top 96%", once: true } }));
       gsap.to(".concept-hero .concept-tiles", { yPercent: -14, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
       gsap.to(".concept-hero-copy", { y: -65, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .5 } });
       gsap.to(".concept-cloud--left", { xPercent: -14, yPercent: -20, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
@@ -100,7 +103,7 @@ export function LandscapeLandingPage() {
       const landscape = hero.querySelector(".concept-hero-landscape img");
       if (landscape) gsap.set(landscape, { scale: 1.025 });
       const layers = [...tiles, ...(landscape ? [landscape] : [])];
-      const moves = layers.map((layer, i) => ({ x: gsap.quickTo(layer, "x", { duration: .8, ease: "power3.out" }), y: gsap.quickTo(layer, "y", { duration: .8, ease: "power3.out" }), depth: i < tiles.length ? 5 + (i % 3) * 2 : 5 }));
+      const moves = layers.map((layer, i) => ({ x: gsap.quickTo(layer, "x", { duration: .8, ease: "power3.out" }), y: gsap.quickTo(layer, "y", { duration: .8, ease: "power3.out" }), depth: i < tiles.length ? 12 + (i % 3) * 4 : 6 }));
       let frame = 0;
       let px = 0, py = 0;
       const update = () => { frame = 0; moves.forEach((move) => { move.x(px * move.depth); move.y(py * move.depth); }); };
@@ -152,7 +155,7 @@ export function LandscapeLandingPage() {
           <a className="concept-brand" href="#concept-opening" onClick={(event) => { event.preventDefault(); jumpTo("concept-opening"); }}><BrandMark /><span>EvidenceLedger</span></a>
           <Link to="/research-guide" className="concept-header-resource">Research guide</Link>
           <Link to="/methodology" className="concept-header-resource">Methodology</Link>
-          <Link to="/auth/sign-in" className="concept-sign-in" aria-label="Sign in"><User size={18} aria-hidden="true" /><span>Sign in</span></Link>
+          <Link to="/auth/sign-in" className="concept-sign-in" onPointerEnter={prefetchSignIn} onFocus={prefetchSignIn} onPointerDown={prefetchSignIn} aria-label="Sign in"><User size={18} aria-hidden="true" /><span>Sign in</span></Link>
           <a className="concept-button concept-nav-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Try a sample <ArrowUpRight size={15} aria-hidden="true" /></a>
         </nav>
       </header>
@@ -163,7 +166,7 @@ export function LandscapeLandingPage() {
           <div className="concept-hero-copy">
             <h1 id="concept-opening" tabIndex={-1}>A clearer view<br />of the evidence.</h1>
             <p>Explore the research. Follow the sources.<br className="concept-desktop-break" /> Understand what the findings actually mean.</p>
-            <a className="concept-button concept-hero-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Follow a claim <ArrowDown size={16} aria-hidden="true" /></a>
+            <div className="concept-hero-actions"><a className="concept-button concept-hero-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Follow a claim <ArrowDown size={16} aria-hidden="true" /></a><Link to="/auth/sign-in" className="concept-button concept-secondary-cta" data-control onPointerEnter={prefetchSignIn} onFocus={prefetchSignIn} onPointerDown={prefetchSignIn}>Sign in <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
           </div>
           <Tiles className="concept-tiles--left" /><Tiles className="concept-tiles--right" />
           <a className="concept-scroll-cue" href="#concept-overview-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-overview-heading"); }}>A little perspective <ArrowDown size={15} aria-hidden="true" /></a>

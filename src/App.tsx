@@ -1,3 +1,4 @@
+import { loadSignInPage } from "@/lib/auth/signInRoute";
 import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Loader2 } from "@/components/icons";
@@ -18,9 +19,7 @@ const ResearchGuidePage = lazy(() => import("@/pages/public/PublicResearchPages"
 const SignUpPage = lazy(() =>
   import("@/pages/auth/SignUpPage").then((m) => ({ default: m.SignUpPage })),
 );
-const SignInPage = lazy(() =>
-  import("@/pages/auth/SignInPage").then((m) => ({ default: m.SignInPage })),
-);
+const SignInPage = lazy(loadSignInPage);
 const VerifyEmailPage = lazy(() =>
   import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),
 );
@@ -86,6 +85,7 @@ const queryClient = new QueryClient({
 
 function RouteFallback() {
   const { pathname } = useLocation();
+  if (pathname.startsWith("/auth/")) return <div className="public-route-loading flex items-center justify-center" role="status">Loading account page…</div>;
   if (["/", "/concept/landscape", "/research-guide", "/methodology"].includes(pathname)) return <div className="public-route-loading" role="status"><span className="sr-only">Loading EvidenceLedger…</span></div>;
   return (
     <div className="el-obsidian-grid flex min-h-dvh items-center justify-center p-6 text-[#F4F2ED]">

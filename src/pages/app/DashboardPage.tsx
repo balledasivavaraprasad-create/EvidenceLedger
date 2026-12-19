@@ -17,7 +17,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { RunStatus } from "@/components/workspace/RunStatus";
 import { EvidenceSpineDiagram } from "@/components/workspace/EvidenceSpineDiagram";
 import { EMPTY_PICO, PicoEditorCard } from "@/components/workspace/PicoEditorCard";
 import { ApiClientError } from "@/lib/api/client";
@@ -44,8 +44,8 @@ const STARTER_QUERY_TEMPLATES = [
 ];
 
 const CANONICAL_ARXIV_EXAMPLES = [
-  { id: "2211.17192", tag: "Leviathan et al. · Speculative" },
-  { id: "2309.06180", tag: "vLLM · PagedAttention" },
+  { id: "2211.17192", tag: "Speculative decoding" },
+  { id: "2309.06180", tag: "PagedAttention" },
 ];
 
 export function DashboardPage() {
@@ -487,23 +487,11 @@ export function DashboardPage() {
                   className="group relative overflow-hidden rounded-2xl border border-[#131313]/12 bg-white p-4 shadow-xs transition-colors hover:border-[#606060]/45"
                 >
                   <Link to={`/app/research/${run._id}`} className="block space-y-2">
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="research-run-heading flex items-start justify-between gap-3">
                       <p className="font-sans text-sm font-semibold text-[#131313] transition-colors group-hover:text-[#606060]">
                         {run.question}
                       </p>
-                      <StatusBadge
-                        tone={
-                          run.status === "completed"
-                            ? "jade"
-                            : run.status === "partially_completed"
-                              ? "amber"
-                              : run.status === "cancelled" || run.status === "failed"
-                                ? "crimson"
-                                : "cobalt"
-                        }
-                      >
-                        {run.status.replace("_", " ")}
-                      </StatusBadge>
+                      <RunStatus status={run.status} />
                     </div>
                     <div className="flex items-center justify-between font-mono text-[11px] text-[#626262]">
                       <span>
@@ -547,7 +535,7 @@ export function DashboardPage() {
               htmlFor="resolve-id-input"
               className="block font-sans text-xs font-medium text-[#464646]"
             >
-              DOI, arXiv ID, or OpenAlex identifier
+              Paper identifier
             </label>
             <input
               id="resolve-id-input"
@@ -557,7 +545,7 @@ export function DashboardPage() {
                 setIdentifierInput(e.target.value);
                 if (resolveError) setResolveError(null);
               }}
-              placeholder="e.g., 2211.17192 or 10.48550/arXiv.2211.17192"
+              placeholder="Paste a DOI, arXiv ID or OpenAlex ID"
               className={`${inputClassName("light", Boolean(resolveError))} font-mono`}
             />
             {resolveError ? (
@@ -577,8 +565,8 @@ export function DashboardPage() {
 
             {/* Quick-Load Public arXiv Specimens */}
             <div className="space-y-1.5 border-t border-[#131313]/8 pt-3">
-              <p className="font-mono text-[10px] tracking-wider text-[#626262] uppercase">
-                Public arXiv quick-load:
+              <p className="font-sans text-xs text-[#626262]">
+                Try a published paper
               </p>
               <div className="flex flex-wrap gap-2">
                 {CANONICAL_ARXIV_EXAMPLES.map((ex) => (
@@ -589,17 +577,16 @@ export function DashboardPage() {
                       setIdentifierInput(ex.id);
                       setResolveError(null);
                     }}
-                    className="rounded-lg border border-[#131313]/12 bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#131313] transition-colors hover:border-[#606060]/45 hover:bg-[#606060]/6 hover:text-[#606060]"
+                    className="paper-example"
                   >
-                    {ex.id} <span className="text-[#545454]">· {ex.tag}</span>
+                    <span>{ex.tag}</span><span className="paper-example-id">arXiv:{ex.id}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             <p className="font-sans text-[11px] text-[#626262]">
-              Verifies Crossref / arXiv / OpenAlex identifiers and checks retraction notices
-              automatically.
+              Looks up the paper and checks available retraction notices.
             </p>
           </form>
         </div>

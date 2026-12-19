@@ -1,3 +1,4 @@
+import { RunStatus } from "@/components/workspace/RunStatus";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, History, Search } from "@/components/icons";
 import { lazy, Suspense, useState } from "react";
@@ -165,19 +166,7 @@ export function ResearchHistoryPage() {
                       records · {new Date(run.created_at).toLocaleString()}
                     </p>
                   </div>
-                  <StatusBadge
-                    tone={
-                      run.status === "completed"
-                        ? "jade"
-                        : run.status === "partially_completed"
-                          ? "amber"
-                          : run.status === "cancelled" || run.status === "failed"
-                            ? "crimson"
-                            : "cobalt"
-                    }
-                  >
-                    {run.status.replace("_", " ")}
-                  </StatusBadge>
+                  <RunStatus status={run.status} />
                 </Link>
               </li>
             ))}

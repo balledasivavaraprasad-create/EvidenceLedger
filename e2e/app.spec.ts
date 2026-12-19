@@ -653,3 +653,17 @@ test("a failed route download offers recovery without blocking workspace navigat
   await expect(page).toHaveURL(/\/app\/history$/);
   await expect(page.locator("#workspace-main h1")).toBeVisible();
 });
+
+test("hero sign-in prefetches on focus and opens without waiting for the session API", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  await page.route("**/api/v1/auth/me", async route => { await new Promise(resolve => setTimeout(resolve, 3000)); await route.fulfill({status:401,json:{detail:"Not authenticated"}}).catch(() => undefined); });
+  const chunk = page.waitForResponse(response => /SignInPage-.*\.js/.test(response.url()));
+  await page.goto("/");
+  const signIn = page.locator(".concept-secondary-cta");
+  await expect(signIn).toBeInViewport();
+  await signIn.focus();
+  await chunk;
+  await signIn.click();
+  await expect(page.getByRole("heading", {name:"Sign in to EvidenceLedger."})).toBeVisible({timeout:1500});
+  await expect(page.getByLabel(/Email address or @username/)).toBeEditable();
+});

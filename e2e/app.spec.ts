@@ -386,7 +386,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
       { width: 375, height: 812 },
     ]) {
       await page.setViewportSize(vp);
-      await page.goto("/");
+      await page.goto("/archive/film");
       await expect(page.getByRole("banner")).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 2,
@@ -396,7 +396,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/archive/film");
     await assertZeroCriticalA11y(page);
     expect(errors).toEqual([]);
   });
@@ -418,7 +418,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByLabel(/6-digit authenticator code/i).fill("123456");
     await page.getByRole("button", { name: /Verify & Enter Workspace/i }).click();
 
-    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Research workspace/i })).toBeVisible();
     await assertZeroCriticalA11y(page);
   });
 
@@ -451,7 +451,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
   }) => {
     await installApiMocks(page, { signedIn: false });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/");
+    await page.goto("/archive/film");
 
     const canvas = page.locator("#cinematic-film canvas");
     await expect(canvas).toBeVisible();
@@ -475,7 +475,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByRole("button", { name: /Verify Email Address/i }).click();
     await expect(page.getByRole("heading", { name: /Email identity confirmed/i })).toBeVisible();
     await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
-    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Research workspace/i })).toBeVisible();
   });
 });
 
@@ -525,7 +525,7 @@ test.describe("Living Folio handoffs", () => {
     test(`keeps index orientation and one-tap evidence at ${width}px`, async ({ page }) => {
       await installApiMocks(page, { signedIn: false });
       await page.setViewportSize({ width, height: 888 });
-      await page.goto("/");
+      await page.goto("/archive/film");
       const menu = page.getByRole("button", { name: "Open full chapter index" });
       await menu.click();
       const close = page.getByRole("button", { name: "Close chapter menu" });
@@ -566,7 +566,7 @@ test.describe("Living Folio handoffs", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const frames: string[] = [];
     page.on("request", (request) => { if (request.url().includes("/frames/")) frames.push(request.url()); });
-    await page.goto("/");
+    await page.goto("/archive/film");
     const sample = page.getByRole("button", { name: "Try a sample", exact: true });
     await sample.focus();
     await page.keyboard.press("Enter");
@@ -596,7 +596,7 @@ test("film decode work settles after forward and reverse scrubbing", async ({ pa
       return original(...args);
     }) as typeof createImageBitmap;
   });
-  await page.goto("/");
+  await page.goto("/archive/film");
   for (const y of [1300, 3100, 1600]) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
     await page.waitForTimeout(600);
@@ -612,7 +612,7 @@ test("film decode work settles after forward and reverse scrubbing", async ({ pa
 test("chapter jumps settle on the final choice and yield to wheel input", async ({ page }) => {
   await installApiMocks(page, { signedIn: false });
   await page.setViewportSize({ width: 1440, height: 888 });
-  await page.goto("/");
+  await page.goto("/archive/film");
   const chapters = page.getByRole("navigation", { name: "Cinematic chapters" });
   await chapters.getByRole("button", { name: /03/ }).click();
   await chapters.getByRole("button", { name: /05/ }).click();
@@ -629,7 +629,7 @@ test("missing film media keeps a readable opening and bounds retries", async ({ 
   await installApiMocks(page, { signedIn: false });
   let requests = 0;
   await page.route("**/frames/**", async (route) => { requests += 1; await route.fulfill({ status: 404, body: "" }); });
-  await page.goto("/");
+  await page.goto("/archive/film");
   await expect(page.getByRole("button", { name: "Try a sample", exact: true })).toBeVisible();
   await page.waitForTimeout(3000);
   const before = requests;
@@ -668,4 +668,83 @@ test("authentication maintains separate readable columns and narrow header wrapp
     if (width >= 1024) expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThan(form?.x ?? 0);
     else expect((title?.y ?? 0) + (title?.height ?? 0)).toBeLessThan(form?.y ?? 0);
   }
+});
+
+test("research guide carries a private draft into the workspace without executing it", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  const executions: string[] = [];
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().includes("/research/runs")) executions.push(request.url()); });
+  await page.goto("/research-guide");
+  await page.getByLabel("Your question").fill("How does batching change throughput under a matched workload?");
+  await page.getByLabel(/^Model/).fill("LLaMA-13B");
+  await page.getByLabel(/^Hardware/).fill("A100");
+  const prepared = await page.getByLabel("Prepared question").inputValue();
+  await page.getByRole("link", { name: "Continue in workspace" }).click();
+  await expect(page.getByRole("heading", { name: /Sign in to EvidenceLedger/i })).toBeVisible();
+  await page.getByLabel(/Email address or @username/i).fill("e2e_researcher");
+  await page.getByLabel(/^Password/i).fill("StrongResearch!2026");
+  await page.getByRole("button", { name: /^Sign In$/i }).click();
+  await page.getByLabel(/6-digit authenticator code/i).fill("123456");
+  await page.getByRole("button", { name: /Verify & Enter Workspace/i }).click();
+  await expect(page).toHaveURL("/app?draft=prepared");
+  await expect(page.getByLabel("Research question", { exact: true })).toHaveValue(prepared);
+  expect(page.url()).not.toContain("batching");
+  expect(await page.evaluate(() => sessionStorage.getItem("evidenceledger:prepared-question"))).toBeNull();
+  expect(executions).toEqual([]);
+  await assertZeroCriticalA11y(page);
+});
+
+test("methodology signal explanations settle under rapid input and remain accessible", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  for (const width of [390, 856, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/methodology");
+    await page.getByRole("button", { name: "Curator review", exact: true }).click();
+    await page.getByRole("button", { name: "Schema check", exact: true }).click();
+    await page.getByRole("button", { name: "Excerpt match", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Find the words. Then read around them." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Excerpt match", exact: true })).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)).toBe(false);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await assertZeroCriticalA11y(page);
+  }
+});
+
+test("workspace navigation marker follows routes and preserves reduced-motion behavior", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/app");
+  const navigation = page.getByRole("navigation", { name: "Primary research navigation" }).filter({ visible: true });
+  const marker = navigation.locator(".workspace-nav-marker");
+  for (const label of ["Projects", "Research History", "Dashboard"]) {
+    await navigation.getByRole("link", { name: label, exact: true }).click();
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+  }
+  await expect.poll(async () => {
+    const active = await navigation.locator('a[aria-current="page"]').boundingBox();
+    const surface = await marker.boundingBox();
+    return Math.abs((active?.y ?? 0) - (surface?.y ?? 0));
+  }).toBeLessThan(2);
+  await expect(page.locator('.workspace-navigation .ledger-brand-mark').first()).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await navigation.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await assertZeroCriticalA11y(page);
+});
+
+test("PICO disclosure reverses without losing edits and submits the explicit structure", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  const summary = page.locator(".workspace-pico > summary");
+  const details = page.locator(".workspace-pico");
+  await summary.click();
+  await page.locator("#pico-intervention").fill("KV-cache paging");
+  await summary.click();
+  await summary.click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(page.locator("#pico-intervention")).toHaveValue("KV-cache paging");
+  await page.getByLabel(/Research question/i).fill("How does KV-cache paging affect throughput?");
+  const request = page.waitForRequest(request => request.method() === "POST" && request.url().includes("/research/runs"));
+  await page.getByRole("button", { name: /Run Synthesis/i }).click();
+  expect((await request).postDataJSON().pico.intervention).toEqual({ value: "KV-cache paging", source: "user" });
 });

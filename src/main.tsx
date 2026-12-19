@@ -16,3 +16,5 @@ import "@/styles/vendor/panel-reveal.css";
 import "@/styles/studio.css";
 
 import "@/styles/interaction.css";
+
+import "@/styles/nexus.css";

@@ -1,7 +1,9 @@
+import { BrandMark } from "@/components/ui/BrandMark";
+import { NavigationGroup } from "@/components/workspace/NavigationGroup";
 import { Kbd } from "@/components/vendor/arc/kbd";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Activity,
+  NotebookPen,
   Bell,
   Brain,
   Command,
@@ -94,6 +96,12 @@ export function AppShellLayout() {
     return match?.label ?? "Research Workspace";
   }, [location.pathname]);
 
+  useEffect(() => {
+    const previous = document.title;
+    document.title = activeSectionTitle + " — EvidenceLedger";
+    return () => { document.title = previous; };
+  }, [activeSectionTitle]);
+
   const handleLogout = async () => {
     await logout();
     navigate("/", { replace: true });
@@ -112,18 +120,7 @@ export function AppShellLayout() {
             onClick={() => setMobileNavOpen(false)}
             className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-white transition-colors hover:text-[#bebebe]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#9c9c9c]/35 bg-[#191919] shadow-inner transition-transform duration-200 group-hover:scale-105">
-              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                <path
-                  d="M3 13.5C6.5 13.5 6.8 4.5 10.5 4.5C12.5 4.5 13.5 7 15 7"
-                  stroke="#9c9c9c"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-                <circle cx="3" cy="13.5" r="1.6" fill="#34D399" />
-                <circle cx="15" cy="7" r="1.6" fill="#F4F2ED" />
-              </svg>
-            </span>
+            <BrandMark size={36} />
             <span className="flex flex-col leading-none">
               <span>EvidenceLedger</span>
               <span className="mt-1 font-mono text-[9px] tracking-[0.16em] text-[#8a8a8a] uppercase">
@@ -141,7 +138,7 @@ export function AppShellLayout() {
           </button>
         </div>
 
-        <nav aria-label="Primary research navigation" className="space-y-1">
+        <NavigationGroup label="Primary research navigation">
           <p className="px-2.5 pb-1 font-mono text-[10px] tracking-[0.14em] text-[#898989] uppercase">
             Ledger Workspace
           </p>
@@ -181,9 +178,9 @@ export function AppShellLayout() {
               </NavLink>
             );
           })}
-        </nav>
+        </NavigationGroup>
 
-        <nav aria-label="Account and security navigation" className="space-y-1">
+        <NavigationGroup label="Account and security navigation">
           <p className="px-2.5 pb-1 font-mono text-[10px] tracking-[0.14em] text-[#898989] uppercase">
             Identity &amp; Security
           </p>
@@ -223,7 +220,7 @@ export function AppShellLayout() {
               </NavLink>
             );
           })}
-        </nav>
+        </NavigationGroup>
       </div>
 
       <div className="space-y-3 border-t border-white/10 pt-4">
@@ -265,7 +262,7 @@ export function AppShellLayout() {
   );
 
   return (
-    <div className="el-paper-grid flex min-h-dvh text-[#131313]">
+    <div className="folio-workspace el-paper-grid flex min-h-dvh text-[#131313]">
       <a href="#workspace-main" className="skip-link visually-hidden">
         Skip to research workspace
       </a>
@@ -376,7 +373,7 @@ export function AppShellLayout() {
                   aria-hidden="true"
                   className="flex h-6 w-6 items-center justify-center rounded-md border border-[#606060]/20 bg-[#606060]/8"
                 >
-                  <Activity className="h-3.5 w-3.5 text-[#606060]" />
+                  <NotebookPen className="h-3.5 w-3.5 text-[#606060]" />
                 </span>
                 <span className="hidden font-mono text-[11px] text-[#626262] sm:inline">
                   Ledger /

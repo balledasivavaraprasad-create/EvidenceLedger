@@ -2,7 +2,7 @@ import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Loader2 } from "@/components/icons";
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
 import { AppShellLayout } from "@/components/workspace/AppShellLayout";
@@ -12,6 +12,9 @@ import { CinematicLandingPage } from "@/pages/CinematicLandingPage";
 const LandscapeLandingPage = lazy(() =>
   import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),
 );
+
+const MethodologyPage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.MethodologyPage })));
+const ResearchGuidePage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.ResearchGuidePage })));
 
 const SignUpPage = lazy(() =>
   import("@/pages/auth/SignUpPage").then((m) => ({ default: m.SignUpPage })),
@@ -83,6 +86,8 @@ const queryClient = new QueryClient({
 });
 
 function RouteFallback() {
+  const { pathname } = useLocation();
+  if (["/", "/concept/landscape", "/research-guide", "/methodology"].includes(pathname)) return <div className="public-route-loading" role="status"><span className="sr-only">Loading EvidenceLedger…</span></div>;
   return (
     <div className="el-obsidian-grid flex min-h-dvh items-center justify-center p-6 text-[#F4F2ED]">
       <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#131313]/90 px-4 py-2 font-sans text-xs">
@@ -97,7 +102,10 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>
-        <Route path="/" element={<CinematicLandingPage />} />
+        <Route path="/" element={<LandscapeLandingPage />} />
+        <Route path="/archive/film" element={<CinematicLandingPage />} />
+        <Route path="/methodology" element={<MethodologyPage />} />
+        <Route path="/research-guide" element={<ResearchGuidePage />} />
         <Route path="/concept/landscape" element={<LandscapeLandingPage />} />
 
         <Route path="/auth/sign-up" element={<SignUpPage />} />

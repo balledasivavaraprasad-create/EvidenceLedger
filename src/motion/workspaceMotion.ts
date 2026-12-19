@@ -23,12 +23,15 @@ export function usePageEntrance(
       if (!container || prefersReducedMotion()) return;
 
       const routeRule = container.querySelector<HTMLElement>('[data-motion="route-rule"]');
-      const heroItems = container.querySelectorAll<HTMLElement>('[data-motion="rise"]');
+      const heroItems = Array.from(container.querySelectorAll<HTMLElement>('[data-motion="rise"], .studio-composer')).filter((item) => !item.querySelector("h1"));
+      if (heroItems.length === 0) heroItems.push(...Array.from(container.querySelectorAll<HTMLElement>(".studio-route > div > section")).slice(0, 3));
+      const headline = container.querySelector("h1");
+      if (headline) gsap.fromTo(headline, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: "folioEditorial", clearProps: "transform,opacity" });
       const staggerItems = container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
       const bars = container.querySelectorAll<HTMLElement>('[data-motion="bar-fill"]');
 
       const tl = gsap.timeline({
-        defaults: { ease: EASE.out, clearProps: "transform,opacity" },
+        defaults: { ease: "folioEditorial", clearProps: "transform,opacity" },
       });
 
       if (routeRule) {
@@ -43,12 +46,12 @@ export function usePageEntrance(
       if (heroItems.length > 0) {
         tl.fromTo(
           heroItems,
-          { opacity: 0, y: 18, scale: 0.992 },
+          { opacity: 0, y: 20, scale: 0.985 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: DURATION.editorial * 0.72,
+            duration: .72,
             stagger: 0.075,
           },
           0,
@@ -58,11 +61,12 @@ export function usePageEntrance(
       if (staggerItems.length > 0) {
         tl.fromTo(
           staggerItems,
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 20, scale: .985 },
           {
             opacity: 1,
             y: 0,
-            duration: DURATION.ui * 1.25,
+            scale: 1,
+            duration: .72,
             stagger: 0.055,
           },
           heroItems.length > 0 ? 0.14 : 0,
@@ -83,7 +87,7 @@ export function usePageEntrance(
         );
       }
     },
-    { scope: containerRef, dependencies: [key] },
+    { scope: containerRef, dependencies: [key], revertOnUpdate: true },
   );
 }
 
@@ -161,9 +165,9 @@ export function useInteractiveCards(
       for (const card of cards) {
         const onEnter = () => {
           gsap.to(card, {
-            y: -3,
-            duration: 0.24,
-            ease: "power2.out",
+            y: -2,
+            duration: 0.28,
+            ease: "folioEditorial",
             overwrite: "auto",
           });
           card.style.setProperty("--card-glow-opacity", "1");
@@ -181,7 +185,7 @@ export function useInteractiveCards(
           gsap.to(card, {
             y: 0,
             duration: 0.32,
-            ease: "power2.out",
+            ease: "folioEditorial",
             clearProps: "transform",
             overwrite: "auto",
           });
@@ -203,7 +207,7 @@ export function useInteractiveCards(
         cleanups.forEach((fn) => fn());
       };
     },
-    { scope: containerRef, dependencies: [key] },
+    { scope: containerRef, dependencies: [key], revertOnUpdate: true },
   );
 }
 

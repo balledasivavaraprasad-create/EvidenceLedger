@@ -12,7 +12,7 @@ test("separate landscape concept keeps its opening usable across breakpoints", a
   page.on("request", (request) => { if (request.url().includes("/frames/")) frames.push(request.url()); });
   for (const width of [320, 390, 768, 856, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/concept/landscape");
+    await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("A clearer viewof the evidence.");
     await expect(page.getByRole("link", { name: "Follow a claim" })).toBeInViewport();
     await expect(page.getByRole("link", { name: "Sign in", exact: true }).first()).toBeInViewport();
@@ -21,14 +21,14 @@ test("separate landscape concept keeps its opening usable across breakpoints", a
   expect(frames).toEqual([]);
   expect(errors).toEqual([]);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/concept/landscape");
+  await page.goto("/");
   const result = await new AxeBuilder({ page }).analyze();
   expect(result.violations.filter((item) => item.impact === "critical" || item.impact === "serious")).toEqual([]);
 });
 
 test("phone sample reveals its exact source nearby without moving the claim", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/concept/landscape");
+  await page.goto("/");
   await page.getByRole("link", { name: "Try a sample", exact: true }).click();
   await expect(page.locator("#concept-sample-heading")).toBeFocused();
   await expect(page.locator(".concept-source")).not.toHaveAttribute("open", "");
@@ -47,7 +47,7 @@ test("phone sample reveals its exact source nearby without moving the claim", as
 
 test("desktop pinned steps settle on the final selection and reverse", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/concept/landscape");
+  await page.goto("/");
   await page.locator(".concept-process").evaluate((element) => window.scrollTo(0, element.getBoundingClientRect().top + scrollY));
   const first = page.getByRole("button", { name: /Step 1/ });
   const second = page.getByRole("button", { name: /Step 2/ });
@@ -74,7 +74,7 @@ test("desktop pinned steps settle on the final selection and reverse", async ({ 
 test("keyboard and reduced motion preserve the sample and the original landing", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/concept/landscape");
+  await page.goto("/");
   const sample = page.getByRole("link", { name: "Try a sample", exact: true });
   await sample.focus();
   await page.keyboard.press("Enter");
@@ -83,8 +83,8 @@ test("keyboard and reduced motion preserve the sample and the original landing",
   await expect(page.locator(".concept-source summary")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator(".concept-source blockquote")).toBeInViewport();
-  await page.getByRole("link", { name: "Current landing page" }).click();
-  await expect(page).toHaveURL("/");
+  await page.goto("/archive/film");
+  await expect(page).toHaveURL("/archive/film");
   await expect(page.locator("#cinema-hero-heading")).toBeVisible();
   await expect(page.locator(".landscape-concept")).toHaveCount(0);
 });

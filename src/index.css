@@ -396,10 +396,6 @@ header a { white-space:nowrap; }
 .citation-preview summary { cursor:pointer; font-size:.8125rem; font-weight:500; color:#535960; padding:.4rem 0; }
 .citation-preview[open] blockquote { margin-top:.6rem; font-size:1rem; line-height:1.65; }
 #workspace-main p, #workspace-main li { overflow-wrap:anywhere; }
-#workspace-main [data-hover-card] { box-shadow:none; }
-#workspace-main [data-hover-card]:hover { border-color:#a88b5c80; }
-#workspace-main section[aria-label="Workspace telemetry counters"] { gap:1px; background:#d9d7d0; border:1px solid #d9d7d0; border-radius:12px; overflow:hidden; }
-#workspace-main section[aria-label="Workspace telemetry counters"] > div { border:0; border-radius:0; background:#fcfbf8; }
 @media(max-width:639px) { dialog[data-presentation="drawer"][open] { animation-name:folioSheet; } }
 @keyframes folioSheet { from { opacity:.6; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }

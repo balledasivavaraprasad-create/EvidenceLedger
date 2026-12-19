@@ -1,5 +1,6 @@
+import { BrandMark } from "@/components/ui/BrandMark";
 import { ArrowLeft } from "@/components/icons";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { usePageEntrance } from "@/motion/workspaceMotion";
 
@@ -15,11 +16,12 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
   const containerRef = useRef<HTMLDivElement>(null);
 
   usePageEntrance(containerRef, title);
+  useEffect(() => { const previous = document.title; document.title = title + " — EvidenceLedger"; return () => { document.title = previous; }; }, [title]);
 
   return (
     <div
       ref={containerRef}
-      className="el-obsidian-grid relative min-h-dvh text-[#F4F2ED] selection:bg-[#606060] selection:text-white"
+      className="folio-auth el-obsidian-grid relative min-h-dvh text-[#F4F2ED] selection:bg-[#606060] selection:text-white"
     >
       <a href="#auth-main" className="skip-link visually-hidden">
         Skip to authentication form
@@ -31,12 +33,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
           to="/"
           className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-[#F4F2ED] transition-colors hover:text-[#9c9c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9c9c9c]"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-[#F4F2ED]/20 bg-[#1a1a1a] font-mono text-[11px] font-semibold text-[#9c9c9c]"
-          >
-            EL
-          </span>
+          <BrandMark size={32} />
           <span>EvidenceLedger</span>
         </Link>
 

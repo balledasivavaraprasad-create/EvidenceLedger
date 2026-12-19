@@ -1,3 +1,6 @@
+import { QuestionWorkshop, ReviewSignals } from "@/components/public/ResearchTools";
+import "@/pages/public/public-research.css";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight, ChevronDown, User } from "@/components/icons";
@@ -12,9 +15,6 @@ const STEPS = [
 ];
 const TILES = [[0, 0], [1, 1], [2, 0], [2, 2], [0, 3], [1, 4]];
 
-function BrandMark() {
-  return <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity=".25" /><path d="M5 16c4 0 5-9 9-9 2 0 2 5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /><circle cx="19" cy="12" r="1.7" fill="currentColor" /></svg>;
-}
 
 function Landscape({ className = "", eager = false }: { className?: string; eager?: boolean }) {
   return <picture className={className} aria-hidden="true"><source media="(max-width: 700px)" srcSet={ART + "alpine-portrait.webp"} /><img src={ART + "alpine-light.webp"} width="1536" height="1024" alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" /></picture>;
@@ -73,6 +73,7 @@ export function LandscapeLandingPage() {
       gsap.to(".concept-cloud--right", { xPercent: 14, yPercent: -12, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
       gsap.from(".concept-ticket", { y: 55, stagger: .08, opacity: .1, ease: "none", scrollTrigger: { trigger: ".concept-tickets", start: "top 95%", end: "top 65%", scrub: .45 } });
       gsap.fromTo(".concept-forest", { y: 80 }, { y: -55, ease: "none", scrollTrigger: { trigger: ".concept-canopy", start: "top bottom", end: "bottom top", scrub: .6 } });
+      gsap.utils.toArray<HTMLElement>(".concept-resource-section > div").forEach((surface) => gsap.from(surface, { opacity: .2, y: 20, scale: .985, duration: .72, ease: "folioEditorial", scrollTrigger: { trigger: surface, start: "top 85%", once: true } }));
       gsap.to(".concept-process-cloud", { xPercent: 28, ease: "none", scrollTrigger: { trigger: ".concept-process", start: "top bottom", end: "bottom top", scrub: .8 } });
       gsap.from(".concept-invitation-glass", { y: 65, opacity: .25, ease: "none", scrollTrigger: { trigger: ".concept-invitation", start: "top 85%", end: "top 30%", scrub: .5 } });
     });
@@ -131,6 +132,8 @@ export function LandscapeLandingPage() {
       <header className="concept-header">
         <nav className="concept-nav" aria-label="EvidenceLedger">
           <a className="concept-brand" href="#concept-opening" onClick={(event) => { event.preventDefault(); jumpTo("concept-opening"); }}><BrandMark /><span>EvidenceLedger</span></a>
+          <Link to="/research-guide" className="concept-header-resource">Research guide</Link>
+          <Link to="/methodology" className="concept-header-resource">Methodology</Link>
           <Link to="/auth/sign-in" className="concept-sign-in" aria-label="Sign in"><User size={18} aria-hidden="true" /><span>Sign in</span></Link>
           <a className="concept-button concept-nav-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Try a sample <ArrowUpRight size={15} aria-hidden="true" /></a>
         </nav>
@@ -179,6 +182,9 @@ export function LandscapeLandingPage() {
           </div>
         </section>
 
+        <section className="concept-resource-section" aria-labelledby="review-signals-heading"><div><div className="concept-resource-intro"><h2 id="review-signals-heading">Know what a check actually means.</h2><p>A source match, a structural check and a human review tell you different things. Explore the distinction before you rely on a result.</p><Link className="public-primary-link" to="/methodology">Read the methodology <ArrowUpRight size={16} aria-hidden="true" /></Link></div><ReviewSignals /></div></section>
+        <section className="concept-resource-section concept-resource-section--question" aria-labelledby="question-workshop-heading"><div><div className="concept-resource-intro"><h2 id="question-workshop-heading">Shape your next question.</h2><p>Start with an outcome. Add the conditions that matter. Take the prepared question into your workspace when you are ready.</p><Link className="public-primary-link" to="/research-guide">Explore the research guide <ArrowUpRight size={16} aria-hidden="true" /></Link></div><QuestionWorkshop /></div></section>
+
         <section className="concept-process" ref={processRef} aria-labelledby="concept-process-heading">
           <Cloud className="concept-process-cloud" />
           <div className="concept-process-heading"><p>Keep your judgment in the loop.</p><h2 id="concept-process-heading">From a question<br />to a considered answer.</h2></div>
@@ -199,7 +205,7 @@ export function LandscapeLandingPage() {
           <div className="concept-invitation-glass"><h2 id="concept-invitation-heading">Let the evidence<br />shape your next question.</h2><p>A place to explore, inspect and think more clearly.</p><Link className="concept-button" to="/auth/sign-up">Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
         </section>
       </main>
-      <footer className="concept-footer"><Link className="concept-brand" to="/"><BrandMark /><span>EvidenceLedger</span></Link><p>Research, in context.</p><div><a href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Read the sample</a><Link to="/auth/sign-in">Sign in</Link><Link to="/">Current landing page</Link></div></footer>
+      <footer className="concept-footer"><Link className="concept-brand" to="/"><BrandMark /><span>EvidenceLedger</span></Link><p>Research, in context.</p><div><a href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Read the sample</a><Link to="/auth/sign-in">Sign in</Link><Link to="/methodology">Methodology</Link></div></footer>
     </div>
   );
 }

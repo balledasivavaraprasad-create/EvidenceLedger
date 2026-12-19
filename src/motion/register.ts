@@ -1,5 +1,6 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { DURATION, EASE } from "@/motion/tokens";
@@ -16,10 +17,13 @@ export function registerMotion(): void {
   }
 
   gsap.registerPlugin(
+    CustomEase,
     useGSAP,
     ScrollTrigger,
     ScrollToPlugin
   );
+
+  CustomEase.create("folioEditorial", "0.22,1,0.36,1");
 
   ScrollTrigger.config({ ignoreMobileResize: true });
 

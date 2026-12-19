@@ -5,7 +5,7 @@
 }
 .landscape-concept *, .landscape-concept *::before, .landscape-concept *::after { box-sizing:border-box; }
 .landscape-concept h1,.landscape-concept h2,.landscape-concept h3,.landscape-concept p { margin:0; }
-.landscape-concept h1,.landscape-concept h2,.landscape-concept h3 { font-family:var(--font-sans); font-weight:400; letter-spacing:-.055em; }
+.landscape-concept h1,.landscape-concept h2,.landscape-concept h3 { font-family:var(--font-display); font-weight:500; letter-spacing:-.045em; }
 .landscape-concept a { color:inherit; text-decoration:none; }
 .landscape-concept a:focus-visible,.landscape-concept button:focus-visible,.landscape-concept summary:focus-visible { outline:2px solid var(--land-olive); outline-offset:5px; }
 .landscape-concept h1:focus,.landscape-concept h2:focus,.landscape-concept h3:focus { outline:none; }

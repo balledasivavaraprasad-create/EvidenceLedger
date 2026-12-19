@@ -145,7 +145,7 @@ export function MemorySettingsPage() {
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] ${
               data?.mem0_active
                 ? "border-[#0F766E]/30 bg-[#0F766E]/10 text-[#0F766E]"
-                : "border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309]"
+                : "border-[#D97706]/30 bg-[#D97706]/10 text-[#92400E]"
             }`}
           >
             <Brain className="h-3.5 w-3.5" aria-hidden="true" />

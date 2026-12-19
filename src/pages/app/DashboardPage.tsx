@@ -12,8 +12,8 @@ import {
   Search,
   ClaimEvidence,
 } from "@/components/icons";
-import { useLayoutEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
@@ -26,7 +26,7 @@ import type { ExecutionProfile, PicoBreakdown } from "@/lib/api/contracts";
 import { papersApi } from "@/lib/api/papers";
 import { workspacesApi } from "@/lib/api/workspaces";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useCountUp, useFilamentTrace } from "@/motion/workspaceMotion";
+import { useCountUp } from "@/motion/workspaceMotion";
 
 const STARTER_QUERY_TEMPLATES = [
   {
@@ -53,10 +53,18 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [question, setQuestion] = useState("");
+  const [searchParams] = useSearchParams();
+  const [question, setQuestion] = useState(() => {
+    if (searchParams.get("draft") !== "prepared") return "";
+    try { return (sessionStorage.getItem("evidenceledger:prepared-question") ?? "").slice(0, 2000); } catch { return ""; }
+  });
+  useEffect(() => {
+    if (searchParams.get("draft") === "prepared") {
+      try { sessionStorage.removeItem("evidenceledger:prepared-question"); } catch { /* Storage may be unavailable. */ }
+    }
+  }, [searchParams]);
   const [executionProfile, setExecutionProfile] = useState<ExecutionProfile>("quick");
   const [pico, setPico] = useState<PicoBreakdown>(EMPTY_PICO);
-  const [showPico, setShowPico] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
 
   const [identifierInput, setIdentifierInput] = useState("");
@@ -65,8 +73,8 @@ export function DashboardPage() {
   const projectsCountRef = useRef<HTMLParagraphElement>(null);
   const runsCountRef = useRef<HTMLParagraphElement>(null);
   const watchlistsCountRef = useRef<HTMLParagraphElement>(null);
-  const emptySvgRef = useRef<SVGSVGElement>(null);
   const questionInputRef = useRef<HTMLTextAreaElement>(null);
+  const picoDisclosureRef = useRef<HTMLDetailsElement>(null);
 
   const projectsQuery = useQuery({
     queryKey: ["projects"],
@@ -87,7 +95,7 @@ export function DashboardPage() {
     mutationFn: () =>
       workspacesApi.createRun({
         question: question.trim(),
-        pico: showPico ? pico : null,
+        pico: picoDisclosureRef.current?.open ? pico : null,
         execution_profile: executionProfile,
       }),
     onSuccess: (run) => {
@@ -123,7 +131,6 @@ export function DashboardPage() {
   useCountUp(projectsCountRef, projects.length);
   useCountUp(runsCountRef, runs.length);
   useCountUp(watchlistsCountRef, watchlists.length);
-  useFilamentTrace(emptySvgRef, runs.length === 0 ? "empty" : "populated");
 
   useLayoutEffect(() => {
     const input = questionInputRef.current;
@@ -149,10 +156,10 @@ export function DashboardPage() {
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.14em] text-[#acacac] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#555555]" aria-hidden="true" />
-              <span>Research Console · @{user?.username ?? "researcher"}</span>
+              <span>Good to see you, {user?.first_name ?? "researcher"}.</span>
             </p>
             <h1 className="mt-2 font-serif text-3xl font-normal tracking-[-0.02em] text-[#FCFBF8] sm:text-4xl">
-              Good to see you, {user?.first_name || "Researcher"}.
+              Research workspace.
             </h1>
             <p className="mt-2 font-sans text-sm leading-relaxed text-[#acacac]">
               Ask a question, explore relevant literature and inspect the evidence behind each finding.
@@ -270,20 +277,14 @@ export function DashboardPage() {
                     </button>
                   ))}
                 </SelectionGroup>
-                <button
-                  type="button"
-                  onClick={() => setShowPico((prev) => !prev)}
-                  className="font-mono text-xs font-medium text-[#bebebe] transition-colors hover:text-white hover:underline"
-                >
-                  {showPico ? "Hide PICO breakdown editor −" : "Inspect & edit PICO structure +"}
-                </button>
+
               </div>
               <span className="font-mono text-[11px] text-[#a1a1a1]">
                 Sources and limitations accompany your results.
               </span>
             </div>
 
-            {showPico ? (
+            <details ref={picoDisclosureRef} className="workspace-pico"><summary>Refine PICO structure</summary>
               <div className="rounded-xl bg-[#F6F4EF] p-1 text-[#131313]">
                 <PicoEditorCard
                   question={question}
@@ -292,7 +293,7 @@ export function DashboardPage() {
                   disabled={startRunMutation.isPending}
                 />
               </div>
-            ) : null}
+            </details>
             <div className="flex justify-end border-t border-[#d9d7d0] pt-4">
               <Button
                 type="submit"
@@ -331,7 +332,7 @@ export function DashboardPage() {
                 "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(125, 104, 71, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
+          <div className="metric-heading relative flex items-center justify-between">
             <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Projects
             </span>
@@ -349,7 +350,7 @@ export function DashboardPage() {
             to="/app/projects"
             className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
           >
-            <span>Manage projects</span>
+            <span>View projects</span>
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"
@@ -371,7 +372,7 @@ export function DashboardPage() {
                 "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(27, 127, 92, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
+          <div className="metric-heading relative flex items-center justify-between">
             <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Research Runs
             </span>
@@ -411,7 +412,7 @@ export function DashboardPage() {
                 "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(180, 83, 9, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
+          <div className="metric-heading relative flex items-center justify-between">
             <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Watchlists
             </span>
@@ -429,7 +430,7 @@ export function DashboardPage() {
             to="/app/evidence#watchlists"
             className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
           >
-            <span>Inspect retraction alerts</span>
+            <span>View watchlists</span>
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"
@@ -460,31 +461,12 @@ export function DashboardPage() {
               data-motion="stagger-item"
               className="flex flex-col items-center rounded-2xl border border-dashed border-[#131313]/20 bg-white/75 p-7 text-center"
             >
-              <svg
-                ref={emptySvgRef}
-                width="140"
-                height="48"
-                viewBox="0 0 140 48"
-                fill="none"
-                aria-hidden="true"
-                className="mb-3"
-              >
-                <path
-                  d="M12 36 C 38 36, 44 12, 70 12 C 96 12, 102 36, 128 36"
-                  stroke="#606060"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  data-filament-path="true"
-                />
-                <circle cx="12" cy="36" r="4" fill="#1B7F5C" data-filament-node="true" />
-                <circle cx="70" cy="12" r="4.5" fill="#606060" data-filament-node="true" />
-                <circle cx="128" cy="36" r="4" fill="#131313" data-filament-node="true" />
-              </svg>
+
               <p className="font-sans text-sm font-semibold text-[#131313]">
                 No research runs launched yet
               </p>
               <p className="mt-1 max-w-sm font-sans text-xs leading-relaxed text-[#626262]">
-                Enter a research question above to run a streamed PICO-verified synthesis.
+                Start a research run above. Its results and sources will appear here.
               </p>
               <button
                 type="button"

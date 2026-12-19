@@ -8,7 +8,7 @@ import {
   mapScrollToVideoProgress,
   VIDEO_MEDIA_CONFIG,
 } from "@/data/cinematicScenes";
-import { gsap, useGSAP } from "@/motion/register";
+import { ScrollTrigger, useGSAP } from "@/motion/register";
 
 interface CinematicScrollStageProps {
   onChapterIndexChange: (index: number) => void;
@@ -144,25 +144,18 @@ function PinnedCinemaRuntime({
         }
       };
 
-      const proxy = { progress: 0 };
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stageContainerRef.current,
-          start: "top top",
-          end: () => `+=${Math.round(window.innerHeight * VIDEO_MEDIA_CONFIG.pinTravelVh)}`,
-          pin: pinnedStageRef.current,
-          pinSpacing: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      tl.to(proxy, {
-        progress: 1,
-        ease: "none",
-        duration: 1,
-        onUpdate: () => applyProgress(proxy.progress),
+      // Publish the measured scroll position directly. A proxy tween can be
+      // reverted independently during font/layout refreshes and leave subscribers stale.
+      ScrollTrigger.create({
+        trigger: stageContainerRef.current,
+        start: "top top",
+        end: () => `+=${Math.round(window.innerHeight * VIDEO_MEDIA_CONFIG.pinTravelVh)}`,
+        pin: pinnedStageRef.current,
+        pinSpacing: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => applyProgress(self.progress),
+        onRefresh: (self) => applyProgress(self.progress),
       });
 
       applyProgress(0);

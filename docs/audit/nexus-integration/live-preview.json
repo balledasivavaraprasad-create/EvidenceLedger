@@ -1,0 +1,23 @@
+{
+  "deployment": "dpl_FycASXWy3DmG6Zk4YZTJ3TsNhKTP",
+  "commit": "1e7f041",
+  "vercelLoginRequired": false,
+  "results": [
+    {
+      "path": "/research-guide",
+      "title": "Ask a question worth following.",
+      "overflow": false
+    },
+    {
+      "path": "/methodology",
+      "title": "Know what a check actually means.",
+      "overflow": false
+    },
+    {
+      "path": "/auth/sign-in",
+      "title": "Sign in to EvidenceLedger.",
+      "overflow": false
+    }
+  ],
+  "errors": []
+}

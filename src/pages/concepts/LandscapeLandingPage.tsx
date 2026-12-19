@@ -68,6 +68,7 @@ export function LandscapeLandingPage() {
         .from(".concept-cloud--left", { x: -55, opacity: 0, duration: 1.2 }, 0)
         .from(".concept-cloud--right", { x: 55, opacity: 0, duration: 1.2 }, 0);
       gsap.to(".concept-hero-landscape", { yPercent: 11, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .45 } });
+      gsap.to(".concept-hero .concept-tiles", { yPercent: -14, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
       gsap.to(".concept-hero-copy", { y: -65, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .5 } });
       gsap.to(".concept-cloud--left", { xPercent: -14, yPercent: -20, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
       gsap.to(".concept-cloud--right", { xPercent: 14, yPercent: -12, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
@@ -91,6 +92,23 @@ export function LandscapeLandingPage() {
       });
       processTriggerRef.current = tween.scrollTrigger ?? null;
       return () => { processTriggerRef.current = null; };
+    });
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+      const hero = rootRef.current?.querySelector<HTMLElement>(".concept-hero");
+      if (!hero) return;
+      const tiles = Array.from(hero.querySelectorAll<HTMLElement>(".concept-tiles span"));
+      const landscape = hero.querySelector(".concept-hero-landscape img");
+      if (landscape) gsap.set(landscape, { scale: 1.025 });
+      const layers = [...tiles, ...(landscape ? [landscape] : [])];
+      const moves = layers.map((layer, i) => ({ x: gsap.quickTo(layer, "x", { duration: .8, ease: "power3.out" }), y: gsap.quickTo(layer, "y", { duration: .8, ease: "power3.out" }), depth: i < tiles.length ? 5 + (i % 3) * 2 : 5 }));
+      let frame = 0;
+      let px = 0, py = 0;
+      const update = () => { frame = 0; moves.forEach((move) => { move.x(px * move.depth); move.y(py * move.depth); }); };
+      const pointer = (event: PointerEvent) => { if (event.pointerType !== "mouse") return; const rect = hero.getBoundingClientRect(); px = (event.clientX - rect.left) / rect.width - .5; py = (event.clientY - rect.top) / rect.height - .5; if (!frame) frame = requestAnimationFrame(update); };
+      const reset = () => { px = 0; py = 0; update(); };
+      hero.addEventListener("pointermove", pointer, { passive: true });
+      hero.addEventListener("pointerleave", reset);
+      return () => { cancelAnimationFrame(frame); hero.removeEventListener("pointermove", pointer); hero.removeEventListener("pointerleave", reset); };
     });
     const refresh = () => { if (rootRef.current) ScrollTrigger.refresh(); };
     void document.fonts.ready.then(refresh);

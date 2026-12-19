@@ -84,7 +84,19 @@ test("keyboard and reduced motion preserve the sample and the original landing",
   await page.keyboard.press("Enter");
   await expect(page.locator(".concept-source blockquote")).toBeInViewport();
   await page.goto("/archive/film");
-  await expect(page).toHaveURL("/archive/film");
-  await expect(page.locator("#cinema-hero-heading")).toBeVisible();
-  await expect(page.locator(".landscape-concept")).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("#concept-opening")).toBeVisible();
+});
+
+test("desktop atmosphere follows the pointer and settles when reduced motion is enabled", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const landscape = page.locator(".concept-hero-landscape img");
+  await expect(landscape).toBeVisible();
+  await page.mouse.move(1200, 450);
+  await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).toBe("none");
+  await page.mouse.move(200, 250);
+  await expect(landscape).toHaveCSS("transform", "none");
 });

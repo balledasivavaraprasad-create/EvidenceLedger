@@ -26,7 +26,7 @@ export function ReviewSignals() {
   }, [value]);
   return <div className="review-signals">
     <SelectionGroup value={value} aria-label="Review signal explanations" className="review-signal-controls">{SIGNALS.map((signal) => <button key={signal.key} type="button" aria-pressed={value === signal.key} onClick={() => setValue(signal.key)}>{signal.title}</button>)}</SelectionGroup>
-    <div className="review-glass-stack"><span aria-hidden="true" className="review-glass-back" /><div ref={panel} className="review-glass-front" aria-live="polite"><Icon size={27} aria-hidden="true" /><p className="review-signal-label">What this signal means</p><h3>{active.heading}</h3><p>{active.text}</p><div className="review-signal-boundary">{active.detail}</div></div></div>
+    <div className="review-glass-stack"><span aria-hidden="true" className="review-glass-back" /><div ref={panel} className="review-glass-front" data-material aria-live="polite"><Icon size={27} aria-hidden="true" /><p className="review-signal-label">What this signal means</p><h3>{active.heading}</h3><p>{active.text}</p><div className="review-signal-boundary">{active.detail}</div></div></div>
   </div>;
 }
 

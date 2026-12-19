@@ -7,7 +7,6 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
 import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
-const CinematicLandingPage = lazy(() => import("@/pages/CinematicLandingPage").then((m) => ({ default: m.CinematicLandingPage })));
 
 const LandscapeLandingPage = lazy(() =>
   import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),
@@ -103,10 +102,10 @@ export function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<LandscapeLandingPage />} />
-        <Route path="/archive/film" element={<CinematicLandingPage />} />
+        <Route path="/archive/film" element={<Navigate to="/" replace />} />
         <Route path="/methodology" element={<MethodologyPage />} />
         <Route path="/research-guide" element={<ResearchGuidePage />} />
-        <Route path="/concept/landscape" element={<LandscapeLandingPage />} />
+        <Route path="/concept/landscape" element={<Navigate to="/" replace />} />
 
         <Route path="/auth/sign-up" element={<SignUpPage />} />
         <Route path="/auth/sign-in" element={<SignInPage />} />

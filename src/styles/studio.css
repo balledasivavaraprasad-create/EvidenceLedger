@@ -83,18 +83,6 @@
 dialog[data-presentation="drawer"] { background:#fcfbf8; border-color:#ffffff; box-shadow:-24px 0 90px #10121526; }
 dialog[data-presentation="drawer"] > div:first-child { background:#f5f3ee; padding-block:1.5rem; }
 dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1.5; font-style:normal; }
-.studio-folio .liquid-glass-pill { background:#161a1dd6; border-color:#ffffff35; box-shadow:0 12px 40px #10121533,inset 0 1px 0 #ffffff26; backdrop-filter:blur(16px) saturate(110%); }
-.studio-folio [data-site-header] > div { max-width:1280px; }
-.studio-folio [data-site-header] nav button { position:relative; text-transform:none; font:500 .8rem var(--font-sans); }
-.studio-folio [data-site-header] nav button[aria-current]::after { content:""; position:absolute; bottom:0; left:0; width:100%; height:1px; background:#c5ab80; }
-.studio-masthead { border:0; border-radius:0; background:transparent; box-shadow:none; max-width:740px; padding:0 0 1rem; }
-.studio-masthead h1 { font-size:clamp(3.3rem,6.5vw,6.4rem); letter-spacing:-.055em; line-height:.98; }
-.studio-masthead h1 > span:last-child { color:#343a39; }
-.studio-masthead > p { max-width:34rem; font-size:1rem; line-height:1.6; }
-.studio-folio #proof-specimen { background:#fcfbf8; }
-.studio-folio #proof-specimen h2, .studio-folio #comparability h2, .studio-folio #methodology h2 { font-family:var(--font-serif); font-weight:400; letter-spacing:-.04em; font-size:clamp(2.5rem,4.3vw,4.5rem); max-width:50rem; }
-.studio-folio #proof-specimen blockquote { font-size:1.2rem; }
-.studio-folio #proof-specimen .rounded-xl { border-radius:0; box-shadow:none; border:0; border-top:1px solid #d9d7d0; }
 #auth-main { padding-top:7svh; column-gap:clamp(2rem,6vw,6rem); }
 #auth-main > aside h1 { font-size:clamp(3rem,4.7vw,5rem); letter-spacing:-.045em; }
 #auth-main > section > div { background:#fcfbf8; color:#17191b; border-radius:18px; border-color:#ffffff30; box-shadow:0 30px 90px #0003; }
@@ -106,9 +94,7 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
 #auth-main section button[aria-label*="password"] { color:#535960; }
 #auth-main section > div > div:last-child { border-color:#d9d7d0; color:#535960; }
 @media(max-width:800px) {
- .studio-masthead { padding:0; border-radius:0; background:transparent; }
- .studio-masthead h1 { font-size:clamp(2.8rem,7vw,4.5rem); }
- .studio-glass, .studio-folio .liquid-glass-pill { backdrop-filter:none; }
+ .studio-glass { backdrop-filter:none; }
  #auth-main { padding-top:1rem; }
  .studio-composer { padding:1.2rem!important; }
  #workspace-main { padding-top:1.5rem; }
@@ -121,7 +107,7 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
 }
 @keyframes studioPaper { from { opacity:.5; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
 @keyframes studioStage { from { opacity:.5; transform:translateX(8px); } to { opacity:1; transform:translateX(0); } }
-@media(prefers-reduced-motion:reduce) { .studio-glass, .studio-folio .liquid-glass-pill { backdrop-filter:none; } }
+@media(prefers-reduced-motion:reduce) { .studio-glass { backdrop-filter:none; } }
 @media(prefers-reduced-motion:no-preference) {
  .studio-route { animation:studioPageIn .36s var(--ease-standard) both; }
  .studio-route > div > section { transition:background-color .25s,border-color .25s; }
@@ -174,7 +160,6 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
  .specimen-citation[aria-expanded="true"] { animation:citation-confirm 450ms ease-out; }
  @keyframes citation-confirm { from { box-shadow:0 0 0 3px #ad906140; } to { box-shadow:0 0 0 0 #ad906100; } }
 }
-#cinema-hero-heading:focus, [id^="film-heading-"]:focus, #proof-specimen-heading:focus { outline:none; }
 .workspace-navigation { background:#151615; border-right:1px solid #ffffff14; }
 .workspace-navigation .el-obsidian-grid { background:transparent; }
 .workspace-navigation nav a { border-radius:5px; border-color:transparent; background:transparent; color:#b9bab5; transition:background .18s,color .18s,border-color .18s; }
@@ -192,8 +177,4 @@ dialog[data-presentation="drawer"] blockquote { font-size:1.25rem; line-height:1
  .mobile-navigation-dialog .workspace-navigation { transition:transform .34s var(--ease-standard); transform:translateX(0); }
  .mobile-navigation-dialog:not([open]) .workspace-navigation { transform:translateX(-100%); }
  @starting-style { .mobile-navigation-dialog[open] .workspace-navigation { transform:translateX(-100%); } }
-}
-@media (max-height:700px) {
- .studio-masthead h1 { font-size:clamp(2rem,6.8svh,3.4rem); }
- .studio-masthead > p { font-size:.94rem; }
 }

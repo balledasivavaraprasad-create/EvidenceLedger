@@ -78,3 +78,6 @@
 .folio-workspace .workspace-navigation .workspace-nav-group a[aria-current=page]:hover { color:#2a3819; background:transparent; }
 .workspace-pico > summary { cursor:pointer; padding:9px 0; min-height:44px; color:#52663c; font:500 12px/1.7 var(--font-sans); }
 .workspace-pico[open] > summary { margin-bottom:10px; }
+
+.workspace-view-status { min-height:240px; padding:40px 0; color:#465837; font:400 14px/1.7 var(--font-sans); }
+.workspace-view-status button { margin-top:16px; padding:12px 20px; border-radius:24px; background:var(--folio-leaf); color:white; cursor:pointer; }

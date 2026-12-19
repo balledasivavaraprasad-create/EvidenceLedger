@@ -22,12 +22,12 @@ import {
   X,
 } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { watchlistsApi } from "@/lib/api/comparability";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useInteractiveCards, usePageEntrance } from "@/motion/workspaceMotion";
+import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 
 const NAV_ITEMS = [
   { to: "/app", label: "Dashboard", icon: Compass, end: true },
@@ -75,8 +75,6 @@ export function AppShellLayout() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [commandOpen]);
 
-  usePageEntrance(contentRef, location.pathname);
-  useInteractiveCards(contentRef, location.pathname);
 
   const watchlistsQuery = useQuery({
     queryKey: ["watchlists"],
@@ -440,7 +438,7 @@ export function AppShellLayout() {
             aria-hidden="true"
             className="pointer-events-none absolute top-0 right-4 left-4 h-[2px] rounded-full bg-gradient-to-r from-[#606060] via-[#9c9c9c] to-[#1B7F5C] opacity-0 sm:right-6 sm:left-6 lg:right-8 lg:left-8"
           />
-          <div className="studio-route" key={location.pathname}><Outlet /></div>
+          <WorkspaceView />
         </main>
       </div>
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />

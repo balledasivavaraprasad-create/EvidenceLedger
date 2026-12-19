@@ -200,7 +200,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 selectItem(filtered[activeIndex]);
               }
             }}
-            placeholder="Jump to workspace, literature, history, or settings..."
+            placeholder="Search commands…"
             aria-label="Filter commands"
             className="w-full bg-transparent font-sans text-sm text-[#171717] placeholder:text-[#585858] focus:outline-none"
           />
@@ -244,7 +244,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                       <span className="font-sans text-sm font-medium">{item.label}</span>
                     </span>
                     <span
-                      className={`font-mono text-[11px] ${
+                      className={`hidden sm:inline font-mono text-[11px] ${
                         isSelected ? "text-[#FCFBF8]/85" : "text-[#585858]"
                       }`}
                     >

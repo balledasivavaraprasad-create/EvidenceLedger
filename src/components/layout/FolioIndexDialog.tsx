@@ -21,6 +21,9 @@ export function FolioIndexDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const itemsWrapRef = useRef<HTMLDivElement>(null);
   const headerBarRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const navigatingRef = useRef(false);
   const auth = useOptionalAuth();
   const isAuthenticated = auth?.status === "authenticated";
 
@@ -29,9 +32,15 @@ export function FolioIndexDialog({
     if (!dialog) return;
 
     if (open && !dialog.open) {
+      triggerRef.current = document.activeElement as HTMLElement;
+      navigatingRef.current = false;
       dialog.showModal();
+      closeRef.current?.focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+      itemsWrapRef.current?.parentElement?.scrollTo(0, 0);
     } else if (!open && dialog.open) {
       dialog.close();
+      if (!navigatingRef.current) triggerRef.current?.focus({ preventScroll: true });
     }
   }, [open]);
 
@@ -42,13 +51,6 @@ export function FolioIndexDialog({
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const rows = itemsWrapRef.current?.querySelectorAll("[data-menu-row]") ?? [];
-        if (headerBarRef.current) {
-          gsap.fromTo(
-            headerBarRef.current,
-            { autoAlpha: 0, y: -12 },
-            { autoAlpha: 1, y: 0, duration: 0.32, ease: "power3.out" },
-          );
-        }
         if (rows.length > 0) {
           gsap.fromTo(
             rows,
@@ -81,12 +83,12 @@ export function FolioIndexDialog({
           onClose();
         }
       }}
-      className="menu-takeover z-[var(--z-overlay)] overflow-y-auto text-[#F4F2ED]"
+      className="menu-takeover z-[var(--z-overlay)] overflow-hidden text-[#F4F2ED]"
     >
-      <div className="folio-container flex min-h-dvh flex-col justify-between py-6 sm:py-8">
+      <div className="folio-container flex h-dvh min-h-0 flex-col py-6 sm:py-8">
         <div
           ref={headerBarRef}
-          className="flex items-center justify-between border-b border-white/12 pb-5"
+          className="shrink-0 flex items-center justify-between border-b border-white/12 pb-5"
         >
           <div className="flex items-center gap-3">
             <span className="inline-block h-2 w-2 rounded-full bg-[#7b7b7b]" aria-hidden="true" />
@@ -94,11 +96,13 @@ export function FolioIndexDialog({
               EvidenceLedger
             </span>
             <span className="hidden font-mono text-xs tracking-[0.14em] text-[#a4a4a4] uppercase sm:inline">
-              / Chapters 01–08
+              / Chapters 01–{FOLIO_CHAPTERS.at(-1)?.number}
             </span>
           </div>
 
           <button
+            ref={closeRef}
+            autoFocus
             type="button"
             onClick={onClose}
             aria-label="Close chapter menu"
@@ -109,7 +113,7 @@ export function FolioIndexDialog({
           </button>
         </div>
 
-        <nav aria-label="Chapter index" className="my-auto py-8">
+        <nav aria-label="Chapter index" className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-5">
           <div ref={itemsWrapRef} className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-x-12">
             {FOLIO_CHAPTERS.map((chapter) => {
               const isCurrent = chapter.id === activeChapterId;
@@ -120,6 +124,8 @@ export function FolioIndexDialog({
                   data-menu-row
                   onClick={(event) => {
                     event.preventDefault();
+                    navigatingRef.current = true;
+                    dialogRef.current?.close();
                     onSelectChapter(chapter);
                   }}
                   aria-current={isCurrent ? "location" : undefined}
@@ -147,7 +153,7 @@ export function FolioIndexDialog({
                           </span>
                         )}
                       </div>
-                      <p className="max-w-md font-sans text-xs leading-relaxed text-[#a4a4a4] sm:text-sm">
+                      <p className="max-w-md font-sans text-xs leading-relaxed text-[#c3c1bb] sm:text-sm">
                         {chapter.summary}
                       </p>
                     </div>
@@ -163,7 +169,7 @@ export function FolioIndexDialog({
           </div>
         </nav>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 font-mono text-xs text-[#a4a4a4]">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-5 font-mono text-xs text-[#a4a4a4]">
           <span>Research you can trace. Results you can compare.</span>
           <div className="flex flex-wrap items-center gap-3">
             {isAuthenticated ? (

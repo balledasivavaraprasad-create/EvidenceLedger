@@ -1,7 +1,7 @@
 import { Kbd } from "@/components/vendor/arc/kbd";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ResearchOrchestration as Activity,
+  Activity,
   Bell,
   Brain,
   Command,
@@ -49,12 +49,13 @@ export function AppShellLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (!mobileNavOpen) return;
+    if (!mobileNavOpen) { mobileDialog.current?.close(); return; }
     const previous = document.activeElement as HTMLElement | null;
     mobileDialog.current?.showModal();
+    mobileDialog.current?.querySelector<HTMLButtonElement>('[aria-label="Close workspace navigation"]')?.focus({ preventScroll: true });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = overflow; previous?.focus(); };
+    return () => { document.body.style.overflow = overflow; previous?.focus({ preventScroll: true }); };
   }, [mobileNavOpen]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -272,7 +273,7 @@ export function AppShellLayout() {
       {/* Desktop persistent obsidian rail (collapsible BoardUI pattern) */}
       <aside
         aria-label="Workspace sidebar"
-        className={`hidden shrink-0 border-r border-[#454545]/40 bg-[#121212] transition-[width] duration-200 lg:block ${
+        className={`workspace-navigation hidden shrink-0 border-r border-[#454545]/40 bg-[#121212] transition-[width] duration-200 lg:block ${
           sidebarCollapsed ? "w-[74px]" : "w-64"
         }`}
       >
@@ -330,8 +331,7 @@ export function AppShellLayout() {
       </aside>
 
       {/* Mobile slide-over drawer */}
-      {mobileNavOpen ? (
-        <dialog ref={mobileDialog} className="mobile-navigation-dialog" onCancel={(event) => { event.preventDefault(); setMobileNavOpen(false); }}>
+      <dialog ref={mobileDialog} aria-label="Workspace navigation" className="mobile-navigation-dialog" onCancel={(event) => { event.preventDefault(); setMobileNavOpen(false); }}>
           <div
             className="fixed inset-0 bg-[#0b0b0b]/65 backdrop-blur-xs"
             aria-hidden="true"
@@ -339,18 +339,17 @@ export function AppShellLayout() {
           />
           <aside
             aria-label="Mobile workspace navigation"
-            className="relative z-10 h-full w-72 max-w-[85vw] bg-[#0b0b0b] shadow-2xl"
+            className="workspace-navigation relative z-10 h-full w-72 max-w-[85vw] bg-[#0b0b0b] shadow-2xl"
           >
             {navContent}
           </aside>
         </dialog>
-      ) : null}
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header data-workspace-header className="sticky top-0 z-30 border-b border-[#131313]/10 bg-[#F9F7F1]/88 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
@@ -372,7 +371,7 @@ export function AppShellLayout() {
                   <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   aria-hidden="true"
                   className="flex h-6 w-6 items-center justify-center rounded-md border border-[#606060]/20 bg-[#606060]/8"
@@ -382,7 +381,7 @@ export function AppShellLayout() {
                 <span className="hidden font-mono text-[11px] text-[#626262] sm:inline">
                   Ledger /
                 </span>
-                <span className="font-sans text-sm font-semibold tracking-[-0.015em] text-[#131313]">
+                <span className="truncate font-sans text-sm font-semibold tracking-[-0.015em] text-[#131313]">
                   {activeSectionTitle}
                 </span>
               </div>
@@ -393,15 +392,15 @@ export function AppShellLayout() {
                 type="button"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Open command palette (Cmd+K)"
-                className="hidden items-center gap-2 rounded-full border border-[#D9D7D0] bg-[#FCFBF8] px-3 py-1.5 font-mono text-[11px] text-[#585858] transition-colors hover:border-[#555555]/45 hover:text-[#171717] sm:inline-flex"
+                className="inline-flex min-h-9 min-w-9 justify-center items-center gap-2 rounded-full border border-[#D9D7D0] bg-[#FCFBF8] px-3 py-1.5 font-mono text-[11px] text-[#585858] transition-colors hover:border-[#555555]/45 hover:text-[#171717] sm:inline-flex"
               >
                 <Command className="h-3 w-3 text-[#555555]" aria-hidden="true" />
-                <span>Navigate</span>
-                <Kbd keys="mod+k" size="sm" listen />
+                <span className="hidden sm:inline">Navigate</span>
+                <span className="hidden sm:inline"><Kbd keys="mod+k" size="sm" listen /></span>
               </button>
               <Link
                 to="/app/evidence#watchlists"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#131313]/14 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#464646] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#606060]/40 hover:text-[#606060]"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#131313]/14 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#464646] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#606060]/40 hover:text-[#606060]"
               >
                 <Bell className="h-3.5 w-3.5 text-[#606060]" aria-hidden="true" />
                 <span className="hidden sm:inline">Watchlists:</span>
@@ -417,10 +416,12 @@ export function AppShellLayout() {
 
               <Link
                 to="/app/profile"
+                aria-label="Your profile"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#131313] px-3 py-1.5 font-mono text-[11px] text-[#F4F2ED] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#272727]"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
-                <span>@{user?.username ?? "researcher"}</span>
+                <User className="h-4 w-4 sm:hidden" aria-hidden="true" />
+                <span className="hidden sm:inline">@{user?.username ?? "researcher"}</span>
               </Link>
               {user && !user.totp_enabled ? (
                 <Link to="/app/settings/security" className="hidden md:inline-flex">

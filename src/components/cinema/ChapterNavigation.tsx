@@ -5,6 +5,7 @@ import { useOptionalAuth } from "@/lib/auth/AuthContext";
 
 interface ChapterNavigationProps {
   activeChapter: FolioChapter;
+  onHome: () => void;
   onOpenMenu: () => void;
   onSelectChapter: (chapter: FolioChapter) => void;
   onSkipFilm: () => void;
@@ -22,6 +23,7 @@ const DESKTOP_QUICK_CHAPTERS = FOLIO_CHAPTERS.filter((c) =>
  */
 export function ChapterNavigation({
   activeChapter,
+  onHome,
   onOpenMenu,
   onSelectChapter,
   onSkipFilm,
@@ -43,10 +45,10 @@ export function ChapterNavigation({
         }`}
       >
         <a
-          href="#chapter-paper"
+          href="#cinema-hero-heading"
           onClick={(e) => {
             e.preventDefault();
-            onSelectChapter(FOLIO_CHAPTERS[0]);
+            onHome();
           }}
           className="inline-flex min-h-[44px] shrink-0 items-center gap-2"
         >
@@ -133,7 +135,7 @@ export function ChapterNavigation({
             <span className="h-1.5 w-1.5 rounded-full bg-[#7b7b7b]" aria-hidden="true" />
             <span className="hidden sm:inline">Index</span>
             <span className="sm:hidden">Menu</span>
-            <span className="tabular-nums opacity-75">{activeChapter.number}/09</span>
+            <span className="tabular-nums opacity-75">{activeChapter.number}/{FOLIO_CHAPTERS.at(-1)?.number}</span>
           </button>
 
           <Link

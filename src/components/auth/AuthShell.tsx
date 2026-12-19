@@ -26,7 +26,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
       </a>
 
       {/* Top navigation strip */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
         <Link
           to="/"
           className="group inline-flex items-center gap-2.5 font-sans text-sm font-semibold tracking-[-0.02em] text-[#F4F2ED] transition-colors hover:text-[#9c9c9c] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9c9c9c]"
@@ -45,16 +45,16 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
           className="inline-flex items-center gap-1.5 rounded-full border border-[#F4F2ED]/14 bg-[#111111]/80 px-3.5 py-1.5 font-sans text-xs font-medium text-[#cfcfcf] transition-colors hover:border-[#9c9c9c]/45 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9c9c9c]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Return to Archive</span>
+          <span>Back to EvidenceLedger</span>
         </Link>
       </header>
 
       <main
         id="auth-main"
-        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 pb-14 pt-4 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pt-8"
+        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-5 pb-14 pt-4 sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start lg:gap-12 lg:pt-8"
       >
         {/* Left: Editorial Archive & Filament Trace */}
-        <aside className="space-y-7 lg:col-span-5 lg:pt-6">
+        <aside className="space-y-7 min-w-0 lg:pt-6">
           <div data-motion="rise" className="space-y-3">
             <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-[#9c9c9c] uppercase">
               {eyebrow}
@@ -71,7 +71,7 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
         <section
           data-motion="rise"
           aria-label={title}
-          className="lg:col-span-7"
+          className="min-w-0"
         >
           <div className="liquid-glass-deep-obsidian rounded-2xl p-6 sm:p-8">
             {children}

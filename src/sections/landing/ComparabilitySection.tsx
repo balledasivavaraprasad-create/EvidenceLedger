@@ -1,3 +1,4 @@
+import { FOLIO_CHAPTERS } from "@/data/chapters";
 import { useRef, useState } from "react";
 import { ParetoFrontierCanvas } from "@/components/visuals/ParetoFrontierCanvas";
 import {
@@ -35,7 +36,7 @@ export function ComparabilitySection() {
         <div className="grid grid-cols-1 items-end gap-8 border-b border-[#131313]/12 pb-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <span className="block font-mono text-xs tracking-[0.14em] text-[#606060] uppercase">
-              06 · Condition-Gated Comparison
+              {FOLIO_CHAPTERS.find((chapter) => chapter.id === "comparability")?.number} · Condition-Gated Comparison
             </span>
             <h2
               id="comparability-heading"

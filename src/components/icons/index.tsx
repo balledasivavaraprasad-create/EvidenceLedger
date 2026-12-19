@@ -24,7 +24,7 @@ export const ContextMemory = createLucideIcon("ContextMemory", [
   ["path", { d: "M6 3h12v18l-6-4-6 4zM9 7h6M9 11h4", key: "memory" }],
 ]);
 export const QuickResearch = createLucideIcon("QuickResearch", [
-  ["path", { d: "M5 5h7M5 10h5M5 15h4M14 4l5 7h-5l3 9", key: "quick" }],
+  ["path", { d: "M13 3 5 13h6l-1 8 9-12h-6z", key: "quick" }],
 ]);
 export const DeepResearch = createLucideIcon("DeepResearch", [
   ["path", { d: "M5 4h10v5M5 4v15h5M8 7h4M8 11h2", key: "page" }],

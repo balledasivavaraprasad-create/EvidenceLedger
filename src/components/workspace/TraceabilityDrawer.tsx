@@ -84,20 +84,87 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
         </div>
       ) : rec ? (
         <div className="el-panel-reveal space-y-5 text-sm">
+          {/* Stage 4: Original Source Coordinates & Table/Text */}
+          <div className="rounded-xl border border-[#131313]/12 bg-[#FAF9F5] p-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#606060] uppercase">
+                {chunk?.table_data ? (
+                  <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                Original source ({rec.source_evidence.location_label})
+              </span>
+              {rec.source_evidence.cell_id ? (
+                <StatusBadge tone="obsidian">Cell {rec.source_evidence.cell_id}</StatusBadge>
+              ) : null}
+            </div>
+
+            {chunk?.table_data ? (
+              <div className="mt-2 overflow-x-auto rounded-lg border border-[#131313]/12 bg-white">
+                <table className="w-full border-collapse text-left font-mono text-xs">
+                  <thead>
+                    <tr className="border-b border-[#131313]/10 bg-[#F4F2ED]">
+                      {chunk.table_data.headers.map((header, idx) => (
+                        <th key={idx} className="px-3 py-2 font-semibold text-[#131313]">
+                          {header}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {chunk.table_data.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className="border-b border-[#131313]/6 last:border-b-0">
+                        {row.map((cell, cIdx) => {
+                          const cellRef = `r${rIdx}c${cIdx}`;
+                          const isHighlighted =
+                            rec.source_evidence.cell_id === cellRef ||
+                            (rec.source_evidence.raw_cell_text &&
+                              cell.includes(rec.source_evidence.raw_cell_text));
+                          return (
+                            <td
+                              key={cIdx}
+                              data-source-hit={isHighlighted || undefined}
+                              className={`px-3 py-2 tabular-nums ${
+                                isHighlighted
+                                  ? "bg-[#606060]/14 font-semibold text-[#4d4d4d] ring-1 ring-inset ring-[#606060]"
+                                  : "text-[#464646]"
+                              }`}
+                            >
+                              {cell}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : chunk ? (
+              <p className="rounded-lg border border-[#131313]/10 bg-white p-3 font-sans text-xs leading-relaxed text-[#464646]">
+                {claimStart >= 0 ? <>{sourceText.slice(0, claimStart)}<mark data-source-hit>{claimText}</mark>{sourceText.slice(claimStart + claimText.length)}</> : sourceText}
+              </p>
+            ) : (
+              <p className="font-sans text-xs text-[#626262]">
+                Source snippet text: {rec.source_evidence.raw_cell_text || "Not attached."}
+              </p>
+            )}
+          </div>
+
           {/* Stage 1: Research Claim */}
           <div className="rounded-xl border border-[#131313]/12 bg-[#FAF9F5] p-4">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-[#606060] uppercase">
-                01 · Verbatim Research Claim
+                Linked research claim
               </span>
               <StatusBadge tone="cobalt">{rec.claim.claim_category}</StatusBadge>
             </div>
             <blockquote className="border-l-2 border-[#606060] pl-3 font-serif text-base italic leading-relaxed text-[#131313]">
               “{rec.claim.verbatim_quote}”
             </blockquote>
-            <p className="mt-2 font-mono text-[11px] text-[#626262]">
+            <details className="mt-2 font-mono text-[11px] text-[#626262]"><summary>Claim coordinates</summary>
               Chunk: {rec.claim.chunk_id} · Char span [{rec.claim.char_span.join(", ")}]
-            </p>
+            </details>
           </div>
 
           {/* Stage 2: Reported Measurement */}
@@ -166,73 +233,6 @@ export function TraceabilityDrawer({ recordId, onClose, onReviewed }: Traceabili
                 </dd>
               </div>
             </dl>
-          </div>
-
-          {/* Stage 4: Original Source Coordinates & Table/Text */}
-          <div className="rounded-xl border border-[#131313]/12 bg-[#FAF9F5] p-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-[0.08em] text-[#606060] uppercase">
-                {chunk?.table_data ? (
-                  <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                04 · Source Coordinates ({rec.source_evidence.location_label})
-              </span>
-              {rec.source_evidence.cell_id ? (
-                <StatusBadge tone="obsidian">Cell {rec.source_evidence.cell_id}</StatusBadge>
-              ) : null}
-            </div>
-
-            {chunk?.table_data ? (
-              <div className="mt-2 overflow-x-auto rounded-lg border border-[#131313]/12 bg-white">
-                <table className="w-full border-collapse text-left font-mono text-xs">
-                  <thead>
-                    <tr className="border-b border-[#131313]/10 bg-[#F4F2ED]">
-                      {chunk.table_data.headers.map((header, idx) => (
-                        <th key={idx} className="px-3 py-2 font-semibold text-[#131313]">
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {chunk.table_data.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="border-b border-[#131313]/6 last:border-b-0">
-                        {row.map((cell, cIdx) => {
-                          const cellRef = `r${rIdx}c${cIdx}`;
-                          const isHighlighted =
-                            rec.source_evidence.cell_id === cellRef ||
-                            (rec.source_evidence.raw_cell_text &&
-                              cell.includes(rec.source_evidence.raw_cell_text));
-                          return (
-                            <td
-                              key={cIdx}
-                              data-source-hit={isHighlighted || undefined}
-                              className={`px-3 py-2 tabular-nums ${
-                                isHighlighted
-                                  ? "bg-[#606060]/14 font-semibold text-[#4d4d4d] ring-1 ring-inset ring-[#606060]"
-                                  : "text-[#464646]"
-                              }`}
-                            >
-                              {cell}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : chunk ? (
-              <p className="rounded-lg border border-[#131313]/10 bg-white p-3 font-sans text-xs leading-relaxed text-[#464646]">
-                {claimStart >= 0 ? <>{sourceText.slice(0, claimStart)}<mark data-source-hit>{claimText}</mark>{sourceText.slice(claimStart + claimText.length)}</> : sourceText}
-              </p>
-            ) : (
-              <p className="font-sans text-xs text-[#626262]">
-                Source snippet text: {rec.source_evidence.raw_cell_text || "Not attached."}
-              </p>
-            )}
           </div>
 
           {/* Stage 5: Extraction & Review History */}

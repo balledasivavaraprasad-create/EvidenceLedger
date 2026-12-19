@@ -1,3 +1,4 @@
+import { FOLIO_CHAPTERS } from "@/data/chapters";
 import { useRef } from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { Link } from "react-router-dom";
@@ -75,7 +76,7 @@ export function FinalCTA({ onExploreLedger, onDiscoverHow }: FinalCTAProps) {
         <div className="flex flex-col items-start justify-between gap-10 border-t border-white/14 pt-12 lg:flex-row lg:items-end">
           <div className="space-y-4">
             <span className="block font-mono text-xs tracking-[0.14em] text-[#9c9c9c] uppercase">
-              08 · EvidenceLedger
+              {FOLIO_CHAPTERS.find((chapter) => chapter.id === "invitation")?.number} · EvidenceLedger
             </span>
             <h2
               id="invitation-heading"

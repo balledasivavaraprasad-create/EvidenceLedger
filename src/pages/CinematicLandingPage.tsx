@@ -27,6 +27,8 @@ export function CinematicLandingPage() {
   const auth = useOptionalAuth();
   const fontsReady = useFontsReady();
   const rootRef = useRef<HTMLDivElement>(null);
+  const scrollTweenRef = useRef<gsap.core.Tween | null>(null);
+  useEffect(() => () => { scrollTweenRef.current?.kill(); }, []);
 
   const [activeFilmChapterIdx, setActiveFilmChapterIdx] = useState(0);
   const [activeTailChapterId, setActiveTailChapterId] = useState<string | null>(null);
@@ -74,7 +76,7 @@ export function CinematicLandingPage() {
             onEnter: () => setActiveTailChapterId(id),
             onEnterBack: () => setActiveTailChapterId(id),
             onLeaveBack: () => {
-              if (id === "comparability") setActiveTailChapterId(null);
+              if (id === "proof-specimen") setActiveTailChapterId(null);
             },
           });
         })
@@ -85,7 +87,17 @@ export function CinematicLandingPage() {
     { scope: rootRef, dependencies: [fontsReady] },
   );
 
+  const focusDestination = (id: string) => {
+    const destination = document.getElementById(id);
+    const heading = destination?.matches("h1,h2") ? destination : destination?.querySelector<HTMLElement>("h1,h2");
+    if (heading instanceof HTMLElement) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  };
+
   const jumpToFilmChapter = useCallback((chapterIdx: number) => {
+    scrollTweenRef.current?.kill();
     setMenuOpen(false);
     const chapter =
       CINEMATIC_CHAPTERS[Math.max(0, Math.min(CINEMATIC_CHAPTERS.length - 1, chapterIdx))];
@@ -94,6 +106,7 @@ export function CinematicLandingPage() {
     if (reduced) {
       const target = document.getElementById(chapter.id);
       target?.scrollIntoView({ behavior: "auto", block: "start" });
+      focusDestination(chapter.id);
       return;
     }
 
@@ -107,26 +120,33 @@ export function CinematicLandingPage() {
         : (chapter.scrollWindow[0] + chapter.scrollWindow[1]) * 0.5;
     const targetY = filmContainer.offsetTop + midNorm * pinTravel;
 
-    gsap.to(window, {
+    scrollTweenRef.current = gsap.to(window, {
+      overwrite: "auto",
+      onComplete: () => focusDestination(`film-heading-${chapter.id}`),
       duration: 0.9,
-      scrollTo: { y: Math.max(0, targetY) },
+      scrollTo: { y: Math.max(0, targetY), autoKill: true },
       ease: "power3.inOut",
     });
   }, []);
 
   const scrollToElementId = useCallback((id: string) => {
+    scrollTweenRef.current?.kill();
     setMenuOpen(false);
     const el = document.getElementById(id);
     if (!el) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.scrollIntoView({ behavior: "auto", block: "start" });
+      if (id === "cinema-hero-heading") window.scrollTo(0, 0);
+      else el.scrollIntoView({ behavior: "auto", block: "start" });
+      focusDestination(id);
       return;
     }
 
-    gsap.to(window, {
-      duration: 0.95,
-      scrollTo: { y: el, offsetY: 0 },
+    scrollTweenRef.current = gsap.to(window, {
+      overwrite: "auto",
+      onComplete: () => focusDestination(id),
+      duration: 0.75,
+      scrollTo: { y: id === "cinema-hero-heading" ? 0 : el, offsetY: id === "cinema-hero-heading" ? 0 : 88, autoKill: true },
       ease: "power3.inOut",
     });
   }, []);
@@ -149,7 +169,7 @@ export function CinematicLandingPage() {
   }, []);
 
   const handleSkipToResults = useCallback(
-    () => scrollToElementId("comparability"),
+    () => scrollToElementId("proof-specimen"),
     [scrollToElementId],
   );
   const handleDiscoverHow = useCallback(
@@ -174,7 +194,8 @@ export function CinematicLandingPage() {
 
       <ChapterNavigation
         activeChapter={activeChapter}
-        onOpenMenu={() => setMenuOpen(true)}
+        onHome={() => scrollToElementId("cinema-hero-heading")}
+        onOpenMenu={() => { scrollTweenRef.current?.kill(); setMenuOpen(true); }}
         onSelectChapter={handleSelectChapter}
         onSkipFilm={handleSkipToResults}
       />

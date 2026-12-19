@@ -18,11 +18,11 @@ function isMobileViewport(): boolean {
 }
 
 function getAnchorStep(): number {
-  return isMobileViewport() ? 25 : 20;
+  return 30;
 }
 
 function getMaxConcurrentDecodes(): number {
-  return isMobileViewport() ? 2 : 3;
+  return isMobileViewport() ? 1 : 2;
 }
 
 const VERT_SRC = `#version 300 es
@@ -100,9 +100,13 @@ function decodeBitmapForViewport(blob: Blob, targetWidth: number): Promise<Image
   return createImageBitmap(blob);
 }
 
+function canonicalFrame(index: number): number {
+  return window.innerWidth < 900 ? Math.min(299, Math.round(index / 5) * 5) : index;
+}
+
 function frameUrl(indexZeroBased: number): string {
   const small = window.innerWidth < 900;
-  const frame = small ? Math.min(299, Math.round(indexZeroBased / 5) * 5) : indexZeroBased;
+  const frame = canonicalFrame(indexZeroBased);
   const num = String(Math.min(TOTAL_FRAMES, Math.max(1, frame + 1))).padStart(4, "0");
   if (small) return "/frames/responsive/frame_" + num + ".webp";
   return VIDEO_MEDIA_CONFIG.frame4kPattern.replace("{index}", num);
@@ -214,12 +218,24 @@ export function CinematicFrameCanvas({
     typeof window !== "undefined" && window.innerWidth < 768 ? 1200 : 1920,
   );
   const inFlightFetchRef = useRef<Set<number>>(new Set());
+  const failedFetchRef = useRef(new Map<number, { attempts: number; retryAt: number }>());
   const activeDecodesRef = useRef(0);
   const inFlightDecodeSetRef = useRef<Set<number>>(new Set());
   const decodedStagingRef = useRef<Map<number, { bmp: ImageBitmap; isAnchor: boolean }>>(new Map());
 
   // 2D fallback stores (used only if WebGL2 unavailable)
   const fallbackBitmapsRef = useRef<Map<number, ImageBitmap>>(new Map());
+
+  const generationRef = useRef(0);
+  const fetchAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    generationRef.current += 1;
+    fetchAbortRef.current = new AbortController();
+    return () => {
+      generationRef.current += 1;
+      fetchAbortRef.current?.abort();
+    };
+  }, []);
 
   const hasFrameInGpu = useCallback((idx: number): boolean => {
     if (decodedStagingRef.current.has(idx)) return true;
@@ -435,19 +451,23 @@ export function CinematicFrameCanvas({
   );
 
   const pumpDecodes = useCallback(() => {
+    const generation = generationRef.current;
     const maxDecodes = getMaxConcurrentDecodes();
     if (activeDecodesRef.current >= maxDecodes) return;
     const anchorStep = getAnchorStep();
-    const target = Math.round(targetFloatIdxRef.current);
+    const target = canonicalFrame(Math.round(targetFloatIdxRef.current));
     const dir = scrollDirRef.current;
 
     const candidates: number[] = [target];
-    for (let step = 1; step <= 20; step++) {
-      candidates.push(target + dir * step);
-      if (step <= 6) candidates.push(target - dir * step);
+    // Keep the working set below the GPU cache capacity. A larger candidate set
+    // continuously evicts and re-decodes its own tail, even when scrolling stops.
+    const stride = window.innerWidth < 900 ? 5 : 1;
+    for (let step = 1; step <= 4; step++) {
+      candidates.push(canonicalFrame(target + dir * step * stride));
+      if (step <= 2) candidates.push(canonicalFrame(target - dir * step * stride));
     }
 
-    for (const idx of candidates) {
+    for (const idx of new Set(candidates)) {
       if (activeDecodesRef.current >= maxDecodes) break;
       if (idx < 0 || idx >= TOTAL_FRAMES) continue;
       if (hasFrameInGpu(idx) || inFlightDecodeSetRef.current.has(idx)) continue;
@@ -460,9 +480,10 @@ export function CinematicFrameCanvas({
 
       void decodeBitmapForViewport(blob, targetDecodeWidthRef.current)
         .then((bmp) => {
+          if (generation !== generationRef.current) { bmp.close(); return; }
           const staging = decodedStagingRef.current;
           // Prioritize immediate GPU upload for the exact current frame or very first frame so canvas paints fast
-          if (!firstFrameSignaledRef.current || Math.abs(idx - targetFloatIdxRef.current) <= 1.2) {
+          if (!firstFrameSignaledRef.current) {
             uploadBitmap(idx, bmp, isAnchor);
             lastRenderKeyRef.current = "";
             renderAtFloatIndex(renderedFloatIdxRef.current);
@@ -492,6 +513,7 @@ export function CinematicFrameCanvas({
           // Ignore teardown decode abort
         })
         .finally(() => {
+          if (generation !== generationRef.current) return;
           inFlightDecodeSetRef.current.delete(idx);
           activeDecodesRef.current -= 1;
           pumpDecodes();
@@ -502,27 +524,32 @@ export function CinematicFrameCanvas({
   const fetchFrameBlob = useCallback(
     async (idx: number, decodeAsAnchor = false): Promise<void> => {
       if (idx < 0 || idx >= TOTAL_FRAMES) return;
+      const generation = generationRef.current;
+      idx = canonicalFrame(idx);
       if (blobCacheRef.current.has(idx)) {
         if (decodeAsAnchor && !hasFrameInGpu(idx)) {
           const blob = blobCacheRef.current.get(idx)!;
           try {
             const bmp = await decodeBitmapForViewport(blob, targetDecodeWidthRef.current);
-            uploadBitmap(idx, bmp, true);
-            lastRenderKeyRef.current = "";
-            renderAtFloatIndex(renderedFloatIdxRef.current);
+            if (generation !== generationRef.current) { bmp.close(); return; }
+            decodedStagingRef.current.set(idx, { bmp, isAnchor: true });
           } catch {
             // Ignore unmount
           }
         }
         return;
       }
+      const failure = failedFetchRef.current.get(idx);
+      if (failure && (failure.attempts >= 2 || performance.now() < failure.retryAt)) return;
       if (inFlightFetchRef.current.has(idx)) return;
+      if (!decodeAsAnchor && inFlightFetchRef.current.size >= 4) return;
 
       inFlightFetchRef.current.add(idx);
       try {
-        const res = await fetch(frameUrl(idx));
-        if (!res.ok) return;
+        const res = await fetch(frameUrl(idx), { signal: fetchAbortRef.current?.signal });
+        if (!res.ok) throw new Error("Frame unavailable");
         const blob = await res.blob();
+        if (generation !== generationRef.current) return;
         blobCacheRef.current.set(idx, blob);
         if (blobCacheRef.current.size > 64) {
           const candidates = [...blobCacheRef.current.keys()].filter(key => key % 30 !== 0 && key !== TOTAL_FRAMES - 1);
@@ -531,16 +558,22 @@ export function CinematicFrameCanvas({
         }
         if (decodeAsAnchor && !hasFrameInGpu(idx)) {
           const bmp = await decodeBitmapForViewport(blob, targetDecodeWidthRef.current);
-          uploadBitmap(idx, bmp, true);
-          lastRenderKeyRef.current = "";
-          renderAtFloatIndex(renderedFloatIdxRef.current);
+          if (generation !== generationRef.current) { bmp.close(); return; }
+          if (firstFrameSignaledRef.current) {
+            decodedStagingRef.current.set(idx, { bmp, isAnchor: true });
+          } else {
+            uploadBitmap(idx, bmp, true);
+            lastRenderKeyRef.current = "";
+            renderAtFloatIndex(renderedFloatIdxRef.current);
+          }
         } else if (Math.abs(idx - targetFloatIdxRef.current) <= 10) {
           pumpDecodes();
         }
       } catch {
-        // Fallback keeps poster visible
+        if (generation === generationRef.current) failedFetchRef.current.set(idx, { attempts: (failure?.attempts ?? 0) + 1, retryAt: performance.now() + 2000 });
+        // Keep the poster visible, without retrying missing media every display frame.
       } finally {
-        inFlightFetchRef.current.delete(idx);
+        if (generation === generationRef.current) inFlightFetchRef.current.delete(idx);
       }
     },
     [hasFrameInGpu, pumpDecodes, renderAtFloatIndex, uploadBitmap],
@@ -606,8 +639,9 @@ export function CinematicFrameCanvas({
     };
   }, [renderAtFloatIndex]);
 
-  // Continuous directional streaming (all 300 4K blobs cached cleanly in ~45MB RAM)
+  // Progressive anchors plus a bounded, directional working set.
   useEffect(() => {
+    let cancelled = false;
     const run = async () => {
       const anchorStep = Math.max(getAnchorStep(), 30);
       const anchorIndices: number[] = [];
@@ -622,7 +656,11 @@ export function CinematicFrameCanvas({
         fetchFrameBlob(2, false),
         fetchFrameBlob(TOTAL_FRAMES - 1, true),
       ]);
-      await Promise.all(anchorIndices.map((idx) => fetchFrameBlob(idx, true)));
+      // Avoid eleven simultaneous texture uploads during the opening interaction.
+      for (const idx of anchorIndices) {
+        if (cancelled) break;
+        await fetchFrameBlob(idx, true);
+      }
 
 
     };
@@ -630,23 +668,27 @@ export function CinematicFrameCanvas({
     void run();
 
     return () => {
+      cancelled = true;
+      activeDecodesRef.current = 0;
+      inFlightDecodeSetRef.current.clear();
+      inFlightFetchRef.current.clear();
+      failedFetchRef.current.clear();
       blobCacheRef.current.clear();
       decodedStagingRef.current.forEach((item) => item.bmp.close());
       decodedStagingRef.current.clear();
     };
   }, [fetchFrameBlob]);
 
-  // Locked 120Hz GSAP ticker loop with 1-texture-per-vsync upload pacing
+  // A single GSAP ticker owns interpolation and paced texture uploads.
   useEffect(() => {
     const tickFrame = () => {
       if (!visibleRef.current) return;
 
       const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
 
-      // Upload at most 1 decoded bitmap per vsync, and defer upload if the previous frame ran long
-      // so fast scrolling never compounds a decode/upload stall on mobile or Windows GPUs.
+      // One upload per tick; never starve the queue on slower devices.
       const staging = decodedStagingRef.current;
-      if (staging.size > 0 && dt <= 0.032) {
+      if (staging.size > 0) {
         let bestIdx = -1;
         let bestDist = Infinity;
         for (const k of staging.keys()) {
@@ -667,6 +709,14 @@ export function CinematicFrameCanvas({
         }
       }
 
+      // Retry only the current neighbourhood when network slots become free.
+      const frame = canonicalFrame(Math.round(targetFloatIdxRef.current));
+      const stride = window.innerWidth < 900 ? 5 : 1;
+      const offsets = frame === 0 ? [0, stride] : [0, scrollDirRef.current * stride, scrollDirRef.current * stride * 2];
+      for (const offset of offsets) {
+        const probe = frame + offset;
+        if (probe >= 0 && probe < TOTAL_FRAMES && !blobCacheRef.current.has(probe)) void fetchFrameBlob(probe);
+      }
       const target = targetFloatIdxRef.current;
       const cur = renderedFloatIdxRef.current;
       const diff = target - cur;
@@ -696,14 +746,7 @@ export function CinematicFrameCanvas({
       targetFloatIdxRef.current = floatIdx;
 
       pumpDecodes();
-      const tRound = Math.round(floatIdx);
-      const dir = scrollDirRef.current;
-      for (const offset of [0, dir, dir * 2, dir * 3]) {
-        const probe = tRound + offset;
-        if (probe >= 0 && probe < TOTAL_FRAMES && !blobCacheRef.current.has(probe)) {
-          void fetchFrameBlob(probe, false);
-        }
-      }
+
     };
 
     gsap.ticker.add(tickFrame);

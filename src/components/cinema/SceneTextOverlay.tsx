@@ -60,6 +60,7 @@ export function SceneTextOverlay({
         heroEl.style.visibility = heroOpacity <= 0.005 ? "hidden" : "visible";
         heroEl.style.transform = `translate3d(0, ${heroTy.toFixed(1)}px, 0) scale(${heroScale.toFixed(4)})`;
         heroEl.style.pointerEvents = heroOpacity > 0.45 ? "auto" : "none";
+        heroEl.inert = heroOpacity <= 0.45;
         heroEl.setAttribute("aria-hidden", heroOpacity <= 0.02 ? "true" : "false");
       }
 
@@ -75,8 +76,8 @@ export function SceneTextOverlay({
         const exit = 1 - exitPhase;
         const opacity = enter * exit;
 
-        const enterOffset = (1 - enter) * 34;
-        const exitOffset = exitPhase * 26;
+        const enterOffset = (1 - enter) * 24;
+        const exitOffset = exitPhase * 18;
 
         let tx = 0;
         let ty = 0;
@@ -90,11 +91,12 @@ export function SceneTextOverlay({
           ty = enterOffset - exitOffset;
         }
 
-        const scale = 0.962 + 0.038 * enter - 0.022 * exitPhase;
+        const scale = 1;
 
         outerEl.style.opacity = opacity.toFixed(4);
         outerEl.style.visibility = opacity <= 0.005 ? "hidden" : "visible";
         outerEl.style.pointerEvents = opacity > 0.55 ? "auto" : "none";
+        outerEl.inert = opacity <= 0.55;
         outerEl.setAttribute("aria-hidden", opacity <= 0.005 ? "true" : "false");
         innerEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
       });
@@ -122,7 +124,7 @@ export function SceneTextOverlay({
       {/* Opening Masthead (light-vellum glass harmonized cleanly over cotton paper) */}
       <div
         ref={heroWrapRef}
-        className="folio-container flex h-full flex-col justify-end pt-20 pb-8 sm:pb-14 will-change-transform"
+        className="folio-container flex h-full flex-col justify-center pt-20 pb-8 sm:pb-14 will-change-transform"
       >
         <div className="studio-masthead liquid-glass-light-vellum max-w-[630px] p-5 sm:p-8 lg:p-10">
           <div className="mb-3 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.14em] text-[#4d4d4d] uppercase sm:text-[11px]">
@@ -148,10 +150,10 @@ export function SceneTextOverlay({
             <button
               type="button"
               data-magnetic
-              onClick={onStartJourney}
+              onClick={onExploreLedger}
               className="group inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-[#131313] px-5 font-sans text-sm font-medium text-[#F6F4EF] transition-colors hover:bg-[#4d4d4d] sm:min-h-[48px] sm:px-6"
             >
-              <span>Begin Scroll Journey</span>
+              <span>Try a sample</span>
               <ArrowDownRight
                 className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
                 aria-hidden="true"
@@ -160,10 +162,10 @@ export function SceneTextOverlay({
 
             <button
               type="button"
-              onClick={onExploreLedger}
+              onClick={onStartJourney}
               className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#131313]/20 bg-white/45 px-5 font-sans text-sm font-medium text-[#131313] backdrop-blur-md transition-colors hover:border-[#4d4d4d] hover:text-[#4d4d4d] sm:min-h-[48px]"
             >
-              <span>Skip to Results</span>
+              <span>Explore the film</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

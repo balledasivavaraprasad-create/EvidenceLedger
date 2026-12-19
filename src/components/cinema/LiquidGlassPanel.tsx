@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { CinematicChapterConfig } from "@/data/cinematicScenes";
+import { CINEMATIC_CHAPTERS, type CinematicChapterConfig } from "@/data/cinematicScenes";
 import { attachPointerDamping } from "@/motion/cinemaMotion";
 
 interface LiquidGlassPanelProps {
@@ -61,11 +61,12 @@ export function LiquidGlassPanel({ chapter, hostRef }: LiquidGlassPanelProps) {
           <span>{chapter.chapterTitle}</span>
         </span>
         <span className={isLightSurface ? "text-[#535353]" : "text-[#adadad]"}>
-          {chapter.number} / 05
+          {chapter.number} / {String(CINEMATIC_CHAPTERS.length).padStart(2, "0")}
         </span>
       </div>
 
       <h2
+        id={`film-heading-${chapter.id}`}
         className={`font-sans text-[clamp(1.45rem,2.3vw,2.05rem)] leading-[1.12] font-semibold tracking-[-0.03em] ${
           isLightSurface ? "text-[#131313]" : "text-[#fafafa]"
         }`}

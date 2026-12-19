@@ -215,19 +215,10 @@ export function DashboardPage() {
                     e.currentTarget.form?.requestSubmit();
                   }
                 }}
-                placeholder="e.g., How does speculative decoding affect TPOT p50 on Llama-3 8B FP8 H100?"
+                placeholder="What would you like to investigate?"
                 className="min-h-[52px] max-h-[160px] flex-1 resize-none rounded-xl border border-[#454545] bg-[#121212] px-4 py-3 font-sans text-sm leading-relaxed text-[#FCFBF8] placeholder:text-[#acacac]/60 transition-colors focus:border-[#898989] focus:outline-none"
               />
-              <Button
-                type="submit"
-                variant="cobalt"
-                size="md"
-                loading={startRunMutation.isPending}
-                leftIcon={executionProfile === "quick" ? <QuickResearch className="h-4 w-4" /> : <DeepResearch className="h-4 w-4" />}
-                className="min-h-[46px] shrink-0 px-5"
-              >
-                Run Synthesis
-              </Button>
+
             </div>
 
             <details className="studio-examples"><summary>Use an example question</summary>
@@ -302,6 +293,18 @@ export function DashboardPage() {
                 />
               </div>
             ) : null}
+            <div className="flex justify-end border-t border-[#d9d7d0] pt-4">
+              <Button
+                type="submit"
+                variant="cobalt"
+                size="md"
+                loading={startRunMutation.isPending}
+                leftIcon={executionProfile === "quick" ? <QuickResearch className="h-4 w-4" /> : <DeepResearch className="h-4 w-4" />}
+                className="min-h-[46px] w-full sm:w-auto shrink-0 px-5"
+              >
+                Run Synthesis
+              </Button>
+            </div>
           </form>
         </div>
       </section>

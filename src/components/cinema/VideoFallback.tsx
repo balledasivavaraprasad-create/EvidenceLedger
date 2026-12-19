@@ -40,7 +40,7 @@ export function VideoFallback({
             onClick={onExploreResults}
             className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#606060] px-6 font-sans text-sm font-semibold text-[#F4F2ED] hover:bg-[#7b7b7b]"
           >
-            <span>Explore EvidenceLedger</span>
+            <span>Try a sample</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
           <button

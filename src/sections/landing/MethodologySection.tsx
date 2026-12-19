@@ -1,3 +1,4 @@
+import { FOLIO_CHAPTERS } from "@/data/chapters";
 import { useRef } from "react";
 import { Check, ShieldAlert } from "@/components/icons";
 import { VERIFICATION_BOUNDARIES } from "@/data/landingData";
@@ -22,7 +23,7 @@ export function MethodologySection() {
       <div className="folio-container space-y-12">
         <div className="space-y-4 border-b border-white/12 pb-10">
           <span className="block font-mono text-xs tracking-[0.14em] text-[#9c9c9c] uppercase">
-            07 · Trust &amp; Methodology
+            {FOLIO_CHAPTERS.find((chapter) => chapter.id === "methodology")?.number} · Trust &amp; Methodology
           </span>
           <h2
             id="methodology-heading"

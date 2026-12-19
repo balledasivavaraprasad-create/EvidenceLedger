@@ -86,7 +86,7 @@ export function ModalDialog({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isObsidian
               ? "text-[#b0b0b0] hover:bg-white/10 hover:text-white focus-visible:outline-[#9c9c9c]"
               : "text-[#565656] hover:bg-[#131313]/8 hover:text-[#131313] focus-visible:outline-[#606060]"

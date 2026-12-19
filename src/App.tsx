@@ -9,6 +9,10 @@ import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { CinematicLandingPage } from "@/pages/CinematicLandingPage";
 
+const LandscapeLandingPage = lazy(() =>
+  import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),
+);
+
 const SignUpPage = lazy(() =>
   import("@/pages/auth/SignUpPage").then((m) => ({ default: m.SignUpPage })),
 );
@@ -94,6 +98,7 @@ export function AppRoutes() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<CinematicLandingPage />} />
+        <Route path="/concept/landscape" element={<LandscapeLandingPage />} />
 
         <Route path="/auth/sign-up" element={<SignUpPage />} />
         <Route path="/auth/sign-in" element={<SignInPage />} />

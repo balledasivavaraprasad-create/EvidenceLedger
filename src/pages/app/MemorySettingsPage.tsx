@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  Brain,
   Check,
   Edit3,
   Loader2,
@@ -128,7 +127,7 @@ export function MemorySettingsPage() {
       <header className="flex flex-col gap-3 border-b border-[#E5E0D5] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#4d4d4d]">
-            Governed Personal Memory · Mem0 + MongoDB
+            Personal memory
           </p>
           <h1 className="mt-1 font-serif text-3xl font-medium tracking-tight text-[#161616]">
             Memory &amp; Research Continuity
@@ -142,14 +141,13 @@ export function MemorySettingsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] ${
+            className={`status-label inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] ${
               data?.mem0_active
                 ? "border-[#0F766E]/30 bg-[#0F766E]/10 text-[#0F766E]"
                 : "border-[#D97706]/30 bg-[#D97706]/10 text-[#92400E]"
             }`}
           >
-            <Brain className="h-3.5 w-3.5" aria-hidden="true" />
-            {data?.mem0_active ? "Mem0 Semantic Index Active" : "MongoDB Fallback Mode"}
+            {!data ? "Checking memory search…" : data.mem0_active ? "Semantic search available" : "Basic memory search"}
           </span>
         </div>
       </header>

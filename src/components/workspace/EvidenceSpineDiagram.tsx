@@ -89,7 +89,7 @@ export function EvidenceSpineDiagram() {
             How EvidenceLedger preserves scientific comparability
           </h2>
         </div>
-        <span className="rounded-full border border-[#131313]/12 bg-[#F6F4EF] px-2.5 py-1 font-mono text-[10px] text-[#545454]">
+        <span className="status-label rounded-full border border-[#131313]/12 bg-[#F6F4EF] px-2.5 py-1 font-mono text-[10px] text-[#545454]">
           Stage {activeStage.code} / 05 · Interactive trace
         </span>
       </div>

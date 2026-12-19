@@ -1,3 +1,4 @@
+import { RunStatus } from "@/components/workspace/RunStatus";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Play, Save } from "@/components/icons";
 import { useEffect, useState } from "react";
@@ -5,7 +6,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EMPTY_PICO, PicoEditorCard } from "@/components/workspace/PicoEditorCard";
 import type { PicoBreakdown } from "@/lib/api/contracts";
 import { workspacesApi } from "@/lib/api/workspaces";
@@ -177,9 +177,7 @@ export function ProjectWorkspacePage() {
                     {new Date(run.created_at).toLocaleString()}
                   </p>
                 </div>
-                <StatusBadge tone={run.status === "completed" ? "jade" : "cobalt"}>
-                  {run.status}
-                </StatusBadge>
+                <RunStatus status={run.status} />
               </li>
             ))}
           </ul>

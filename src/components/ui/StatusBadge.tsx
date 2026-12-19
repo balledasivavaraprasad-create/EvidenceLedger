@@ -26,7 +26,8 @@ export interface StatusBadgeProps {
 export function StatusBadge({ tone = "neutral", children, className = "" }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] uppercase ${TONE_MAP[tone]} ${className}`}
+      data-status-label data-tone={tone}
+      className={`status-label inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] uppercase ${TONE_MAP[tone]} ${className}`}
     >
       {children}
     </span>

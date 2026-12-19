@@ -194,7 +194,7 @@ export function PaperDetailPage() {
             {(paper.mesh_terms ?? []).map((m) => (
               <span
                 key={`mesh-${m}`}
-                className="rounded-full border border-[#606060]/20 bg-[#606060]/6 px-2.5 py-0.5 font-mono text-[10px] text-[#414141]"
+                className="status-label rounded-full border border-[#606060]/20 bg-[#606060]/6 px-2.5 py-0.5 font-mono text-[10px] text-[#414141]"
               >
                 MeSH: {m}
               </span>
@@ -202,7 +202,7 @@ export function PaperDetailPage() {
             {(paper.keywords ?? []).map((kw) => (
               <span
                 key={`kw-${kw}`}
-                className="rounded-full border border-[#131313]/12 bg-[#FAF8F4] px-2.5 py-0.5 font-mono text-[10px] text-[#545454]"
+                className="status-label rounded-full border border-[#131313]/12 bg-[#FAF8F4] px-2.5 py-0.5 font-mono text-[10px] text-[#545454]"
               >
                 {kw}
               </span>

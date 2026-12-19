@@ -1,12 +1,10 @@
 import { BrandMark } from "@/components/ui/BrandMark";
 import { NavigationGroup } from "@/components/workspace/NavigationGroup";
-import { Kbd } from "@/components/vendor/arc/kbd";
 import { useQuery } from "@tanstack/react-query";
 import {
   NotebookPen,
   Bell,
   Brain,
-  Command,
   Compass,
   FolderKanban,
   GitCompare,
@@ -222,27 +220,9 @@ export function AppShellLayout() {
       </div>
 
       <div className="space-y-3 border-t border-white/10 pt-4">
-        <div className="rounded-xl border border-white/12 bg-white/[0.04] p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate font-sans text-xs font-semibold text-white">
-              {user?.full_name || "Researcher"}
-            </span>
-            <span className="rounded border border-[#9c9c9c]/30 bg-[#606060]/20 px-1.5 py-0.5 font-mono text-[10px] text-[#bebebe] uppercase">
-              {user?.role ?? "researcher"}
-            </span>
-          </div>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-[#a5a5a5]">
-            @{user?.username ?? "pending"}
-          </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] text-[#909090]">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                user?.totp_enabled ? "bg-[#34D399]" : "bg-[#FBBF24]"
-              }`}
-              aria-hidden="true"
-            />
-            <span>2FA: {user?.totp_enabled ? "Active ✓" : "Recommended"}</span>
-          </p>
+        <div className="workspace-account-summary px-3 py-2">
+          <Link to="/app/profile" onClick={() => setMobileNavOpen(false)} className="block truncate text-xs font-medium text-white">{user?.full_name || "Your account"}</Link>
+          <p className="mt-1 text-[11px] text-[#b0bba4]">{user?.totp_enabled ? "Two-factor authentication on" : "Two-factor authentication recommended"}</p>
         </div>
 
         <button
@@ -373,7 +353,7 @@ export function AppShellLayout() {
                 >
                   <NotebookPen className="h-3.5 w-3.5 text-[#606060]" />
                 </span>
-                <span className="hidden font-mono text-[11px] text-[#626262] sm:inline">
+                <span className="hidden font-sans text-[11px] text-[#626262] sm:inline">
                   Ledger /
                 </span>
                 <span className="truncate font-sans text-sm font-semibold tracking-[-0.015em] text-[#131313]">
@@ -386,40 +366,38 @@ export function AppShellLayout() {
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                aria-label="Open command palette (Cmd+K)"
-                className="inline-flex min-h-9 min-w-9 justify-center items-center gap-2 rounded-full border border-[#D9D7D0] bg-[#FCFBF8] px-3 py-1.5 font-mono text-[11px] text-[#585858] transition-colors hover:border-[#555555]/45 hover:text-[#171717] sm:inline-flex"
+                aria-label="Search workspace (Cmd+K)" aria-keyshortcuts="Meta+k Control+k"
+                className="workspace-header-action inline-flex min-h-11 min-w-11 items-center justify-center gap-2 px-2"
               >
-                <Command className="h-3 w-3 text-[#555555]" aria-hidden="true" />
-                <span className="hidden sm:inline">Navigate</span>
-                <span className="hidden sm:inline"><Kbd keys="mod+k" size="sm" listen /></span>
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Search</span>
               </button>
               <Link
                 to="/app/evidence#watchlists"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#131313]/14 bg-white px-3 py-1.5 font-mono text-[11px] font-medium text-[#464646] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#606060]/40 hover:text-[#606060]"
+                className="workspace-header-action hidden sm:inline-flex min-h-11 items-center gap-2 px-2"
               >
                 <Bell className="h-3.5 w-3.5 text-[#606060]" aria-hidden="true" />
-                <span className="hidden sm:inline">Watchlists:</span>
-                <span className="tabular-nums">{watchlistCount}</span>
+                <span>Watchlists</span>
+                <span className="workspace-header-count tabular-nums">{watchlistCount}</span>
               </Link>
 
               <Link
                 to="/"
-                className="hidden rounded-full border border-[#131313]/14 bg-white px-3 py-1.5 font-sans text-xs font-medium text-[#464646] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#131313]/30 hover:text-[#131313] sm:inline-flex"
+                className="workspace-header-action hidden min-h-11 items-center px-2 xl:inline-flex"
               >
-                Public Folio
+                View website
               </Link>
 
               <Link
                 to="/app/profile"
-                aria-label="Your profile"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#131313] px-3 py-1.5 font-mono text-[11px] text-[#F4F2ED] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#272727]"
+                aria-label={`${user?.first_name || "Account"} — profile`}
+                className="workspace-header-action workspace-account inline-flex min-h-11 items-center gap-2 px-2"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden="true" />
-                <User className="h-4 w-4 sm:hidden" aria-hidden="true" />
-                <span className="hidden sm:inline">@{user?.username ?? "researcher"}</span>
+                <span className="workspace-account-initial" aria-hidden="true"><User size={15} aria-hidden="true" /></span>
+                <span className="hidden max-w-28 truncate sm:inline">{user?.first_name || "Account"}</span>
               </Link>
               {user && !user.totp_enabled ? (
-                <Link to="/app/settings/security" className="hidden md:inline-flex">
+                <Link to="/app/settings/security" className="workspace-header-action hidden min-h-11 items-center px-2 xl:inline-flex">
                   <StatusBadge tone="amber">Enable 2FA</StatusBadge>
                 </Link>
               ) : null}

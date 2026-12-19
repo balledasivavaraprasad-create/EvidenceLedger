@@ -475,7 +475,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
 test("command palette contains focus and composing Enter does not submit research", async ({ page }) => {
   await installApiMocks(page, { signedIn: true });
   await page.goto("/app");
-  await page.getByRole("button", { name: /Open command palette/ }).click();
+  await page.getByRole("button", { name: /Search workspace/ }).click();
   const palette = page.getByRole("dialog", { name: "Workspace command palette" });
   await expect(palette).toBeVisible();
   await assertZeroCriticalA11y(page);
@@ -524,7 +524,7 @@ test("mobile workspace navigation reverses cleanly and exposes touch command sea
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
   }
-  await page.getByRole("button", { name: "Open command palette (Cmd+K)" }).click();
+  await page.getByRole("button", { name: "Search workspace (Cmd+K)" }).click();
   await expect(page.getByPlaceholder("Search commands…")).toBeFocused();
   await page.keyboard.press("Escape");
   await assertZeroCriticalA11y(page);

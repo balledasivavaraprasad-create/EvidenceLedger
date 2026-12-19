@@ -1,3 +1,4 @@
+import { RunStatus } from "@/components/workspace/RunStatus";
 import { CitationPreview } from "@/components/workspace/CitationPreview";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -25,15 +26,6 @@ const TERMINAL_STATUSES = new Set<ResearchRunStatus>([
   "failed",
   "cancelled",
 ]);
-
-function toneForRunStatus(
-  st: ResearchRunStatus,
-): "jade" | "cobalt" | "amber" | "crimson" | "neutral" {
-  if (st === "completed") return "jade";
-  if (st === "partially_completed" || st === "insufficient_evidence") return "amber";
-  if (st === "failed" || st === "cancelled") return "crimson";
-  return "cobalt";
-}
 
 export function ResearchSynthesisPage() {
   const { researchId = "" } = useParams();
@@ -170,9 +162,7 @@ export function ResearchSynthesisPage() {
               {run.question}
             </h1>
           </div>
-          <StatusBadge tone={toneForRunStatus(run.status)}>
-            {run.status.replace(/_/g, " ")}
-          </StatusBadge>
+          <RunStatus status={run.status} />
         </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#131313]/8 pt-4 font-mono text-xs sm:grid-cols-4">

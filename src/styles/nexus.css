@@ -90,3 +90,23 @@
 .paper-example-id { font:400 10px/1.5 var(--font-mono); color:#637057; }
 
 @media(max-width:639px) { .research-run-heading { flex-direction:column; gap:4px; } .research-run-heading .run-status { text-align:left; } }
+
+/* Workspace controls use the same reading typography on every route. */
+.folio-workspace .workspace-header-action { font:500 12px/1.4 var(--font-sans); color:#465239; border:0; border-radius:8px; background:transparent; text-decoration:none; transition:background .16s var(--folio-ease),color .16s var(--folio-ease); }
+.folio-workspace .workspace-header-action:hover { background:#e9eedf; color:#26351b; }
+.workspace-header-count { color:#67715e; font-size:11px; }
+.workspace-account-initial { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:#e4ebd7; color:#3c5029; font:600 12px var(--font-sans); }
+.folio-workspace .workspace-account-summary a { text-transform:none; letter-spacing:0; }
+.folio-workspace .status-label { border:0; border-radius:0; background:transparent; padding:0; color:#536146; font:500 12px/1.55 var(--font-sans); text-transform:none; letter-spacing:0; white-space:normal; }
+.folio-workspace .status-label[data-tone=crimson] { color:#913b32; }
+.folio-workspace .status-label[data-tone=amber] { color:#795026; }
+.folio-workspace :is(button,[role=tab],[role=switch]) { font-family:var(--font-sans); text-transform:none; letter-spacing:normal; }
+.folio-workspace #workspace-main :is(button,a)[data-control] { border-radius:9px; font-size:12px; font-weight:500; box-shadow:none; }
+.folio-workspace #workspace-main [data-control][data-variant=secondary] { background:#f9fbf4; border-color:#d7dfcc; color:#3d4e2d; }
+.folio-workspace #workspace-main button.rounded-full { border-radius:9px; }
+.folio-workspace #workspace-main [data-selection-group] > button { border-radius:50px; }
+.folio-workspace #workspace-main button:disabled { box-shadow:none; }
+.folio-workspace #workspace-main button[type=submit] { min-height:44px; border-radius:9px; background:var(--folio-leaf); color:#fff; font-family:var(--font-sans); box-shadow:none; }
+.folio-workspace #workspace-main button[type=submit]:hover:not(:disabled) { background:#394d15; }
+.folio-workspace #workspace-main header > div > p:first-child { font-family:var(--font-sans); text-transform:none; letter-spacing:normal; }
+.folio-workspace .workspace-header-action:focus-visible { outline:2px solid var(--folio-leaf); outline-offset:3px; }

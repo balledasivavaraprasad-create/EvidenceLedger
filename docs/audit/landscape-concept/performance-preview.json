@@ -1,0 +1,84 @@
+[
+  {
+    "width": 390,
+    "httpStatus": 200,
+    "cold": {
+      "images": [
+        {
+          "asset": "alpine-portrait.webp",
+          "bytes": 212392
+        },
+        {
+          "asset": "cloud.webp",
+          "bytes": 53102
+        },
+        {
+          "asset": "forest.webp",
+          "bytes": 222176
+        }
+      ],
+      "frameRequests": 0,
+      "firstContentfulPaintMs": 1976
+    },
+    "warm": {
+      "images": [
+        {
+          "asset": "alpine-portrait.webp",
+          "bytes": 300
+        },
+        {
+          "asset": "cloud.webp",
+          "bytes": 300
+        },
+        {
+          "asset": "forest.webp",
+          "bytes": 300
+        }
+      ],
+      "frameRequests": 0,
+      "firstContentfulPaintMs": 172
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "httpStatus": 200,
+    "cold": {
+      "images": [
+        {
+          "asset": "cloud.webp",
+          "bytes": 53102
+        },
+        {
+          "asset": "alpine-light.webp",
+          "bytes": 173444
+        },
+        {
+          "asset": "forest.webp",
+          "bytes": 222176
+        }
+      ],
+      "frameRequests": 0,
+      "firstContentfulPaintMs": 572
+    },
+    "warm": {
+      "images": [
+        {
+          "asset": "alpine-light.webp",
+          "bytes": 300
+        },
+        {
+          "asset": "cloud.webp",
+          "bytes": 300
+        },
+        {
+          "asset": "forest.webp",
+          "bytes": 300
+        }
+      ],
+      "frameRequests": 0,
+      "firstContentfulPaintMs": 256
+    },
+    "errors": []
+  }
+]

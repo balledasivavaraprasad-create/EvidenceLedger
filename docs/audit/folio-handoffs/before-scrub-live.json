@@ -1,0 +1,13 @@
+[
+  {
+    "width": 390,
+    "hero": {
+      "x": 36,
+      "y": 422.0625,
+      "width": 318,
+      "height": 179.5625
+    },
+    "frames": 14,
+    "idleDecodes": 0
+  }
+]

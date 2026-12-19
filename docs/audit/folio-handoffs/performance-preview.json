@@ -1,0 +1,68 @@
+[
+  {
+    "width": 390,
+    "status": 200,
+    "hero": {
+      "x": 20,
+      "y": 314.328125,
+      "width": 350,
+      "height": 179.5625
+    },
+    "cold": {
+      "frames": 12,
+      "bytes": 456274,
+      "gpu": true
+    },
+    "warm": {
+      "frames": 12,
+      "bytes": 3600,
+      "gpu": true
+    },
+    "idleDecodes": 0,
+    "errors": []
+  },
+  {
+    "width": 856,
+    "status": 200,
+    "hero": {
+      "x": 38.515625,
+      "y": 336.140625,
+      "width": 740,
+      "height": 113.03125
+    },
+    "cold": {
+      "frames": 12,
+      "bytes": 456274,
+      "gpu": true
+    },
+    "warm": {
+      "frames": 12,
+      "bytes": 3600,
+      "gpu": true
+    },
+    "idleDecodes": 0,
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "status": 200,
+    "hero": {
+      "x": 84,
+      "y": 207.21875,
+      "width": 740,
+      "height": 370.875
+    },
+    "cold": {
+      "frames": 13,
+      "bytes": 1781668,
+      "gpu": true
+    },
+    "warm": {
+      "frames": 13,
+      "bytes": 3900,
+      "gpu": true
+    },
+    "idleDecodes": 0,
+    "errors": []
+  }
+]

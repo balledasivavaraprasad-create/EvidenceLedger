@@ -1,3 +1,6 @@
-/** One shared import for route loading and intent-based prefetching. */
-export const loadSignInPage = () => import("@/pages/auth/SignInPage").then(module => ({ default: module.SignInPage }));
-export function prefetchSignIn() { void loadSignInPage().catch(() => undefined); }
+import { preloadableRoute } from "@/lib/navigation/preloadableRoute";
+
+/** Share one prepared component between account links and the router. */
+export const signInRoute = preloadableRoute(() => import("@/pages/auth/SignInPage").then(module => ({ default: module.SignInPage })));
+export const loadSignInPage = signInRoute.load;
+export function prefetchSignIn() { void signInRoute.load().catch(() => undefined); }

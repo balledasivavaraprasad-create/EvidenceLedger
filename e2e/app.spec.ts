@@ -680,3 +680,75 @@ test("registration prefetches from sign-in and opens while the session API is de
   await expect(page.getByRole("heading", { name: "Create your ledger account." })).toBeVisible({ timeout: 1500 });
   await expect(page.getByLabel(/First name/)).toBeEditable();
 });
+
+test("workspace intent loads route code and data before navigation without duplicate requests", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  let projectRequests = 0;
+  await page.route("**/api/v1/projects", async route => {
+    projectRequests++;
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.fulfill({ status: 200, json: [] });
+  });
+  await page.goto("/app/profile");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  const projects = page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true });
+  const chunk = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()), { timeout: 3000 });
+  const data = page.waitForResponse(response => response.url().endsWith("/api/v1/projects"), { timeout: 3000 });
+  await projects.focus();
+  await Promise.all([chunk, data]);
+  const start = Date.now();
+  await projects.click();
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Create Project/i })).toBeEnabled();
+  const elapsed = Date.now() - start;
+  console.log(`Prefetched projects click-to-ready: ${elapsed}ms`);
+  expect(projectRequests).toBe(1);
+  await page.goBack();
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await projects.click();
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  expect(projectRequests).toBe(1);
+});
+
+test("measures cold and warm workspace navigation", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.route("**/assets/ProjectsPage-*.js", async route => { await new Promise(resolve => setTimeout(resolve, 250)); await route.continue(); });
+  await page.route("**/api/v1/projects", async route => { await new Promise(resolve => setTimeout(resolve, 300)); await route.fulfill({ status: 200, json: [] }); });
+  await page.goto("/app/profile");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  const projects = page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true });
+  // Start the same intent window before each measured click.
+  await projects.focus();
+  await page.waitForTimeout(650);
+  const markClick = () => page.evaluate(() => {
+    document.addEventListener("click", () => performance.mark("route-click"), { once: true, capture: true });
+  });
+  const elapsed = () => page.evaluate(() => Math.round(performance.now() - performance.getEntriesByName("route-click").at(-1)!.startTime));
+  await markClick();
+  await projects.click();
+  await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
+  console.log(`Cold destination, 650ms keyboard intent (actual click-to-ready): ${await elapsed()}ms`);
+  await page.goBack();
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await markClick();
+  await projects.click();
+  await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
+  console.log(`Warm destination (actual click-to-ready): ${await elapsed()}ms`);
+});
+
+
+test("data saver avoids speculative workspace requests while navigation still works", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true, effectiveType: "4g" } }));
+  await installApiMocks(page, { signedIn: true });
+  let requests = 0;
+  page.on("request", request => { if (/ProjectsPage-.*\.js/.test(request.url()) || request.url().endsWith("/api/v1/projects")) requests++; });
+  await page.goto("/app/profile");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  const projects = page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true });
+  await projects.focus();
+  await page.waitForTimeout(200);
+  expect(requests).toBe(0);
+  await projects.click();
+  await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
+  expect(requests).toBe(2);
+});

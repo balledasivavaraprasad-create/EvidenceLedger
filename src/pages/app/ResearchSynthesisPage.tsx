@@ -34,6 +34,8 @@ export function ResearchSynthesisPage() {
   const [streamStages, setStreamStages] = useState<ResearchRunStageEvent[]>([]);
   const [selectedRecordId, setSelectedRecordId] = useState<string | null>(null);
   const lastSeqRef = useRef<number>(0);
+  const [streamConnected, setStreamConnected] = useState(false);
+  const stagesRunId = useRef<string | undefined>(undefined);
 
   const runQuery = useQuery({
     queryKey: ["research-run", researchId],
@@ -42,24 +44,39 @@ export function ResearchSynthesisPage() {
     refetchInterval: (query) => {
       const st = query.state.data?.status;
       if (st && !TERMINAL_STATUSES.has(st)) {
-        return 1100;
+        return streamConnected ? 5000 : 1100;
       }
       return false;
     },
   });
 
   const run = runQuery.data;
+  const runId = run?._id;
+  const activeRun = Boolean(run && !TERMINAL_STATUSES.has(run.status));
 
   useEffect(() => {
     if (!run) return;
-    setStreamStages(run.stages);
+    const changedRun = stagesRunId.current !== run._id;
+    stagesRunId.current = run._id;
+    setStreamStages(previous => {
+      if (changedRun || TERMINAL_STATUSES.has(run.status)) return run.stages;
+      const merged = new Map(previous.map(stage => [stage.seq, stage]));
+      run.stages.forEach(stage => merged.set(stage.seq, stage));
+      return [...merged.values()].sort((a, b) => a.seq - b.seq);
+    });
     const maxSeq = run.stages.reduce((acc, s) => Math.max(acc, s.seq), 0);
-    lastSeqRef.current = maxSeq;
+    lastSeqRef.current = changedRun ? maxSeq : Math.max(lastSeqRef.current, maxSeq);
 
-    if (!TERMINAL_STATUSES.has(run.status)) {
+  }, [run]);
+
+  useEffect(() => {
+    setStreamConnected(false);
+    if (runId && activeRun) {
       const unsubscribe = workspacesApi.subscribeRunStream(
-        run._id,
+        runId,
         {
+          onOpen: () => setStreamConnected(true),
+          onError: () => setStreamConnected(false),
           onStage: (stage) => {
             lastSeqRef.current = Math.max(lastSeqRef.current, stage.seq);
             setStreamStages((prev) => {
@@ -77,7 +94,7 @@ export function ResearchSynthesisPage() {
       return unsubscribe;
     }
     return undefined;
-  }, [run, researchId, queryClient]);
+  }, [runId, activeRun, researchId, queryClient]);
 
   const cancelMutation = useMutation({
     mutationFn: () => workspacesApi.cancelRun(researchId),

@@ -1,3 +1,4 @@
+import { routeLoaderFor } from "@/lib/navigation/routes";
 import { Kbd } from "@/components/vendor/arc/kbd";
 import {
   Brain,
@@ -156,6 +157,15 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     if (open) dialogRef.current?.querySelectorAll("li button")[activeIndex]?.scrollIntoView?.({ block: "nearest" });
   }, [activeIndex, open]);
 
+
+  useEffect(() => {
+    const destination = filtered[activeIndex]?.to;
+    if (!open || !destination) return;
+    const timer = window.setTimeout(() => {
+      void routeLoaderFor(destination)?.load().catch(() => undefined);
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [open, filtered, activeIndex]);
 
   const selectItem = (item: CommandItem) => {
     onClose();

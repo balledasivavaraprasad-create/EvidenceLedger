@@ -25,7 +25,6 @@ test-results/
 # Nested stray git directory, local agent skills & temporary extraction/preview artifacts
 /EvidenceLedger/
 /.agents/
-docs/cinematic-review/frames/
 scripts/
 
 # Python / Backend

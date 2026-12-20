@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "cobalt" | "secondary" | "ghost" | "danger" | "obsidian";
@@ -14,17 +14,17 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#0E141B] text-[#F4F2ED] hover:bg-[#1D2838] border border-transparent shadow-xs focus-visible:outline-[#2563EB]",
+    "bg-[#131313] text-[#F4F2ED] hover:bg-[#272727] border border-transparent shadow-xs focus-visible:outline-[#606060]",
   cobalt:
-    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] border border-transparent shadow-xs focus-visible:outline-[#60A5FA]",
+    "bg-[#606060] text-white hover:bg-[#4d4d4d] border border-transparent shadow-xs focus-visible:outline-[#9c9c9c]",
   secondary:
-    "bg-[#F9F7F1] text-[#0E141B] hover:bg-[#EFECE4] border border-[#0E141B]/18 focus-visible:outline-[#2563EB]",
+    "bg-[#F9F7F1] text-[#131313] hover:bg-[#EFECE4] border border-[#131313]/18 focus-visible:outline-[#606060]",
   ghost:
-    "bg-transparent text-[#3D4756] hover:bg-[#0E141B]/6 hover:text-[#0E141B] border border-transparent focus-visible:outline-[#2563EB]",
+    "bg-transparent text-[#464646] hover:bg-[#131313]/6 hover:text-[#131313] border border-transparent focus-visible:outline-[#606060]",
   danger:
     "bg-[#991B1B] text-white hover:bg-[#7F1D1D] border border-transparent focus-visible:outline-[#EF4444]",
   obsidian:
-    "bg-[#F4F2ED] text-[#080B12] hover:bg-[#60A5FA] hover:text-[#080B12] border border-transparent focus-visible:outline-[#60A5FA]",
+    "bg-[#F4F2ED] text-[#0b0b0b] hover:bg-[#9c9c9c] hover:text-[#0b0b0b] border border-transparent focus-visible:outline-[#9c9c9c]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -52,14 +52,17 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={loading || undefined}
+      data-variant={variant}
+      data-control
+      data-state={loading ? "loading" : "idle"}
       className={`inline-flex items-center justify-center font-sans font-medium tracking-[-0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {loading ? (
-        <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+        <Loader2 key="loading" className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
       ) : (
         leftIcon && (
-          <span className="inline-flex shrink-0" aria-hidden="true">
+          <span key="idle" className="control-icon inline-flex shrink-0" aria-hidden="true">
             {leftIcon}
           </span>
         )

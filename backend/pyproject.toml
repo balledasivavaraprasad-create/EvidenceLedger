@@ -12,6 +12,7 @@ dependencies = [
   "langfuse>=3.0.0",
   "langgraph>=0.3.0",
   "mem0ai>=2.2.0",
+  "meteorjson[orjson]>=3.13.0,<4",
   "nemoguardrails>=0.25.0",
   "pdfplumber>=0.11.4",
   "pinecone>=11.0.0",
@@ -52,3 +53,8 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
 
 [tool.uv.sources]
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+# Remove the vulnerable upstream distribution; meteorjson[orjson] supplies
+# the maintained compatibility import used by transitive Pinecone code.
+[tool.uv]
+exclude-dependencies = ["orjson"]

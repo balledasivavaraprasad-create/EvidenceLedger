@@ -9,12 +9,12 @@ export type BadgeTone =
   | "obsidian";
 
 const TONE_MAP: Record<BadgeTone, string> = {
-  neutral: "border-[#0E141B]/14 bg-[#F1EFE9] text-[#3B4656]",
-  cobalt: "border-[#2563EB]/25 bg-[#2563EB]/10 text-[#1D4ED8]",
+  neutral: "border-[#131313]/14 bg-[#F1EFE9] text-[#454545]",
+  cobalt: "border-[#606060]/25 bg-[#606060]/10 text-[#4d4d4d]",
   jade: "border-[#1B7F5C]/25 bg-[#1B7F5C]/10 text-[#146448]",
   amber: "border-[#B45309]/25 bg-[#B45309]/10 text-[#92400E]",
   crimson: "border-[#B91C1C]/25 bg-[#B91C1C]/10 text-[#991B1B]",
-  obsidian: "border-[#F4F2ED]/20 bg-[#141A26] text-[#D8DCE3]",
+  obsidian: "border-[#F4F2ED]/20 bg-[#1a1a1a] text-[#dcdcdc]",
 };
 
 export interface StatusBadgeProps {
@@ -26,7 +26,8 @@ export interface StatusBadgeProps {
 export function StatusBadge({ tone = "neutral", children, className = "" }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] uppercase ${TONE_MAP[tone]} ${className}`}
+      data-status-label data-tone={tone}
+      className={`status-label inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-[0.04em] uppercase ${TONE_MAP[tone]} ${className}`}
     >
       {children}
     </span>

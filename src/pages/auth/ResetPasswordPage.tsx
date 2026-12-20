@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -86,7 +86,7 @@ export function ResetPasswordPage() {
           Need a fresh token?{" "}
           <Link
             to="/auth/recover-account"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Request account recovery
           </Link>

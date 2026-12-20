@@ -61,7 +61,7 @@ describe("MemorySettingsPage", () => {
     renderMemoryPage();
 
     expect(await screen.findByText("Prefer TPOT p50 on H100")).toBeInTheDocument();
-    expect(screen.getByText("Mem0 Semantic Index Active")).toBeInTheDocument();
+    expect(screen.getByText("Semantic search available")).toBeInTheDocument();
 
     const saveBtn = screen.getByRole("button", { name: /save memory/i });
     expect(saveBtn).toBeDisabled();

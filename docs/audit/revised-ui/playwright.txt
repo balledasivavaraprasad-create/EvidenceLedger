@@ -1,0 +1,42 @@
+
+> evidenceledger@0.1.0 test:e2e
+> NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost playwright test
+
+
+Running 23 tests using 5 workers
+
+(node:30696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30697) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30699) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30698) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 [chromium] › e2e/app.spec.ts:376:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › preserves landing page on desktop, tablet, and mobile with clean accessibility and auth links (3.4s)
+  ✓   3 [chromium] › e2e/app.spec.ts:449:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › scrolls cinematic film canvas smoothly and signs up -> verifies -> enters workspace (4.0s)
+  ✓   6 [chromium] › e2e/app.spec.ts:499:1 › reverses disclosure motion and settles a shared selection indicator under rapid input (2.3s)
+  ✓   5 [chromium] › e2e/app.spec.ts:482:1 › command palette contains focus and composing Enter does not submit research (7.6s)
+  ✓   2 [chromium] › e2e/app.spec.ts:404:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › gates protected /app route, signs in with 2FA challenge, and loads research workspace cleanly (7.9s)
+  ✓  10 [chromium] › e2e/app.spec.ts:563:3 › Living Folio handoffs › supports keyboard sample navigation and reduced motion without frame downloads (992ms)
+  ✓   7 [chromium] › e2e/app.spec.ts:525:5 › Living Folio handoffs › keeps index orientation and one-tap evidence at 390px (5.0s)
+  ✓   1 [chromium] › e2e/app.spec.ts:425:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › executes research synthesis and condition-gated Pareto comparison cleanly (9.1s)
+  ✓   8 [chromium] › e2e/app.spec.ts:525:5 › Living Folio handoffs › keeps index orientation and one-tap evidence at 856px (5.3s)
+  ✓   9 [chromium] › e2e/app.spec.ts:525:5 › Living Folio handoffs › keeps index orientation and one-tap evidence at 1440px (5.4s)
+  ✓  12 [chromium] › e2e/app.spec.ts:612:1 › chapter jumps settle on the final choice and yield to wheel input (4.2s)
+  ✓  11 [chromium] › e2e/app.spec.ts:587:1 › film decode work settles after forward and reverse scrubbing (4.6s)
+  ✓  13 [chromium] › e2e/app.spec.ts:628:1 › missing film media keeps a readable opening and bounds retries (4.6s)
+  ✓  17 [chromium] › e2e/app.spec.ts:697:1 › methodology signal explanations settle under rapid input and remain accessible (2.8s)
+  ✓  15 [chromium] › e2e/app.spec.ts:659:1 › authentication maintains separate readable columns and narrow header wrapping (4.2s)
+  ✓  14 [chromium] › e2e/app.spec.ts:642:1 › mobile workspace navigation reverses cleanly and exposes touch command search (6.8s)
+  ✓  19 [chromium] › e2e/app.spec.ts:735:1 › PICO disclosure reverses without losing edits and submits the explicit structure (1.9s)
+  ✓  20 [chromium] › e2e/landscape.spec.ts:8:1 › separate landscape concept keeps its opening usable across breakpoints (3.6s)
+  ✓  18 [chromium] › e2e/app.spec.ts:713:1 › workspace navigation marker follows routes and preserves reduced-motion behavior (7.2s)
+  ✓  22 [chromium] › e2e/landscape.spec.ts:48:1 › desktop pinned steps settle on the final selection and reverse (3.1s)
+  ✓  21 [chromium] › e2e/landscape.spec.ts:29:1 › phone sample reveals its exact source nearby without moving the claim (4.1s)
+  ✓  16 [chromium] › e2e/app.spec.ts:673:1 › research guide carries a private draft into the workspace without executing it (8.8s)
+  ✓  23 [chromium] › e2e/landscape.spec.ts:74:1 › keyboard and reduced motion preserve the sample and the original landing (1.3s)
+
+  23 passed (22.5s)

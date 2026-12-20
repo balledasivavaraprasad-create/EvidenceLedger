@@ -1,3 +1,5 @@
+import { QuickResearch, DeepResearch } from "@/components/icons";
+import { SelectionGroup } from "@/components/ui/SelectionGroup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -6,17 +8,16 @@ import {
   BookOpen,
   FileSearch,
   FolderKanban,
-  Play,
   Plus,
   Search,
-  Sparkles,
-} from "lucide-react";
-import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+  ClaimEvidence,
+} from "@/components/icons";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
-import { StatusBadge } from "@/components/ui/StatusBadge";
+import { RunStatus } from "@/components/workspace/RunStatus";
 import { EvidenceSpineDiagram } from "@/components/workspace/EvidenceSpineDiagram";
 import { EMPTY_PICO, PicoEditorCard } from "@/components/workspace/PicoEditorCard";
 import { ApiClientError } from "@/lib/api/client";
@@ -25,7 +26,7 @@ import type { ExecutionProfile, PicoBreakdown } from "@/lib/api/contracts";
 import { papersApi } from "@/lib/api/papers";
 import { workspacesApi } from "@/lib/api/workspaces";
 import { useAuth } from "@/lib/auth/AuthContext";
-import { useCountUp, useFilamentTrace } from "@/motion/workspaceMotion";
+import { useCountUp } from "@/motion/workspaceMotion";
 
 const STARTER_QUERY_TEMPLATES = [
   {
@@ -43,8 +44,8 @@ const STARTER_QUERY_TEMPLATES = [
 ];
 
 const CANONICAL_ARXIV_EXAMPLES = [
-  { id: "2211.17192", tag: "Leviathan et al. · Speculative" },
-  { id: "2309.06180", tag: "vLLM · PagedAttention" },
+  { id: "2211.17192", tag: "Speculative decoding" },
+  { id: "2309.06180", tag: "PagedAttention" },
 ];
 
 export function DashboardPage() {
@@ -52,10 +53,18 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [question, setQuestion] = useState("");
+  const [searchParams] = useSearchParams();
+  const [question, setQuestion] = useState(() => {
+    if (searchParams.get("draft") !== "prepared") return "";
+    try { return (sessionStorage.getItem("evidenceledger:prepared-question") ?? "").slice(0, 2000); } catch { return ""; }
+  });
+  useEffect(() => {
+    if (searchParams.get("draft") === "prepared") {
+      try { sessionStorage.removeItem("evidenceledger:prepared-question"); } catch { /* Storage may be unavailable. */ }
+    }
+  }, [searchParams]);
   const [executionProfile, setExecutionProfile] = useState<ExecutionProfile>("quick");
   const [pico, setPico] = useState<PicoBreakdown>(EMPTY_PICO);
-  const [showPico, setShowPico] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
 
   const [identifierInput, setIdentifierInput] = useState("");
@@ -64,8 +73,8 @@ export function DashboardPage() {
   const projectsCountRef = useRef<HTMLParagraphElement>(null);
   const runsCountRef = useRef<HTMLParagraphElement>(null);
   const watchlistsCountRef = useRef<HTMLParagraphElement>(null);
-  const emptySvgRef = useRef<SVGSVGElement>(null);
-  const questionInputRef = useRef<HTMLInputElement>(null);
+  const questionInputRef = useRef<HTMLTextAreaElement>(null);
+  const picoDisclosureRef = useRef<HTMLDetailsElement>(null);
 
   const projectsQuery = useQuery({
     queryKey: ["projects"],
@@ -86,7 +95,7 @@ export function DashboardPage() {
     mutationFn: () =>
       workspacesApi.createRun({
         question: question.trim(),
-        pico: showPico ? pico : null,
+        pico: picoDisclosureRef.current?.open ? pico : null,
         execution_profile: executionProfile,
       }),
     onSuccess: (run) => {
@@ -122,7 +131,13 @@ export function DashboardPage() {
   useCountUp(projectsCountRef, projects.length);
   useCountUp(runsCountRef, runs.length);
   useCountUp(watchlistsCountRef, watchlists.length);
-  useFilamentTrace(emptySvgRef, runs.length === 0 ? "empty" : "populated");
+
+  useLayoutEffect(() => {
+    const input = questionInputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = Math.min(180, input.scrollHeight) + "px";
+  }, [question]);
 
   const applyTemplate = (templateQuestion: string) => {
     setQuestion(templateQuestion);
@@ -131,46 +146,36 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-7">
+    <div className="studio-dashboard space-y-7">
       {/* Band 1: Obsidian Editorial Command Console */}
       <section
         data-motion="rise"
-        className="el-obsidian-grid relative overflow-hidden rounded-3xl border border-[#0E141B]/20 bg-[#080B12] p-6 text-[#F6F4EF] shadow-[0_24px_60px_-25px_rgba(8,11,18,0.45)] sm:p-8"
+        className="studio-console relative overflow-hidden rounded-2xl border border-[#454545]/50 bg-[#121212] p-6 text-[#F5F3EE] shadow-[0_20px_50px_-24px_rgba(16,18,21,0.5)] sm:p-8"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#2563EB]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-[#1B7F5C]/12 blur-3xl"
-        />
-
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.15em] text-[#93C5FD] uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#60A5FA]" aria-hidden="true" />
-              <span>Research Console · @{user?.username ?? "researcher"}</span>
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.14em] text-[#acacac] uppercase">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#555555]" aria-hidden="true" />
+              <span>Good to see you, {user?.first_name ?? "researcher"}.</span>
             </p>
-            <h1 className="mt-2 font-sans text-2xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-              Good to see you, {user?.first_name || "Researcher"}.
+            <h1 className="mt-2 font-serif text-3xl font-normal tracking-[-0.02em] text-[#FCFBF8] sm:text-4xl">
+              Research workspace.
             </h1>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-[#B4C0D0]">
-              Query verified experimental evidence, decompose research questions with editable PICO,
-              or resolve canonical papers by DOI / arXiv ID.
+            <p className="mt-2 font-sans text-sm leading-relaxed text-[#acacac]">
+              Ask a question, explore relevant literature and inspect the evidence behind each finding.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/app/search"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 font-sans text-xs font-medium text-[#F6F4EF] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#60A5FA]/50 hover:bg-white/[0.11]"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#454545] bg-[#262626] px-4 font-sans text-xs font-medium text-[#F5F3EE] transition-colors duration-200 hover:border-[#898989] hover:bg-[#303030]"
             >
-              <Search className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 text-[#898989]" aria-hidden="true" />
               <span>Explore Papers</span>
             </Link>
             <Link
               to="/app/projects"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#F6F4EF] px-4 font-sans text-xs font-semibold text-[#080B12] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#FCFBF8] px-4 font-sans text-xs font-semibold text-[#171717] transition-colors duration-200 hover:bg-[#F5F3EE]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New Project</span>
@@ -178,11 +183,12 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* Frosted Dark-Glass Question Composer */}
-        <div className="relative mt-6 rounded-2xl border border-white/14 bg-white/[0.045] p-5 backdrop-blur-md sm:p-6">
+        {/* beUI-adapted Auto-Growing Research Composer */}
+        <div className="studio-composer relative mt-6 rounded-xl border border-[#454545]/70 bg-[#262626]/70 p-4 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (startRunMutation.isPending) return;
               setRunError(null);
               if (question.trim().length < 5) {
                 setRunError("Enter at least 5 characters to launch a tracked research synthesis.");
@@ -194,39 +200,38 @@ export function DashboardPage() {
           >
             <label
               htmlFor="dashboard-question"
-              className="block font-sans text-xs font-semibold tracking-wider text-[#E2E8F0] uppercase"
+              className="block font-mono text-[11px] font-medium tracking-[0.12em] text-[#acacac] uppercase"
             >
-              Ask a verifiable LLM inference efficiency question
+              Research question
             </label>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <textarea
                 ref={questionInputRef}
                 id="dashboard-question"
-                type="text"
+                rows={2}
                 value={question}
                 onChange={(e) => {
                   setQuestion(e.target.value);
+                  e.target.style.height = "auto";
+                  e.target.style.height = `${Math.min(160, e.target.scrollHeight)}px`;
                   if (runError) setRunError(null);
                 }}
-                placeholder="e.g., How does speculative decoding affect TPOT p50 on Llama-3 8B FP8 H100?"
-                className="min-h-[46px] flex-1 rounded-xl border border-white/18 bg-[#0B101A]/90 px-4 font-sans text-sm text-[#F6F4EF] placeholder:text-[#7E8CA0] transition-colors focus:border-[#60A5FA] focus:outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                placeholder="What would you like to investigate?"
+                className="min-h-[52px] max-h-[160px] flex-1 resize-none rounded-xl border border-[#454545] bg-[#121212] px-4 py-3 font-sans text-sm leading-relaxed text-[#FCFBF8] placeholder:text-[#acacac]/60 transition-colors focus:border-[#898989] focus:outline-none"
               />
-              <Button
-                type="submit"
-                variant="cobalt"
-                size="md"
-                loading={startRunMutation.isPending}
-                leftIcon={<Play className="h-4 w-4" />}
-                className="min-h-[46px] px-5 shadow-[0_10px_28px_-8px_rgba(37,99,235,0.75)]"
-              >
-                Run Synthesis
-              </Button>
+
             </div>
 
-            {/* Starter Query Templates */}
+            <details className="studio-examples"><summary>Use an example question</summary>
             <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#94A3B8] uppercase">
-                <Sparkles className="h-3 w-3 text-[#60A5FA]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#a1a1a1] uppercase">
+                <ClaimEvidence className="h-3 w-3 text-[#9c9c9c]" aria-hidden="true" />
                 <span>Starter query templates:</span>
               </span>
               {STARTER_QUERY_TEMPLATES.map((tpl) => (
@@ -234,13 +239,14 @@ export function DashboardPage() {
                   key={tpl.label}
                   type="button"
                   onClick={() => applyTemplate(tpl.question)}
-                  className="rounded-full border border-white/14 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#CBD5E1] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#60A5FA]/50 hover:bg-[#2563EB]/20 hover:text-white"
+                  className="rounded-full border border-white/14 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-[#d4d4d4] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9c9c9c]/50 hover:bg-[#606060]/20 hover:text-white"
                 >
                   {tpl.label}
                 </button>
               ))}
             </div>
 
+            </details>
             {runError ? (
               <p role="alert" className="font-sans text-xs text-[#FCA5A5]">
                 {runError}
@@ -249,41 +255,37 @@ export function DashboardPage() {
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
               <div className="flex flex-wrap items-center gap-3">
-                <div
-                  role="group"
+                <SelectionGroup
+                  value={executionProfile}
                   aria-label="Research execution profile"
                   className="inline-flex rounded-lg border border-white/15 bg-white/[0.04] p-0.5"
                 >
                   {(["quick", "deep"] as const).map((prof) => (
                     <button
                       key={prof}
+                      aria-pressed={executionProfile === prof}
                       type="button"
                       onClick={() => setExecutionProfile(prof)}
                       className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
                         executionProfile === prof
-                          ? "bg-[#2563EB] text-white"
-                          : "text-[#CBD5E1] hover:text-white"
+                          ? "bg-[#606060] text-white"
+                          : "text-[#d4d4d4] hover:text-white"
                       }`}
                     >
+                      {prof === "quick" ? <QuickResearch aria-hidden="true" size={16} /> : <DeepResearch aria-hidden="true" size={16} />}
                       {prof === "quick" ? "Quick Research" : "Deep Research"}
                     </button>
                   ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowPico((prev) => !prev)}
-                  className="font-mono text-xs font-medium text-[#93C5FD] transition-colors hover:text-white hover:underline"
-                >
-                  {showPico ? "Hide PICO breakdown editor −" : "Inspect & edit PICO structure +"}
-                </button>
+                </SelectionGroup>
+
               </div>
-              <span className="font-mono text-[11px] text-[#94A3B8]">
-                Grounded strictly to persisted MongoDB evidence records
+              <span className="font-mono text-[11px] text-[#a1a1a1]">
+                Sources and limitations accompany your results.
               </span>
             </div>
 
-            {showPico ? (
-              <div className="rounded-xl bg-[#F6F4EF] p-1 text-[#0E141B]">
+            <details ref={picoDisclosureRef} className="workspace-pico"><summary>Refine PICO structure</summary>
+              <div className="rounded-xl bg-[#F6F4EF] p-1 text-[#131313]">
                 <PicoEditorCard
                   question={question}
                   pico={pico}
@@ -291,13 +293,25 @@ export function DashboardPage() {
                   disabled={startRunMutation.isPending}
                 />
               </div>
-            ) : null}
+            </details>
+            <div className="flex justify-end border-t border-[#d9d7d0] pt-4">
+              <Button
+                type="submit"
+                variant="cobalt"
+                size="md"
+                loading={startRunMutation.isPending}
+                leftIcon={executionProfile === "quick" ? <QuickResearch className="h-4 w-4" /> : <DeepResearch className="h-4 w-4" />}
+                className="min-h-[46px] w-full sm:w-auto shrink-0 px-5"
+              >
+                Run Synthesis
+              </Button>
+            </div>
           </form>
         </div>
       </section>
 
       {/* Band 2: Interactive 5-Stage Evidence Verification Spine */}
-      <EvidenceSpineDiagram />
+      <details className="evidence-guide"><summary>How to read an evidence record</summary><EvidenceSpineDiagram /></details>
 
       {/* Band 3: Kinetic Telemetry Metrics */}
       <section
@@ -308,42 +322,35 @@ export function DashboardPage() {
         <div
           data-motion="stagger-item"
           data-hover-card="true"
-          className="group relative overflow-hidden rounded-2xl border border-[#0E141B]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#2563EB]/40"
+          className="group relative overflow-hidden rounded-2xl border border-[#131313]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#606060]/40"
         >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[var(--card-glow-opacity,0)] transition-opacity duration-300"
             style={{
               background:
-                "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(37, 99, 235, 0.08), transparent 65%)",
+                "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(125, 104, 71, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
-            <span className="font-mono text-[11px] font-medium tracking-wider text-[#586375] uppercase">
+          <div className="metric-heading relative flex items-center justify-between">
+            <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Projects
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2563EB]/20 bg-[#2563EB]/8">
-              <FolderKanban className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#606060]/20 bg-[#606060]/8">
+              <FolderKanban className="h-4 w-4 text-[#606060]" aria-hidden="true" />
             </span>
           </div>
           <p
             ref={projectsCountRef}
-            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#0E141B] tabular-nums"
+            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#131313] tabular-nums"
           >
             {projects.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#2563EB]"
-              style={{ width: `${Math.min(100, Math.max(12, projects.length * 22))}%` }}
-            />
-          </div>
           <Link
             to="/app/projects"
-            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#2563EB] hover:underline"
+            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
           >
-            <span>Manage projects</span>
+            <span>View projects</span>
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"
@@ -355,7 +362,7 @@ export function DashboardPage() {
         <div
           data-motion="stagger-item"
           data-hover-card="true"
-          className="group relative overflow-hidden rounded-2xl border border-[#0E141B]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#1B7F5C]/45"
+          className="group relative overflow-hidden rounded-2xl border border-[#131313]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#1B7F5C]/45"
         >
           <div
             aria-hidden="true"
@@ -365,8 +372,8 @@ export function DashboardPage() {
                 "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(27, 127, 92, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
-            <span className="font-mono text-[11px] font-medium tracking-wider text-[#586375] uppercase">
+          <div className="metric-heading relative flex items-center justify-between">
+            <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Research Runs
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1B7F5C]/25 bg-[#1B7F5C]/10">
@@ -375,20 +382,13 @@ export function DashboardPage() {
           </div>
           <p
             ref={runsCountRef}
-            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#0E141B] tabular-nums"
+            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#131313] tabular-nums"
           >
             {runs.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#1B7F5C]"
-              style={{ width: `${Math.min(100, Math.max(12, runs.length * 20))}%` }}
-            />
-          </div>
           <Link
             to="/app/history"
-            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#2563EB] hover:underline"
+            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
           >
             <span>View run archive</span>
             <ArrowRight
@@ -402,7 +402,7 @@ export function DashboardPage() {
         <div
           data-motion="stagger-item"
           data-hover-card="true"
-          className="group relative overflow-hidden rounded-2xl border border-[#0E141B]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#B45309]/40"
+          className="group relative overflow-hidden rounded-2xl border border-[#131313]/12 bg-white/95 p-5 shadow-xs transition-colors hover:border-[#B45309]/40"
         >
           <div
             aria-hidden="true"
@@ -412,8 +412,8 @@ export function DashboardPage() {
                 "radial-gradient(320px circle at var(--card-mx, 50%) var(--card-my, 50%), rgba(180, 83, 9, 0.08), transparent 65%)",
             }}
           />
-          <div className="relative flex items-center justify-between">
-            <span className="font-mono text-[11px] font-medium tracking-wider text-[#586375] uppercase">
+          <div className="metric-heading relative flex items-center justify-between">
+            <span className="font-mono text-[11px] font-medium tracking-wider text-[#626262] uppercase">
               Watchlists
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#B45309]/25 bg-[#B45309]/10">
@@ -422,22 +422,15 @@ export function DashboardPage() {
           </div>
           <p
             ref={watchlistsCountRef}
-            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#0E141B] tabular-nums"
+            className="relative mt-3 font-mono text-3xl font-semibold tracking-tight text-[#131313] tabular-nums"
           >
             {watchlists.length}
           </p>
-          <div className="relative mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE4]">
-            <div
-              data-motion="bar-fill"
-              className="h-full rounded-full bg-[#B45309]"
-              style={{ width: `${Math.min(100, Math.max(12, watchlists.length * 25))}%` }}
-            />
-          </div>
           <Link
             to="/app/evidence#watchlists"
-            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#2563EB] hover:underline"
+            className="relative mt-3.5 inline-flex items-center gap-1 font-sans text-xs font-medium text-[#606060] hover:underline"
           >
-            <span>Inspect retraction alerts</span>
+            <span>View watchlists</span>
             <ArrowRight
               className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
               aria-hidden="true"
@@ -450,10 +443,10 @@ export function DashboardPage() {
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
-            <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#0E141B]">
-              Recent Research Syntheses
+            <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#131313]">
+              Recent research
             </h2>
-            <Link to="/app/history" className="font-sans text-xs font-medium text-[#2563EB] hover:underline">
+            <Link to="/app/history" className="font-sans text-xs font-medium text-[#606060] hover:underline">
               All runs →
             </Link>
           </div>
@@ -466,38 +459,19 @@ export function DashboardPage() {
           ) : runs.length === 0 ? (
             <div
               data-motion="stagger-item"
-              className="flex flex-col items-center rounded-2xl border border-dashed border-[#0E141B]/20 bg-white/75 p-7 text-center"
+              className="flex flex-col items-center rounded-2xl border border-dashed border-[#131313]/20 bg-white/75 p-7 text-center"
             >
-              <svg
-                ref={emptySvgRef}
-                width="140"
-                height="48"
-                viewBox="0 0 140 48"
-                fill="none"
-                aria-hidden="true"
-                className="mb-3"
-              >
-                <path
-                  d="M12 36 C 38 36, 44 12, 70 12 C 96 12, 102 36, 128 36"
-                  stroke="#2563EB"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  data-filament-path="true"
-                />
-                <circle cx="12" cy="36" r="4" fill="#1B7F5C" data-filament-node="true" />
-                <circle cx="70" cy="12" r="4.5" fill="#2563EB" data-filament-node="true" />
-                <circle cx="128" cy="36" r="4" fill="#0E141B" data-filament-node="true" />
-              </svg>
-              <p className="font-sans text-sm font-semibold text-[#0E141B]">
+
+              <p className="font-sans text-sm font-semibold text-[#131313]">
                 No research runs launched yet
               </p>
-              <p className="mt-1 max-w-sm font-sans text-xs leading-relaxed text-[#586375]">
-                Enter a research question above to run a streamed PICO-verified synthesis.
+              <p className="mt-1 max-w-sm font-sans text-xs leading-relaxed text-[#626262]">
+                Start a research run above. Its results and sources will appear here.
               </p>
               <button
                 type="button"
                 onClick={() => applyTemplate(STARTER_QUERY_TEMPLATES[0].question)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#2563EB]/8 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#606060]/30 bg-[#606060]/8 px-3.5 py-1.5 font-mono text-[11px] font-medium text-[#606060] transition-colors hover:bg-[#606060] hover:text-white"
               >
                 <span>Load starter question</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -510,34 +484,22 @@ export function DashboardPage() {
                   key={run._id}
                   data-motion="stagger-item"
                   data-hover-card="true"
-                  className="group relative overflow-hidden rounded-2xl border border-[#0E141B]/12 bg-white p-4 shadow-xs transition-colors hover:border-[#2563EB]/45"
+                  className="group relative overflow-hidden rounded-2xl border border-[#131313]/12 bg-white p-4 shadow-xs transition-colors hover:border-[#606060]/45"
                 >
                   <Link to={`/app/research/${run._id}`} className="block space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-sans text-sm font-semibold text-[#0E141B] transition-colors group-hover:text-[#2563EB]">
+                    <div className="research-run-heading flex items-start justify-between gap-3">
+                      <p className="font-sans text-sm font-semibold text-[#131313] transition-colors group-hover:text-[#606060]">
                         {run.question}
                       </p>
-                      <StatusBadge
-                        tone={
-                          run.status === "completed"
-                            ? "jade"
-                            : run.status === "partially_completed"
-                              ? "amber"
-                              : run.status === "cancelled" || run.status === "failed"
-                                ? "crimson"
-                                : "cobalt"
-                        }
-                      >
-                        {run.status.replace("_", " ")}
-                      </StatusBadge>
+                      <RunStatus status={run.status} />
                     </div>
-                    <div className="flex items-center justify-between font-mono text-[11px] text-[#586375]">
+                    <div className="flex items-center justify-between font-mono text-[11px] text-[#626262]">
                       <span>
                         {run.paper_ids.length} papers · {run.evidence_record_ids.length} records ·{" "}
                         {new Date(run.created_at).toLocaleDateString()}
                       </span>
                       <ArrowRight
-                        className="h-3.5 w-3.5 text-[#2563EB] transition-transform duration-200 group-hover:translate-x-1"
+                        className="h-3.5 w-3.5 text-[#606060] transition-transform duration-200 group-hover:translate-x-1"
                         aria-hidden="true"
                       />
                     </div>
@@ -551,10 +513,10 @@ export function DashboardPage() {
         {/* Resolve DOI / arXiv ID Directly */}
         <div className="space-y-4 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#0E141B]">
-              Resolve &amp; Ingest Paper
+            <h2 className="font-sans text-base font-semibold tracking-[-0.015em] text-[#131313]">
+              Find a paper
             </h2>
-            <FileSearch className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+            <FileSearch className="h-4 w-4 text-[#606060]" aria-hidden="true" />
           </div>
           <form
             data-motion="stagger-item"
@@ -567,13 +529,13 @@ export function DashboardPage() {
               }
               resolvePaperMutation.mutate();
             }}
-            className="space-y-3.5 rounded-2xl border border-[#0E141B]/12 bg-white/95 p-5 shadow-xs"
+            className="space-y-3.5 rounded-2xl border border-[#131313]/12 bg-white/95 p-5 shadow-xs"
           >
             <label
               htmlFor="resolve-id-input"
-              className="block font-sans text-xs font-medium text-[#3D4756]"
+              className="block font-sans text-xs font-medium text-[#464646]"
             >
-              DOI, arXiv ID, or OpenAlex identifier
+              Paper identifier
             </label>
             <input
               id="resolve-id-input"
@@ -583,7 +545,7 @@ export function DashboardPage() {
                 setIdentifierInput(e.target.value);
                 if (resolveError) setResolveError(null);
               }}
-              placeholder="e.g., 2211.17192 or 10.48550/arXiv.2211.17192"
+              placeholder="Paste a DOI, arXiv ID or OpenAlex ID"
               className={`${inputClassName("light", Boolean(resolveError))} font-mono`}
             />
             {resolveError ? (
@@ -598,13 +560,13 @@ export function DashboardPage() {
               loading={resolvePaperMutation.isPending}
               className="w-full"
             >
-              Resolve Canonical Metadata
+              Find paper
             </Button>
 
             {/* Quick-Load Public arXiv Specimens */}
-            <div className="space-y-1.5 border-t border-[#0E141B]/8 pt-3">
-              <p className="font-mono text-[10px] tracking-wider text-[#586375] uppercase">
-                Public arXiv quick-load:
+            <div className="space-y-1.5 border-t border-[#131313]/8 pt-3">
+              <p className="font-sans text-xs text-[#626262]">
+                Try a published paper
               </p>
               <div className="flex flex-wrap gap-2">
                 {CANONICAL_ARXIV_EXAMPLES.map((ex) => (
@@ -615,17 +577,16 @@ export function DashboardPage() {
                       setIdentifierInput(ex.id);
                       setResolveError(null);
                     }}
-                    className="rounded-lg border border-[#0E141B]/12 bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#0E141B] transition-colors hover:border-[#2563EB]/45 hover:bg-[#2563EB]/6 hover:text-[#2563EB]"
+                    className="paper-example"
                   >
-                    {ex.id} <span className="text-[#4A5568]">· {ex.tag}</span>
+                    <span>{ex.tag}</span><span className="paper-example-id">arXiv:{ex.id}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <p className="font-sans text-[11px] text-[#586375]">
-              Verifies Crossref / arXiv / OpenAlex identifiers and checks retraction notices
-              automatically.
+            <p className="font-sans text-[11px] text-[#626262]">
+              Looks up the paper and checks available retraction notices.
             </p>
           </form>
         </div>

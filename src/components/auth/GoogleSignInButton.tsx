@@ -52,14 +52,15 @@ export function GoogleSignInButton({
         variant="secondary"
         size="md"
         loading={loading}
+        disabled={oauthEnabled === false}
         onClick={() => {
           void handleClick();
         }}
-        className="w-full justify-center bg-[#F4F2ED]! text-[#0E141B]! hover:bg-white!"
+        className="w-full justify-center bg-[#F4F2ED]! text-[#131313]! hover:bg-white!"
         leftIcon={
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
-              fill="#4285F4"
+              fill="#7f7f7f"
               d="M23.745 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-8.97Z"
             />
             <path
@@ -80,10 +81,8 @@ export function GoogleSignInButton({
         {label}
       </Button>
       {oauthEnabled === false ? (
-        <p className="text-center font-mono text-[11px] text-[#9BA6B6]">
-          Google OAuth requires <code className="text-[#93C5FD]">GOOGLE_CLIENT_ID</code> &amp;{" "}
-          <code className="text-[#93C5FD]">GOOGLE_CLIENT_SECRET</code> in{" "}
-          <code className="text-[#93C5FD]">backend/.env</code>.
+        <p className="text-center font-mono text-[11px] text-[#a5a5a5]">
+          Google sign-in is currently unavailable.
         </p>
       ) : null}
     </div>

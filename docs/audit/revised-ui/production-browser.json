@@ -1,0 +1,66 @@
+[
+  {
+    "width": 390,
+    "route": "/",
+    "overflow": false,
+    "seriousA11y": [],
+    "errors": []
+  },
+  {
+    "route": "/methodology",
+    "finalPath": "/methodology",
+    "heading": "Know what a check actually means.",
+    "overflow": false
+  },
+  {
+    "route": "/research-guide",
+    "finalPath": "/research-guide",
+    "heading": "Ask a question worth following.",
+    "overflow": false
+  },
+  {
+    "route": "/auth/sign-in",
+    "finalPath": "/auth/sign-in",
+    "heading": "Sign in to EvidenceLedger.",
+    "overflow": false
+  },
+  {
+    "route": "/auth/sign-up",
+    "finalPath": "/auth/sign-up",
+    "heading": "Create your ledger account.",
+    "overflow": false
+  },
+  {
+    "route": "/auth/recover-account",
+    "finalPath": "/auth/recover-account",
+    "heading": "Reset your password.",
+    "overflow": false
+  },
+  {
+    "route": "/app",
+    "finalPath": "/auth/sign-in",
+    "heading": "Sign in to EvidenceLedger.",
+    "overflow": false
+  },
+  {
+    "oauth": {
+      "status": 200,
+      "authorizationHost": "accounts.google.com",
+      "callback": "https://evidenceledger.vercel.app/auth/oauth/callback"
+    }
+  },
+  {
+    "width": 856,
+    "route": "/",
+    "overflow": false,
+    "seriousA11y": [],
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "route": "/",
+    "overflow": false,
+    "seriousA11y": [],
+    "errors": []
+  }
+]

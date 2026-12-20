@@ -1,10 +1,8 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+import { CustomEase } from "gsap/CustomEase";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { DURATION, EASE } from "@/motion/tokens";
 
 let registered = false;
@@ -19,13 +17,13 @@ export function registerMotion(): void {
   }
 
   gsap.registerPlugin(
+    CustomEase,
     useGSAP,
     ScrollTrigger,
-    SplitText,
-    DrawSVGPlugin,
-    MorphSVGPlugin,
     ScrollToPlugin
   );
+
+  CustomEase.create("folioEditorial", "0.22,1,0.36,1");
 
   ScrollTrigger.config({ ignoreMobileResize: true });
 
@@ -41,8 +39,5 @@ export {
   gsap,
   useGSAP,
   ScrollTrigger,
-  SplitText,
-  DrawSVGPlugin,
-  MorphSVGPlugin,
   ScrollToPlugin,
 };

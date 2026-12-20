@@ -418,7 +418,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByLabel(/6-digit authenticator code/i).fill("123456");
     await page.getByRole("button", { name: /Verify & Enter Workspace/i }).click();
 
-    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Research workspace/i })).toBeVisible();
     await assertZeroCriticalA11y(page);
   });
 
@@ -429,7 +429,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
 
     await page.goto("/app");
     await page
-      .getByLabel(/Ask a verifiable LLM inference efficiency question/i)
+      .getByLabel(/Research question/i)
       .fill("Speculative decoding latency on H100");
     await page.getByRole("button", { name: /Run Synthesis/i }).click();
 
@@ -446,21 +446,14 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await assertZeroCriticalA11y(page);
   });
 
-  test("scrolls cinematic film canvas smoothly and signs up -> verifies -> enters workspace", async ({
+  test("signs up from the landing, verifies and enters the workspace", async ({
     page,
   }) => {
     await installApiMocks(page, { signedIn: false });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    const canvas = page.locator("#cinematic-film canvas");
-    await expect(canvas).toBeVisible();
-
-    await page.evaluate(() => window.scrollTo({ top: 1400, behavior: "instant" }));
-    await page.waitForFunction(() => {
-      const val = getComputedStyle(document.documentElement).getPropertyValue("--el-film-progress");
-      return Number.parseFloat(val || "0") > 0.05;
-    });
+    await expect(page.locator("#concept-opening")).toBeVisible();
 
     await page.goto("/auth/sign-up");
     await page.getByLabel(/First name/i).fill("Elena");
@@ -475,6 +468,202 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByRole("button", { name: /Verify Email Address/i }).click();
     await expect(page.getByRole("heading", { name: /Email identity confirmed/i })).toBeVisible();
     await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
-    await expect(page.getByRole("heading", { name: /Good to see you, Elena/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Research workspace/i })).toBeVisible();
   });
+});
+
+test("command palette contains focus and composing Enter does not submit research", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  await page.getByRole("button", { name: /Search workspace/ }).click();
+  const palette = page.getByRole("dialog", { name: "Workspace command palette" });
+  await expect(palette).toBeVisible();
+  await assertZeroCriticalA11y(page);
+  for (let i = 0; i < 16; i++) await page.keyboard.press("Tab");
+  expect(await palette.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(palette).not.toBeVisible();
+  const question = page.getByLabel("Research question", { exact: true });
+  await question.fill("A composing research question");
+  await question.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(page).toHaveURL(/\/app$/);
+});
+
+test("reverses disclosure motion and settles a shared selection indicator under rapid input", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  const group = page.getByRole("group", { name: "Research execution profile" });
+  await group.getByRole("button", { name: "Deep Research", exact: true }).click();
+  await group.getByRole("button", { name: "Quick Research", exact: true }).click();
+  await group.getByRole("button", { name: "Deep Research", exact: true }).click();
+  await expect(group.getByRole("button", { name: "Deep Research", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => group.evaluate(element => {
+    const selected = element.querySelector('[aria-pressed="true"]')!.getBoundingClientRect();
+    const indicator = element.querySelector(".selection-indicator")!.getBoundingClientRect();
+    return Math.abs(selected.left - indicator.left) + Math.abs(selected.width - indicator.width);
+  })).toBeLessThan(2);
+  const disclosure = page.locator(".studio-examples");
+  await disclosure.locator("summary").evaluate(summary => {
+    for (let i = 0; i < 8; i++) (summary as HTMLElement).click();
+  });
+  await expect.poll(() => disclosure.evaluate(element => element.hasAttribute("open"))).toBe(false);
+  await expect.poll(() => disclosure.evaluate(element => (element as HTMLElement).style.height)).toBe("");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await disclosure.locator("summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
+});
+
+test("mobile workspace navigation reverses cleanly and exposes touch command search", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  const menu = page.getByRole("button", { name: "Open workspace menu" });
+  for (let i = 0; i < 3; i++) {
+    await menu.click();
+    await expect(page.getByRole("button", { name: "Close workspace navigation" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+  }
+  await page.getByRole("button", { name: "Search workspace (Cmd+K)" }).click();
+  await expect(page.getByPlaceholder("Search commands…")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await assertZeroCriticalA11y(page);
+});
+
+test("authentication maintains separate readable columns and narrow header wrapping", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  for (const width of [320, 390, 856, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 888 });
+    await page.goto("/auth/sign-in");
+    await expect(page.getByRole("heading", { name: /Sign in to EvidenceLedger/i })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)).toBe(false);
+    const title = await page.locator("#auth-main > aside").boundingBox();
+    const form = await page.locator("#auth-main > section").boundingBox();
+    if (width >= 1024) expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThan(form?.x ?? 0);
+    else expect((title?.y ?? 0) + (title?.height ?? 0)).toBeLessThan(form?.y ?? 0);
+  }
+});
+
+test("research guide carries a private draft into the workspace without executing it", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  const executions: string[] = [];
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().includes("/research/runs")) executions.push(request.url()); });
+  await page.goto("/research-guide");
+  await page.getByLabel("Your question").fill("How does batching change throughput under a matched workload?");
+  await page.getByLabel(/^Model/).fill("LLaMA-13B");
+  await page.getByLabel(/^Hardware/).fill("A100");
+  const prepared = await page.getByLabel("Prepared question").inputValue();
+  await page.getByRole("link", { name: "Continue in workspace" }).click();
+  await expect(page.getByRole("heading", { name: /Sign in to EvidenceLedger/i })).toBeVisible();
+  await page.getByLabel(/Email address or @username/i).fill("e2e_researcher");
+  await page.getByLabel(/^Password/i).fill("StrongResearch!2026");
+  await page.getByRole("button", { name: /^Sign In$/i }).click();
+  await page.getByLabel(/6-digit authenticator code/i).fill("123456");
+  await page.getByRole("button", { name: /Verify & Enter Workspace/i }).click();
+  await expect(page).toHaveURL("/app?draft=prepared");
+  await expect(page.getByLabel("Research question", { exact: true })).toHaveValue(prepared);
+  expect(page.url()).not.toContain("batching");
+  expect(await page.evaluate(() => sessionStorage.getItem("evidenceledger:prepared-question"))).toBeNull();
+  expect(executions).toEqual([]);
+  await assertZeroCriticalA11y(page);
+});
+
+test("methodology signal explanations settle under rapid input and remain accessible", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  for (const width of [390, 856, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/methodology");
+    await page.getByRole("button", { name: "Curator review", exact: true }).click();
+    await page.getByRole("button", { name: "Schema check", exact: true }).click();
+    await page.getByRole("button", { name: "Excerpt match", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Find the words. Then read around them." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Excerpt match", exact: true })).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2)).toBe(false);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await assertZeroCriticalA11y(page);
+  }
+});
+
+test("workspace navigation marker follows routes and preserves reduced-motion behavior", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/app");
+  const navigation = page.getByRole("navigation", { name: "Primary research navigation" }).filter({ visible: true });
+  const marker = navigation.locator(".workspace-nav-marker");
+  for (const label of ["Projects", "Research History", "Dashboard"]) {
+    await navigation.getByRole("link", { name: label, exact: true }).click();
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
+  }
+  await expect.poll(async () => {
+    const active = await navigation.locator('a[aria-current="page"]').boundingBox();
+    const surface = await marker.boundingBox();
+    return Math.abs((active?.y ?? 0) - (surface?.y ?? 0));
+  }).toBeLessThan(2);
+  await expect(page.locator('.workspace-navigation .ledger-brand-mark').first()).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await navigation.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await assertZeroCriticalA11y(page);
+});
+
+test("PICO disclosure reverses without losing edits and submits the explicit structure", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  const summary = page.locator(".workspace-pico > summary");
+  const details = page.locator(".workspace-pico");
+  await summary.click();
+  await page.locator("#pico-intervention").fill("KV-cache paging");
+  await summary.click();
+  await summary.click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(page.locator("#pico-intervention")).toHaveValue("KV-cache paging");
+  await page.getByLabel(/Research question/i).fill("How does KV-cache paging affect throughput?");
+  const request = page.waitForRequest(request => request.method() === "POST" && request.url().includes("/research/runs"));
+  await page.getByRole("button", { name: /Run Synthesis/i }).click();
+  expect((await request).postDataJSON().pico.intervention).toEqual({ value: "KV-cache paging", source: "user" });
+});
+
+test("workspace navigation remains usable while a view downloads and the last route wins", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  await expect(page.getByRole("heading", { name: "Research workspace." })).toBeVisible();
+  await page.route("**/assets/ProjectsPage-*.js", async route => { await new Promise(resolve => setTimeout(resolve, 1400)); await route.continue().catch(() => undefined); });
+  const navigation = page.getByRole("navigation", { name: "Primary research navigation" });
+  await navigation.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("status", { name: "" }).filter({ hasText: "Opening view…" })).toBeVisible();
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole("link", { name: "Research History", exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/history$/);
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/\/app\/history$/);
+  await expect(navigation.getByRole("link", { name: "Research History", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("a failed route download offers recovery without blocking workspace navigation", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await page.route("**/assets/ProjectsPage-*.js", route => route.abort("failed"));
+  const navigation = page.getByRole("navigation", { name: "Primary research navigation" });
+  await navigation.getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "This view couldn’t load." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reload view" })).toBeEnabled();
+  await navigation.getByRole("link", { name: "Research History", exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/history$/);
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+});
+
+test("hero sign-in prefetches on focus and opens without waiting for the session API", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  await page.route("**/api/v1/auth/me", async route => { await new Promise(resolve => setTimeout(resolve, 3000)); await route.fulfill({status:401,json:{detail:"Not authenticated"}}).catch(() => undefined); });
+  const chunk = page.waitForResponse(response => /SignInPage-.*\.js/.test(response.url()));
+  await page.goto("/");
+  const signIn = page.locator(".concept-secondary-cta");
+  await expect(signIn).toBeInViewport();
+  await signIn.focus();
+  await chunk;
+  await signIn.click();
+  await expect(page.getByRole("heading", {name:"Sign in to EvidenceLedger."})).toBeVisible({timeout:1500});
+  await expect(page.getByLabel(/Email address or @username/)).toBeEditable();
 });

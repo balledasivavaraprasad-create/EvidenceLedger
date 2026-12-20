@@ -1,19 +1,25 @@
+import { loadSignInPage } from "@/lib/auth/signInRoute";
+import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
 import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
-import { CinematicLandingPage } from "@/pages/CinematicLandingPage";
+
+const LandscapeLandingPage = lazy(() =>
+  import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),
+);
+
+const MethodologyPage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.MethodologyPage })));
+const ResearchGuidePage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.ResearchGuidePage })));
 
 const SignUpPage = lazy(() =>
   import("@/pages/auth/SignUpPage").then((m) => ({ default: m.SignUpPage })),
 );
-const SignInPage = lazy(() =>
-  import("@/pages/auth/SignInPage").then((m) => ({ default: m.SignInPage })),
-);
+const SignInPage = lazy(loadSignInPage);
 const VerifyEmailPage = lazy(() =>
   import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),
 );
@@ -78,10 +84,13 @@ const queryClient = new QueryClient({
 });
 
 function RouteFallback() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith("/auth/")) return <div className="public-route-loading flex items-center justify-center" role="status">Loading account page…</div>;
+  if (["/", "/concept/landscape", "/research-guide", "/methodology"].includes(pathname)) return <div className="public-route-loading" role="status"><span className="sr-only">Loading EvidenceLedger…</span></div>;
   return (
     <div className="el-obsidian-grid flex min-h-dvh items-center justify-center p-6 text-[#F4F2ED]">
-      <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#0E131D]/90 px-4 py-2 font-sans text-xs">
-        <Loader2 className="h-4 w-4 animate-spin text-[#60A5FA]" aria-hidden="true" />
+      <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#131313]/90 px-4 py-2 font-sans text-xs">
+        <Loader2 className="h-4 w-4 animate-spin text-[#9c9c9c]" aria-hidden="true" />
         <span>Loading view…</span>
       </div>
     </div>
@@ -92,7 +101,11 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>
-        <Route path="/" element={<CinematicLandingPage />} />
+        <Route path="/" element={<LandscapeLandingPage />} />
+        <Route path="/archive/film" element={<Navigate to="/" replace />} />
+        <Route path="/methodology" element={<MethodologyPage />} />
+        <Route path="/research-guide" element={<ResearchGuidePage />} />
+        <Route path="/concept/landscape" element={<Navigate to="/" replace />} />
 
         <Route path="/auth/sign-up" element={<SignUpPage />} />
         <Route path="/auth/sign-in" element={<SignInPage />} />
@@ -134,11 +147,13 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <InteractionLayer>
         <LiveAnnouncerProvider>
           <AuthProvider>
             <AppRoutes />
           </AuthProvider>
         </LiveAnnouncerProvider>
+        </InteractionLayer>
       </BrowserRouter>
     </QueryClientProvider>
   );

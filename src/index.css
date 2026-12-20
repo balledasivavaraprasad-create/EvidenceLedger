@@ -1,42 +1,50 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --color-obsidian: #101215;
-  --color-obsidian-elevated: #22262C;
-  --color-blueprint: #181B20;
+  --color-obsidian: #121212;
+  --color-obsidian-elevated: #262626;
+  --color-blueprint: #1b1b1b;
   --color-paper: #F5F3EE;
   --color-paper-elevated: #FCFBF8;
   --color-alabaster: #ECEAE4;
 
-  --color-cobalt: #3457A5;
-  --color-cobalt-bright: #4B74C8;
+  --color-cobalt: #555555;
+  --color-cobalt-bright: #717171;
   --color-jade: #28745B;
   --color-amber: #A88B5C;
 }
 
 :root {
-  --bg-obsidian: #101215;
-  --bg-obsidian-surface: #22262C;
-  --bg-blueprint: #181B20;
+  --bg-obsidian: #121212;
+  --bg-obsidian-surface: #262626;
+  --bg-blueprint: #1b1b1b;
   --bg-paper: #F5F3EE;
   --bg-paper-surface: #FCFBF8;
   --bg-alabaster: #ECEAE4;
 
   --ink-light: #F5F3EE;
-  --ink-light-muted: #A7ADB4;
-  --ink-dark: #151719;
-  --ink-dark-muted: #535960;
+  --ink-light-muted: #acacac;
+  --ink-dark: #171717;
+  --ink-dark-muted: #585858;
 
-  --accent-cobalt: #3457A5;
-  --accent-cobalt-glow: #608CE8;
+  --accent-cobalt: #555555;
+  --accent-cobalt-glow: #898989;
   --accent-jade: #28745B;
   --accent-amber: #A88B5C;
   --accent-brass: #A88B5C;
+  --border-light: #D9D7D0;
+  --border-dark: #454545;
+
+  --dur-instant: 100ms;
+  --dur-micro: 180ms;
+  --dur-standard: 260ms;
+  --dur-panel: 340ms;
+  --ease-folio: cubic-bezier(0.16, 1, 0.3, 1);
 
   --space-gutter: clamp(1.25rem, 4.5vw, 4rem);
   --container-max: 1400px;
@@ -118,7 +126,7 @@
     0 24px 48px -18px rgba(16, 18, 21, 0.22),
     0 2px 8px rgba(16, 18, 21, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: #151719;
+  color: #171717;
 }
 
 /* Smoked Obsidian surface — crisp legibility over dark stone & brass architecture */
@@ -297,7 +305,7 @@ dialog.el-modal::backdrop {
 .el-obsidian-grid {
   background-color: var(--bg-obsidian);
   background-image:
-    radial-gradient(circle at 72% 18%, rgba(37, 99, 235, 0.14), transparent 52%),
+    radial-gradient(circle at 72% 18%, rgba(125, 104, 71, 0.14), transparent 52%),
     linear-gradient(to right, rgba(244, 242, 237, 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(244, 242, 237, 0.04) 1px, transparent 1px);
   background-size: auto, 48px 48px, 48px 48px;
@@ -306,3 +314,93 @@ dialog.el-modal::backdrop {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+/* Transitions.dev-adapted Panel Reveal & Skeleton Reveal (reduced-motion safe) */
+@keyframes elPanelRevealDesktop {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes elSheetRevealMobile {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.el-panel-reveal {
+  animation: elSheetRevealMobile var(--dur-panel) var(--ease-folio) both;
+}
+
+@media (min-width: 768px) {
+  .el-panel-reveal {
+    animation-name: elPanelRevealDesktop;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-panel-reveal {
+    animation: none;
+  }
+}
+
+/* Shared Living Folio interaction and reading surfaces */
+:root { --accent-cobalt: #454b50; --accent-cobalt-glow: #ad9061; }
+::selection { background:#d9c8a8; color:#151719; }
+.command-dialog { position:fixed; inset:0; margin:12vh auto auto; padding:0; border:0; background:transparent; width:min(92vw,32rem); max-height:80dvh; overflow:visible; }
+.command-dialog::backdrop { background:#10121599; backdrop-filter:blur(6px); }
+.mobile-navigation-dialog { position:fixed; inset:0; margin:0; padding:0; border:0; width:100vw; height:100dvh; max-width:none; max-height:none; background:transparent; }
+.mobile-navigation-dialog::backdrop { background:#10121599; }
+dialog[data-presentation="drawer"] { margin:0 0 0 auto; height:100dvh; max-height:100dvh; width:min(46rem,94vw); max-width:94vw; border-radius:18px 0 0 18px; overflow:hidden; }
+dialog[data-presentation="drawer"] > div:last-child { max-height:calc(100dvh - 100px); padding-bottom:max(2rem,env(safe-area-inset-bottom)); }
+.evidence-guide { border-block:1px solid #d9d7d0; padding:1rem 0; }
+.evidence-guide > summary { cursor:pointer; font-size:.875rem; color:#535960; }
+.evidence-guide[open] > summary { margin-bottom:1rem; }
+#workspace-main h1 { font-family:var(--font-serif); font-weight:400; font-size:clamp(1.9rem,3vw,2.8rem); line-height:1.15; letter-spacing:-.025em; }
+#workspace-main h2 { letter-spacing:-.02em; }
+#workspace-main { background:#f5f3ee; }
+#workspace-main > .space-y-7 > section:first-child { box-shadow:none; }
+#workspace-main button, #workspace-main a { touch-action:manipulation; }
+#workspace-main input:focus-visible, #workspace-main textarea:focus-visible, .command-dialog input:focus-visible { outline:2px solid #a88b5c; outline-offset:3px; }
+header a { white-space:nowrap; }
+@media(min-width:640px) and (max-width:1023px) {
+ header a[href="/"] { display:none; }
+ header a[href="/app/settings/security"] { display:none; }
+ header a[href="/app/profile"] { max-width:8rem; overflow:hidden; }
+}
+@media(max-width:639px) {
+ dialog[data-presentation="drawer"] { margin:auto 0 0; width:100vw; max-width:100vw; height:90dvh; border-radius:18px 18px 0 0; }
+ dialog[data-presentation="drawer"] > div:last-child { max-height:calc(90dvh - 105px); }
+ #workspace-main { padding-top:1.2rem; }
+ #workspace-main > .space-y-7 > section:first-child { padding:1.25rem; }
+ .command-dialog { margin:5svh auto auto; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ dialog[data-presentation="drawer"][open] { animation:folioDrawer .34s var(--ease-folio) both; }
+ #workspace-main > * { animation:folioPage .3s var(--ease-folio) both; }
+ button svg, a svg { transition:transform var(--dur-micro) var(--ease-folio); }
+ a:hover > svg { transform:translateX(2px); }
+}
+@keyframes folioDrawer { from { opacity:.6; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+@keyframes folioPage { from { opacity:.8; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+.citation-preview summary { cursor:pointer; font-size:.8125rem; font-weight:500; color:#535960; padding:.4rem 0; }
+.citation-preview[open] blockquote { margin-top:.6rem; font-size:1rem; line-height:1.65; }
+#workspace-main p, #workspace-main li { overflow-wrap:anywhere; }
+@media(max-width:639px) { dialog[data-presentation="drawer"][open] { animation-name:folioSheet; } }
+@keyframes folioSheet { from { opacity:.6; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+.command-dialog, dialog.el-modal {
+ transition: opacity var(--dur-panel) var(--ease-folio), transform var(--dur-panel) var(--ease-folio), display var(--dur-panel) allow-discrete, overlay var(--dur-panel) allow-discrete;
+}
+.command-dialog:not([open]), dialog.el-modal:not([open]) { opacity:0; transform:translateY(8px); }
+@starting-style { .command-dialog[open] { opacity:0; transform:translateY(8px); } }

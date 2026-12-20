@@ -313,7 +313,7 @@ describe("Research workspace flows", () => {
     await user.click(traceBtn);
 
     await waitFor(() =>
-      expect(screen.getByText(/5-Stage Evidence Traceability Inspection/i)).toBeInTheDocument(),
+      expect(screen.getByText(/^Evidence source$/i)).toBeInTheDocument(),
     );
     expect(screen.getByText(/Numeric value grounded/i)).toBeInTheDocument();
   });

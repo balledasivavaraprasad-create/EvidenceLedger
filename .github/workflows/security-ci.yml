@@ -35,9 +35,13 @@ jobs:
 
       - name: Python Dependency Audit (pip-audit)
         working-directory: backend
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/evidenceledger-audit
         run: |
-          uv export --frozen --no-dev --no-emit-project --no-hashes > /tmp/reqs.txt
-          uvx pip-audit@2.9.0 -r /tmp/reqs.txt --desc
+          # Audit the exact production environment installed from uv.lock. A separate
+          # pip resolution would ignore uv's documented dependency replacements.
+          uv sync --locked --no-dev
+          uvx pip-audit@2.9.0 --path "$UV_PROJECT_ENVIRONMENT/lib/python3.13/site-packages" --desc
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0

@@ -1,3 +1,4 @@
+import { loadSignUpPage } from "@/lib/auth/signUpRoute";
 import { loadSignInPage } from "@/lib/auth/signInRoute";
 import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -16,9 +17,7 @@ const LandscapeLandingPage = lazy(() =>
 const MethodologyPage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.MethodologyPage })));
 const ResearchGuidePage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.ResearchGuidePage })));
 
-const SignUpPage = lazy(() =>
-  import("@/pages/auth/SignUpPage").then((m) => ({ default: m.SignUpPage })),
-);
+const SignUpPage = lazy(loadSignUpPage);
 const SignInPage = lazy(loadSignInPage);
 const VerifyEmailPage = lazy(() =>
   import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),

@@ -667,3 +667,16 @@ test("hero sign-in prefetches on focus and opens without waiting for the session
   await expect(page.getByRole("heading", {name:"Sign in to EvidenceLedger."})).toBeVisible({timeout:1500});
   await expect(page.getByLabel(/Email address or @username/)).toBeEditable();
 });
+
+test("registration prefetches from sign-in and opens while the session API is delayed", async ({ page }) => {
+  await installApiMocks(page, { signedIn: false });
+  await page.route("**/api/v1/auth/me", async route => { await new Promise(resolve => setTimeout(resolve, 3000)); await route.fulfill({ status: 401, json: { detail: "Not authenticated" } }).catch(() => undefined); });
+  const chunk = page.waitForResponse(response => /SignUpPage-.*\.js/.test(response.url()));
+  await page.goto("/auth/sign-in");
+  const registration = page.getByRole("link", { name: "Create a researcher account" });
+  await registration.focus();
+  await chunk;
+  await registration.click();
+  await expect(page.getByRole("heading", { name: "Create your ledger account." })).toBeVisible({ timeout: 1500 });
+  await expect(page.getByLabel(/First name/)).toBeEditable();
+});

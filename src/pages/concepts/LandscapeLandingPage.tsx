@@ -1,3 +1,4 @@
+import { prefetchSignUp } from "@/lib/auth/signUpRoute";
 import { prefetchSignIn } from "@/lib/auth/signInRoute";
 import { QuestionWorkshop, ReviewSignals } from "@/components/public/ResearchTools";
 import "@/pages/public/public-research.css";
@@ -32,6 +33,15 @@ function Tiles({ className = "" }: { className?: string }) {
 export function LandscapeLandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => { const timer = window.setTimeout(prefetchSignIn, 900); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => {
+    const link = rootRef.current?.querySelector('a[href="/auth/sign-up"]');
+    if (!link || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { prefetchSignUp(); observer.disconnect(); }
+    }, { rootMargin: "400px" });
+    observer.observe(link);
+    return () => observer.disconnect();
+  }, []);
   const processRef = useRef<HTMLElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLOListElement>(null);
@@ -223,7 +233,7 @@ export function LandscapeLandingPage() {
 
         <section className="concept-invitation" aria-labelledby="concept-invitation-heading">
           <Landscape className="concept-closing-landscape" />
-          <div className="concept-invitation-glass"><h2 id="concept-invitation-heading">Let the evidence<br />shape your next question.</h2><p>A place to explore, inspect and think more clearly.</p><Link className="concept-button" to="/auth/sign-up">Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+          <div className="concept-invitation-glass"><h2 id="concept-invitation-heading">Let the evidence<br />shape your next question.</h2><p>A place to explore, inspect and think more clearly.</p><Link className="concept-button" to="/auth/sign-up" onPointerEnter={prefetchSignUp} onFocus={prefetchSignUp} onPointerDown={prefetchSignUp}>Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
         </section>
       </main>
       <footer className="concept-footer"><Link className="concept-brand" to="/"><BrandMark /><span>EvidenceLedger</span></Link><p>Research, in context.</p><div><a href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Read the sample</a><Link to="/auth/sign-in">Sign in</Link><Link to="/methodology">Methodology</Link></div></footer>

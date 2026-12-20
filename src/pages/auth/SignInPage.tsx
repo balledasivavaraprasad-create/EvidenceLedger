@@ -1,3 +1,4 @@
+import { prefetchSignUp } from "@/lib/auth/signUpRoute";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -22,6 +23,7 @@ interface SignInLocationState {
 export function SignInPage() {
   const { login, status, sessionExpiredNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
+  useEffect(() => { const timer = window.setTimeout(prefetchSignUp, 700); return () => window.clearTimeout(timer); }, []);
   const location = useLocation();
   const { announce } = useAnnouncer();
   const state = (location.state as SignInLocationState | null) ?? null;
@@ -105,6 +107,7 @@ export function SignInPage() {
           New to EvidenceLedger?{" "}
           <Link
             to="/auth/sign-up"
+            onPointerEnter={prefetchSignUp} onFocus={prefetchSignUp} onPointerDown={prefetchSignUp}
             className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Create a researcher account

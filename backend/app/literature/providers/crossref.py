@@ -82,9 +82,24 @@ class CrossrefProvider(LiteratureProvider):
         pub_date: str | None = None
         for key in ("published-online", "published-print", "issued"):
             parts = (msg.get(key) or {}).get("date-parts") or []
-            if parts and parts[0]:
-                year = int(parts[0][0])
-                pub_date = "-".join(str(p).zfill(2) for p in parts[0][:3])
+            if parts and isinstance(parts[0], list) and parts[0]:
+                try:
+                    candidate_year = int(parts[0][0])
+                except (TypeError, ValueError):
+                    continue
+                if not 1 <= candidate_year <= 9999:
+                    continue
+                year = candidate_year
+                date_parts = [str(year)]
+                for index, value in enumerate(parts[0][1:3]):
+                    try:
+                        number = int(value)
+                    except (TypeError, ValueError):
+                        break
+                    if not 1 <= number <= (12 if index == 0 else 31):
+                        break
+                    date_parts.append(str(number).zfill(2))
+                pub_date = "-".join(date_parts)
                 break
 
         updates = msg.get("update-to") or []

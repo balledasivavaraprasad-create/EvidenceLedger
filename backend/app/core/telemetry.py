@@ -28,6 +28,7 @@ class TelemetryManager:
 
         if enabled and public_key and secret_key:
             from langfuse import Langfuse
+            from langfuse.span_filter import is_default_export_span
 
             self._langfuse = Langfuse(
                 public_key=public_key,
@@ -35,6 +36,15 @@ class TelemetryManager:
                 base_url=base_url,
                 tracer_provider=self._provider,
                 tracing_enabled=True,
+                # SDK v5 filters custom OTel scopes by default. Keep its LLM defaults
+                # and explicitly retain our research/ingestion parent spans.
+                should_export_span=lambda span: (
+                    is_default_export_span(span)
+                    or (
+                        span.instrumentation_scope is not None
+                        and span.instrumentation_scope.name == "evidenceledger.backend"
+                    )
+                ),
             )
 
     @contextmanager

@@ -33,5 +33,6 @@ def test_research_child_spans_keep_parent_and_trace_identity():
             with telemetry.span("retrieval") as child_trace_id:
                 assert child_trace_id == trace_id
     child, parent = exporter.get_finished_spans()
+    assert child.parent is not None
     assert child.parent.span_id == parent.context.span_id
     provider.shutdown()

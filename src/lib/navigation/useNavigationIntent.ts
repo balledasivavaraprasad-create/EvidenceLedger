@@ -1,3 +1,4 @@
+import type { ResearchProjectDocument } from "@/lib/api/contracts";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -37,6 +38,10 @@ export function useNavigationIntent() {
       }
       const projectId = path.match(/^\/app\/projects\/([^/]+)$/)?.[1];
       if (projectId) {
+        const cached = client.getQueryData<ResearchProjectDocument[]>(["projects"])?.find(project => project._id === projectId);
+        const listUpdatedAt = client.getQueryState(["projects"])?.dataUpdatedAt ?? 0;
+        const detailUpdatedAt = client.getQueryState(["project", projectId])?.dataUpdatedAt ?? 0;
+        if (cached && listUpdatedAt > detailUpdatedAt) client.setQueryData(["project", projectId], cached, { updatedAt: listUpdatedAt });
         tasks.push(client.prefetchQuery({ ...options, queryKey: ["project", projectId], queryFn: ({ signal }) => workspacesApi.getProject(projectId, signal) }));
       }
       const runId = path.match(/^\/app\/research\/([^/]+)$/)?.[1];

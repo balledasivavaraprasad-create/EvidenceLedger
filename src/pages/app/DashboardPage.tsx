@@ -99,6 +99,7 @@ export function DashboardPage() {
         execution_profile: executionProfile,
       }),
     onSuccess: (run) => {
+      queryClient.setQueryData(["research-run", run._id], run);
       void queryClient.invalidateQueries({ queryKey: ["research-runs"] });
       navigate(`/app/research/${run._id}`);
     },

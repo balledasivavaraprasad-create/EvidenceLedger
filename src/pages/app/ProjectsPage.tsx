@@ -37,6 +37,7 @@ export function ProjectsPage() {
         pico,
       }),
     onSuccess: (created) => {
+      queryClient.setQueryData(["project", created._id], created);
       setCreateOpen(false);
       setTitle("");
       setDescription("");

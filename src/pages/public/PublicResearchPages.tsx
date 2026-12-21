@@ -13,8 +13,8 @@ function PublicResearchPage({ guide }: { guide: boolean }) {
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".public-research-intro", { opacity: 0, y: 18, duration: .7, ease: "folioEditorial" });
-      gsap.from(".public-research-surface", { opacity: 0, y: 20, scale: .985, duration: .72, ease: "folioEditorial" });
+      gsap.from(".public-research-intro", { y: 8, duration: .26, ease: "folioEditorial" });
+      gsap.from(".public-research-surface", { y: 8, scale: .995, duration: .26, ease: "folioEditorial" });
     });
     return () => media.revert();
   }, { scope: root });

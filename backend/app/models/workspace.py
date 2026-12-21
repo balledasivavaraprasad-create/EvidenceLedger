@@ -134,6 +134,27 @@ class ResearchSynthesisSummary(StrictModel):
     summary_note: str = ""
 
 
+ResearchRunStatus = Literal[
+    "queued",
+    "waiting",
+    "understanding_query",
+    "searching_literature",
+    "ranking_papers",
+    "resolving_access",
+    "retrieving_documents",
+    "processing_documents",
+    "retrieving_evidence",
+    "generating_synthesis",
+    "verifying_citations",
+    "running",
+    "completed",
+    "insufficient_evidence",
+    "partially_completed",
+    "failed",
+    "cancelled",
+]
+
+
 class ResearchRunDocument(MongoDocumentModel):
     """Tracked multi-stage research investigation stored in MongoDB `research_runs`."""
 
@@ -144,25 +165,7 @@ class ResearchRunDocument(MongoDocumentModel):
     execution_profile: ExecutionProfile = "quick"
     search_queries: list[str] = Field(default_factory=list)
     pico: PicoBreakdown = Field(default_factory=PicoBreakdown)
-    status: Literal[
-        "queued",
-        "waiting",
-        "understanding_query",
-        "searching_literature",
-        "ranking_papers",
-        "resolving_access",
-        "retrieving_documents",
-        "processing_documents",
-        "retrieving_evidence",
-        "generating_synthesis",
-        "verifying_citations",
-        "running",
-        "completed",
-        "insufficient_evidence",
-        "partially_completed",
-        "failed",
-        "cancelled",
-    ] = "queued"
+    status: ResearchRunStatus = "queued"
     stages: list[ResearchRunStageEvent] = Field(default_factory=list)
     paper_ids: list[str] = Field(default_factory=list)
     evidence_record_ids: list[str] = Field(default_factory=list)
@@ -179,3 +182,26 @@ class ResearchRunDocument(MongoDocumentModel):
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
     completed_at: datetime | None = None
+
+
+class ResearchRunSummary(MongoDocumentModel):
+    """Lightweight owner-scoped list row; full evidence remains on the detail endpoint."""
+
+    owner_user_id: str
+    project_id: str | None = None
+    question: str
+    domain: Literal["biomedical", "ai_cs", "interdisciplinary"] = "interdisciplinary"
+    execution_profile: ExecutionProfile = "quick"
+    status: ResearchRunStatus
+    paper_ids: list[str] = Field(default_factory=list)
+    evidence_record_ids: list[str] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+    completed_at: datetime | None = None
+
+
+class ResearchRunProgress(MongoDocumentModel):
+    """Only the persisted state needed to emit live progress events."""
+
+    status: ResearchRunStatus
+    stages: list[ResearchRunStageEvent] = Field(default_factory=list)

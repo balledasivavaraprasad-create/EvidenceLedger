@@ -19,7 +19,7 @@ export function ReviewSignals() {
     if (!panel.current) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (media.matches) { ScrollTrigger.refresh(); return; }
-    const tween = gsap.fromTo(panel.current, { opacity: .3, y: 12, scale: .985 }, { opacity: 1, y: 0, scale: 1, duration: .34, ease: "folioEditorial", clearProps: "transform,opacity", onComplete: () => ScrollTrigger.refresh() });
+    const tween = gsap.fromTo(panel.current, { y: 6, scale: .995 }, { y: 0, scale: 1, duration: .22, ease: "folioEditorial", clearProps: "transform,opacity", onComplete: () => ScrollTrigger.refresh() });
     const settle = () => { if (media.matches) { tween.progress(1); tween.kill(); } };
     media.addEventListener("change", settle);
     return () => { media.removeEventListener("change", settle); tween.kill(); };

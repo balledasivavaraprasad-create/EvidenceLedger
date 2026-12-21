@@ -1,3 +1,4 @@
+import { useIdleRoutePreparation } from "@/lib/navigation/useIdleRoutePreparation";
 import { routeLoaders } from "@/lib/navigation/routes";
 import { useNavigationIntent } from "@/lib/navigation/useNavigationIntent";
 import { InteractionLayer } from "@/motion/InteractionLayer";
@@ -59,6 +60,7 @@ function RouteFallback() {
 
 export function AppRoutes() {
   useNavigationIntent();
+  useIdleRoutePreparation();
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>

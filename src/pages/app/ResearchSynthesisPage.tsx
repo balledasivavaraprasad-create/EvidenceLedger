@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { StatusBadge, toneForReviewStatus } from "@/components/ui/StatusBadge";
 import { TraceabilityDrawer } from "@/components/workspace/TraceabilityDrawer";
-import type { ResearchRunStageEvent, ResearchRunStatus } from "@/lib/api/contracts";
+import type { ResearchRunStageEvent, ResearchRunStatus, ResearchRunSummary } from "@/lib/api/contracts";
 import { workspacesApi } from "@/lib/api/workspaces";
 
 const TERMINAL_STATUSES = new Set<ResearchRunStatus>([
@@ -105,6 +105,8 @@ export function ResearchSynthesisPage() {
   });
 
   if (runQuery.isLoading) {
+    const summary = queryClient.getQueryData<ResearchRunSummary[]>(["research-runs"])?.find(item => item._id === researchId);
+    if (summary) return <section aria-busy="true" className="space-y-4"><h1>{summary.question}</h1><RunStatus status={summary.status} /><p role="status">Loading sources and findings…</p><CardSkeleton /></section>;
     return (
       <div className="space-y-4">
         <CardSkeleton />

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { EMPTY_PICO, PicoEditorCard } from "@/components/workspace/PicoEditorCard";
-import type { PicoBreakdown } from "@/lib/api/contracts";
+import type { PicoBreakdown, ResearchProjectDocument } from "@/lib/api/contracts";
 import { workspacesApi } from "@/lib/api/workspaces";
 
 export function ProjectWorkspacePage() {
@@ -19,6 +19,8 @@ export function ProjectWorkspacePage() {
     queryKey: ["project", projectId],
     queryFn: ({ signal }) => workspacesApi.getProject(projectId, signal),
     enabled: Boolean(projectId),
+    initialData: () => queryClient.getQueryData<ResearchProjectDocument[]>(["projects"])?.find(project => project._id === projectId),
+    initialDataUpdatedAt: () => queryClient.getQueryState(["projects"])?.dataUpdatedAt,
   });
 
   const runsQuery = useQuery({
@@ -58,6 +60,7 @@ export function ProjectWorkspacePage() {
         pico,
       }),
     onSuccess: (run) => {
+      queryClient.setQueryData(["research-run", run._id], run);
       void queryClient.invalidateQueries({ queryKey: ["research-runs"] });
       navigate(`/app/research/${run._id}`);
     },

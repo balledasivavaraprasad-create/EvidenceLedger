@@ -233,5 +233,5 @@
 .landscape-concept .concept-secondary-cta { background:#fdfdfbcf; border:1px solid #4d621f42; color:#35451e; box-shadow:inset 0 1px 0 #fff; }
 .concept-secondary-cta svg { transition:transform .24s var(--folio-ease); }
 .concept-secondary-cta:hover svg,.concept-secondary-cta:focus-visible svg { transform:translate(2px,-2px); }
-.concept-secondary-cta:hover { background:#fdfdfb; box-shadow:0 6px 20px #36451e12; }
+.landscape-concept .concept-secondary-cta:is(:hover,:focus-visible) { background:#fdfdfb; color:#35451e; box-shadow:0 6px 20px #36451e12; }
 @media(prefers-reduced-motion:reduce) { .concept-secondary-cta svg { transition:none; } }

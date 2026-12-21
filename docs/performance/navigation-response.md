@@ -12,7 +12,7 @@ The first performance pass improved intent-prepared navigation; it did not remov
 - Live progress polling selects only ID, status and stages, rather than reloading full checkpoints and synthesis every 450 ms. Event frequency and SSE payloads stay unchanged.
 - New `GET /api/v1/research/runs/{id}/view` excludes worker checkpoint/lease data at the database read. Real synthesis, citations, stages and source IDs remain intact. The worker continues using complete checkpoints.
 - A 404-only fallback keeps the frontend usable during independent backend/frontend rollouts; authentication, permission and network errors do not trigger fallback.
-- Primary workspace route code warms sequentially during idle time after the current view gets priority. No API calls or research runs start in this background preparation; Data Saver and 2G disable it.
+- Primary workspace and reader-template route code warms sequentially during idle time after the current view gets priority. No API calls or research runs start in this background preparation; Data Saver and 2G disable it.
 - Existing project documents and accepted creation responses seed the correct detail cache, without treating incomplete summaries as full research results.
 - Known research titles/statuses appear while full sources load. Pending history counts no longer briefly display zero.
 - New workspace navigation resets the reading position and focuses the main view. Browser Back remains exempt from that reset.

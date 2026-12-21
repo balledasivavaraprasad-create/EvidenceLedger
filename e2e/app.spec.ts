@@ -693,10 +693,10 @@ test("workspace intent loads route code and data before navigation without dupli
     await new Promise(resolve => setTimeout(resolve, 300));
     await route.fulfill({ status: 200, json: [] });
   });
+  const chunk = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()), { timeout: 3000 });
   await page.goto("/app/profile");
   await expect(page.locator("#workspace-main h1")).toBeVisible();
   const projects = page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true });
-  const chunk = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()), { timeout: 3000 });
   const data = page.waitForResponse(response => response.url().endsWith("/api/v1/projects"), { timeout: 3000 });
   await projects.focus();
   await Promise.all([chunk, data]);

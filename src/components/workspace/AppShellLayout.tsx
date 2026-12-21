@@ -19,8 +19,8 @@ import {
   User,
   X,
 } from "@/components/icons";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { watchlistsApi } from "@/lib/api/comparability";
@@ -46,6 +46,7 @@ export function AppShellLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const mobileDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -60,6 +61,11 @@ export function AppShellLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (navigationType === "POP") return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    contentRef.current?.focus({ preventScroll: true });
+  }, [location.pathname, navigationType]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

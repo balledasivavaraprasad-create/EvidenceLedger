@@ -144,15 +144,28 @@ async def test_projects_pico_and_sse_research_run_workflow() -> None:
     async def run_insert_one(doc: dict[str, Any]) -> None:
         runs_store[doc["_id"]] = doc
 
-    def run_find(q: dict[str, Any]) -> _FakeCursor:
+    def projected(row: dict[str, Any], projection: dict[str, int] | None) -> dict[str, Any]:
+        if not projection:
+            return dict(row)
+        if any(projection.values()):
+            return {key: value for key, value in row.items() if projection.get(key)}
+        return {key: value for key, value in row.items() if projection.get(key) != 0}
+
+    def run_find(q: dict[str, Any], projection: dict[str, int] | None = None) -> _FakeCursor:
         return _FakeCursor(
-            [r for r in runs_store.values() if r["owner_user_id"] == q.get("owner_user_id")]
+            [
+                projected(r, projection)
+                for r in runs_store.values()
+                if r["owner_user_id"] == q.get("owner_user_id")
+            ]
         )
 
-    async def run_find_one(q: dict[str, Any]) -> dict[str, Any] | None:
+    async def run_find_one(
+        q: dict[str, Any], projection: dict[str, int] | None = None
+    ) -> dict[str, Any] | None:
         row = runs_store.get(q.get("_id", ""))
         if row is not None and row["owner_user_id"] == q.get("owner_user_id"):
-            return row
+            return projected(row, projection)
         return None
 
     async def run_update_one(filt: dict[str, Any], upd: dict[str, Any]) -> MagicMock:
@@ -270,4 +283,26 @@ async def test_projects_pico_and_sse_research_run_workflow() -> None:
         assert hist.status_code == 200
         assert len(hist.json()) == 1
 
+        # The new read surfaces preserve owner isolation and the legacy full API.
+        runs_store[run_id]["execution_state"] = {"internal_checkpoint": "x" * 250_000}
+        summaries = await api.get("/api/v1/research/run-summaries", headers=a_headers)
+        assert summaries.status_code == 200
+        assert summaries.json()[0]["_id"] == run_id
+        assert summaries.json()[0]["status"] == body["status"]
+        assert "execution_state" not in summaries.json()[0]
+        assert "synthesis" not in summaries.json()[0]
+        assert len(summaries.content) < 1500
+        assert (await api.get("/api/v1/research/run-summaries", headers=b_headers)).json() == []
+        assert (await api.get("/api/v1/research/run-summaries")).status_code == 401
+        reader = await api.get(f"/api/v1/research/runs/{run_id}/view", headers=a_headers)
+        assert reader.status_code == 200
+        assert reader.json()["synthesis"] == body["synthesis"]
+        assert reader.json()["stages"] == body["stages"]
+        assert reader.json()["execution_state"] is None
+        assert (
+            await api.get(f"/api/v1/research/runs/{run_id}/view", headers=b_headers)
+        ).status_code == 404
+        assert (await api.get(f"/api/v1/research/runs/{run_id}/view")).status_code == 401
+        full = await api.get(f"/api/v1/research/runs/{run_id}", headers=a_headers)
+        assert full.json()["execution_state"] == runs_store[run_id]["execution_state"]
         _ = json.dumps(body)

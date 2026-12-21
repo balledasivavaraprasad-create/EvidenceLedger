@@ -281,7 +281,7 @@ describe("Research workspace flows", () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.endsWith("/api/v1/watchlists")) return makeJsonResponse([]);
-      if (url.endsWith("/api/v1/research/runs/run-55")) return makeJsonResponse(runDoc);
+      if (url.endsWith("/api/v1/research/runs/run-55/view")) return makeJsonResponse(runDoc);
       if (url.endsWith("/api/v1/evidence/rec-a")) {
         return makeJsonResponse({
           record: SAMPLE_RECORD_A,

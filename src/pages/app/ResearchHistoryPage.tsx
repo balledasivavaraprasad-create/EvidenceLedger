@@ -64,7 +64,7 @@ export function ResearchHistoryPage() {
       {/* Unified Literature Searches (`GET /api/v1/literature/history`) */}
       <section className="space-y-3">
         <h2 className="font-sans text-base font-semibold text-[#131313]">
-          Unified Literature Searches ({filteredSearches.length})
+          Unified Literature Searches{litHistoryQuery.isPending ? "" : ` (${filteredSearches.length})`}
         </h2>
         {litHistoryQuery.isLoading ? (
           <CardSkeleton />
@@ -127,7 +127,7 @@ export function ResearchHistoryPage() {
       {/* PICO Synthesis Runs */}
       <section className="space-y-3">
         <h2 className="font-sans text-base font-semibold text-[#131313]">
-          PICO Research Synthesis Runs ({filteredRuns.length})
+          PICO Research Synthesis Runs{runsQuery.isPending ? "" : ` (${filteredRuns.length})`}
         </h2>
         {runsQuery.isLoading ? (
           <div className="space-y-3">

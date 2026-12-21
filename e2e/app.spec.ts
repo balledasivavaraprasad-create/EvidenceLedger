@@ -238,7 +238,7 @@ async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
       });
     }
 
-    if (url.endsWith("/api/v1/research/runs/run-e2e-1")) {
+    if (url.endsWith("/api/v1/research/runs/run-e2e-1/view")) {
       return route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -287,7 +287,7 @@ async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
       });
     }
 
-    if (url.endsWith("/api/v1/research/runs")) {
+    if (url.endsWith("/api/v1/research/run-summaries")) {
       return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
     }
 
@@ -624,6 +624,8 @@ test("PICO disclosure reverses without losing edits and submits the explicit str
 });
 
 test("workspace navigation remains usable while a view downloads and the last route wins", async ({ page }) => {
+  // Explicitly exercise a cold route when speculative downloads are unavailable.
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } }));
   await installApiMocks(page, { signedIn: true });
   await page.goto("/app");
   await expect(page.getByRole("heading", { name: "Research workspace." })).toBeVisible();
@@ -641,6 +643,8 @@ test("workspace navigation remains usable while a view downloads and the last ro
 });
 
 test("a failed route download offers recovery without blocking workspace navigation", async ({ page }) => {
+  // Explicitly exercise a cold route when speculative downloads are unavailable.
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } }));
   await installApiMocks(page, { signedIn: true });
   await page.goto("/app");
   await expect(page.locator("#workspace-main h1")).toBeVisible();
@@ -689,10 +693,10 @@ test("workspace intent loads route code and data before navigation without dupli
     await new Promise(resolve => setTimeout(resolve, 300));
     await route.fulfill({ status: 200, json: [] });
   });
+  const chunk = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()), { timeout: 3000 });
   await page.goto("/app/profile");
   await expect(page.locator("#workspace-main h1")).toBeVisible();
   const projects = page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true });
-  const chunk = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()), { timeout: 3000 });
   const data = page.waitForResponse(response => response.url().endsWith("/api/v1/projects"), { timeout: 3000 });
   await projects.focus();
   await Promise.all([chunk, data]);
@@ -751,4 +755,81 @@ test("data saver avoids speculative workspace requests while navigation still wo
   await projects.click();
   await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
   expect(requests).toBe(2);
+});
+
+
+test("primary routes prepare while idle without requesting their API data", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  let projectsApiRequests = 0;
+  page.on("request", request => { if (request.url().endsWith("/api/v1/projects")) projectsApiRequests++; });
+  const prepared = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()));
+  await page.goto("/app/profile");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await prepared;
+  expect(projectsApiRequests).toBe(0);
+  await page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
+  expect(projectsApiRequests).toBe(1);
+});
+
+test("new research opens from its accepted response without a second detail request", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  let reads = 0;
+  page.on("request", request => { if (request.method() === "GET" && /\/research\/runs\/run-e2e-1/.test(request.url())) reads++; });
+  await page.goto("/app");
+  await page.getByRole("textbox", { name: "Research question", exact: true }).fill("How does speculative decoding affect throughput?");
+  await page.getByRole("button", { name: "Run Synthesis", exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/research\/run-e2e-1$/);
+  await expect(page.getByRole("heading", { name: "Speculative decoding latency on H100", exact: true })).toBeVisible();
+  expect(reads).toBe(0);
+});
+
+
+test("prepared navigation reveals the destination before a slow API finishes", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.route("**/api/v1/projects", async route => {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await route.fulfill({ status: 200, json: [] });
+  });
+  const prepared = page.waitForResponse(response => /ProjectsPage-.*\.js/.test(response.url()));
+  await page.goto("/app/profile");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await prepared;
+  await page.evaluate(() => document.addEventListener("click", () => performance.mark("workspace-click"), { capture: true, once: true }));
+  await page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Projects", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Research Projects", exact: true })).toBeVisible();
+  await expect(page.locator("[data-skeleton]").first()).toBeVisible();
+  const elapsed = await page.evaluate(() => Math.round(performance.now() - performance.getEntriesByName("workspace-click")[0].startTime));
+  console.log(`First click destination heading with 1500ms API: ${elapsed}ms`);
+  expect(elapsed).toBeLessThan(400);
+  await expect(page.getByRole("heading", { name: "Create your first research project" })).toBeVisible();
+});
+
+test("workspace links reset reading position and focus the new view", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  await page.goto("/app");
+  await expect(page.locator("#workspace-main h1")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await page.getByRole("navigation", { name: "Primary research navigation" }).getByRole("link", { name: "Research History", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Research & Literature Search History", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("#workspace-main")).toBeFocused();
+});
+
+test("project list records open immediately without downloading the same project again", async ({ page }) => {
+  await installApiMocks(page, { signedIn: true });
+  const project = {
+    _id: "project-cached", owner_user_id: SAMPLE_USER.id, title: "Cached research project",
+    description: "Test fixture", research_question: "Does paging affect serving throughput?",
+    pico: Object.fromEntries(["population", "intervention", "comparison", "outcome"].map(key => [key, { value: "", source: "uncertain" }])),
+    paper_ids: [], evidence_record_ids: [], created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
+  };
+  await page.route("**/api/v1/projects", route => route.fulfill({ status: 200, json: [project] }));
+  let detailReads = 0;
+  page.on("request", request => { if (request.url().endsWith("/api/v1/projects/project-cached")) detailReads++; });
+  await page.goto("/app/projects");
+  await page.getByRole("link", { name: "Cached research project", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Cached research project", exact: true })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Active Research Question", exact: true })).toHaveValue(project.research_question);
+  expect(detailReads).toBe(0);
 });

@@ -24,6 +24,7 @@ from app.models.workspace import (
     ResearchProjectDocument,
     ResearchRunDocument,
     ResearchRunStageEvent,
+    ResearchRunSummary,
     ResearchSynthesisSummary,
 )
 from app.research.query_understanding import (
@@ -394,6 +395,28 @@ async def list_research_runs(
     return await repo.list_runs_for_owner(current_user.id)
 
 
+@router.get("/research/run-summaries", response_model=list[ResearchRunSummary])
+async def list_research_run_summaries(
+    current_user: CurrentUserDep,
+    repo: WorkspaceRepoDep,
+) -> list[ResearchRunSummary]:
+    """Small list payloads with the same authentication and owner isolation as full runs."""
+    return await repo.list_run_summaries_for_owner(current_user.id)
+
+
+@router.get("/research/runs/{run_id}/view", response_model=ResearchRunDocument)
+async def get_research_run_view(
+    run_id: str,
+    current_user: CurrentUserDep,
+    repo: WorkspaceRepoDep,
+) -> ResearchRunDocument:
+    """Reader view containing real synthesis, citations and stages, without checkpoints."""
+    run = await repo.get_run_view_for_owner(run_id, current_user.id)
+    if run is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Research run not found")
+    return run
+
+
 @router.get("/research/runs/{run_id}", response_model=ResearchRunDocument)
 async def get_research_run(
     run_id: str,
@@ -429,7 +452,7 @@ async def stream_research_run(
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
 ) -> StreamingResponse:
     """Stream SSE stage events with Last-Event-ID deduplication for reconnect resilience."""
-    run = await repo.get_run_for_owner(run_id, current_user.id)
+    run = await repo.get_run_progress_for_owner(run_id, current_user.id)
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Research run not found")
 
@@ -440,7 +463,7 @@ async def stream_research_run(
     async def event_generator() -> AsyncGenerator[str]:
         seen_seq = after_seq
         for _ in range(180):
-            latest = await repo.get_run_for_owner(run_id, current_user.id)
+            latest = await repo.get_run_progress_for_owner(run_id, current_user.id)
             if latest is None:
                 break
             for stage in latest.stages:

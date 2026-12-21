@@ -1,10 +1,11 @@
-import { apiRequest, buildApiUrl } from "./client";
+import { apiRequest, ApiClientError, buildApiUrl } from "./client";
 import type {
   CreateProjectRequest,
   PicoBreakdown,
   ResearchProjectDocument,
   ResearchRunDocument,
   ResearchRunStageEvent,
+  ResearchRunSummary,
   StartResearchRunRequest,
   UpdateProjectRequest,
 } from "./contracts";
@@ -14,6 +15,15 @@ export interface StreamRunHandlers {
   onStage: (stage: ResearchRunStageEvent) => void;
   onDone?: (payload: { run_id: string; status: ResearchRunDocument["status"] }) => void;
   onError?: (err: Error) => void;
+}
+
+/** Keep navigation working while frontend/backend deployments roll out independently. */
+async function workspaceRead<T>(path: string, legacyPath: string, signal?: AbortSignal): Promise<T> {
+  try { return await apiRequest<T>(path, { signal }); }
+  catch (error) {
+    if (!(error instanceof ApiClientError) || error.status !== 404 || signal?.aborted) throw error;
+    return apiRequest<T>(legacyPath, { signal });
+  }
 }
 
 export const workspacesApi = {
@@ -51,8 +61,8 @@ export const workspacesApi = {
     });
   },
 
-  listRuns(signal?: AbortSignal): Promise<ResearchRunDocument[]> {
-    return apiRequest<ResearchRunDocument[]>("/api/v1/research/runs", { signal });
+  listRuns(signal?: AbortSignal): Promise<ResearchRunSummary[]> {
+    return workspaceRead<ResearchRunSummary[]>("/api/v1/research/run-summaries", "/api/v1/research/runs", signal);
   },
 
   createRun(payload: StartResearchRunRequest): Promise<ResearchRunDocument> {
@@ -63,9 +73,8 @@ export const workspacesApi = {
   },
 
   getRun(runId: string, signal?: AbortSignal): Promise<ResearchRunDocument> {
-    return apiRequest<ResearchRunDocument>(`/api/v1/research/runs/${encodeURIComponent(runId)}`, {
-      signal,
-    });
+    const path = `/api/v1/research/runs/${encodeURIComponent(runId)}`;
+    return workspaceRead<ResearchRunDocument>(`${path}/view`, path, signal);
   },
 
   cancelRun(runId: string): Promise<ResearchRunDocument> {

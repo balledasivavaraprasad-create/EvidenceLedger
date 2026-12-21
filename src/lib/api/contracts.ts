@@ -436,6 +436,12 @@ export interface ResearchRunDocument {
   completed_at?: string | null;
 }
 
+/** List rows intentionally omit synthesis, stages and worker execution state. */
+export type ResearchRunSummary = Pick<ResearchRunDocument,
+  "_id" | "owner_user_id" | "project_id" | "question" | "domain" | "execution_profile" |
+  "status" | "paper_ids" | "evidence_record_ids" | "created_at" | "updated_at" | "completed_at"
+>;
+
 export interface WatchlistDocument {
   _id: string;
   owner_user_id: string;

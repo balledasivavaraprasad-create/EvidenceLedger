@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import QRCode from "qrcode";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -11,6 +11,7 @@ import { PicoEditorCard, EMPTY_PICO } from "@/components/workspace/PicoEditorCar
 import type { EvidenceRecordDocument, ParetoFrontierResponse, ResearchRunDocument, UserPublic } from "@/lib/api/contracts";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 import { EvidenceOverviewPage } from "@/pages/app/EvidenceOverviewPage";
+import { workspacesApi, type StreamRunHandlers } from "@/lib/api/workspaces";
 import { ResearchSynthesisPage } from "@/pages/app/ResearchSynthesisPage";
 import { SecuritySettingsPage } from "@/pages/app/SecuritySettingsPage";
 
@@ -360,4 +361,35 @@ describe("Research workspace flows", () => {
     await waitFor(() => expect(screen.getByText("ABCD-1234")).toBeInTheDocument());
     expect(screen.getByText("EFGH-5678")).toBeInTheDocument();
   });
+});
+
+
+it("keeps one live research stream across refreshed snapshots and releases it on completion", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const run = {
+    _id: "live-run", owner_user_id: "usr-77", project_id: null,
+    question: "Test stream lifecycle", pico: EMPTY_PICO, status: "running",
+    stages: [], paper_ids: [], evidence_record_ids: [], synthesis: null,
+    created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
+  } as unknown as ResearchRunDocument;
+  client.setQueryData(["research-run", run._id], run);
+  vi.spyOn(workspacesApi, "getRun").mockResolvedValue(run);
+  const close = vi.fn();
+  let handlers: StreamRunHandlers | undefined;
+  const subscribe = vi.spyOn(workspacesApi, "subscribeRunStream").mockImplementation((_id, callbacks) => {
+    handlers = callbacks;
+    callbacks.onOpen?.();
+    return close;
+  });
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/app/research/live-run"]}><AuthProvider initialUser={RESEARCHER}><Routes><Route path="/app/research/:researchId" element={<ResearchSynthesisPage />} /></Routes></AuthProvider></MemoryRouter></QueryClientProvider>);
+  await waitFor(() => expect(subscribe).toHaveBeenCalledTimes(1));
+  const stage = { seq: 2, step_key: "ranking_papers", label: "Live source retrieval", status: "running", detail: "", timestamp: "2026-01-01T00:00:01Z" } as const;
+  await act(async () => { handlers?.onStage(stage); });
+  await act(async () => { client.setQueryData(["research-run", run._id], { ...run, updated_at: "2026-01-01T00:00:02Z" }); });
+  await waitFor(() => expect(screen.getByText("Live source retrieval")).toBeVisible());
+  expect(subscribe).toHaveBeenCalledTimes(1);
+  expect(close).not.toHaveBeenCalled();
+  await act(async () => { client.setQueryData(["research-run", run._id], { ...run, status: "completed", stages: [stage] }); });
+  await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+  client.clear();
 });

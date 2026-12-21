@@ -10,6 +10,7 @@ import type {
 } from "./contracts";
 
 export interface StreamRunHandlers {
+  onOpen?: () => void;
   onStage: (stage: ResearchRunStageEvent) => void;
   onDone?: (payload: { run_id: string; status: ResearchRunDocument["status"] }) => void;
   onError?: (err: Error) => void;
@@ -99,13 +100,18 @@ export const workspacesApi = {
           throw new Error(`Stream connection failed (${response.status})`);
         }
 
+        handlers.onOpen?.();
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
+        let receivedDone = false;
 
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;
+          if (done) {
+            if (!controller.signal.aborted && !receivedDone) handlers.onError?.(new Error("Progress stream ended"));
+            break;
+          }
           buffer += decoder.decode(value, { stream: true });
 
           let boundary = buffer.indexOf("\n\n");
@@ -136,6 +142,7 @@ export const workspacesApi = {
                 run_id: string;
                 status: ResearchRunDocument["status"];
               };
+              receivedDone = true;
               handlers.onDone?.(donePayload);
             }
           }

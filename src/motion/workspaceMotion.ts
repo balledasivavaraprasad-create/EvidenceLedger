@@ -26,8 +26,8 @@ export function usePageEntrance(
       const heroItems = Array.from(container.querySelectorAll<HTMLElement>('[data-motion="rise"], .studio-composer')).filter((item) => !item.querySelector("h1"));
       if (heroItems.length === 0) heroItems.push(...Array.from(container.querySelectorAll<HTMLElement>(".studio-route > div > section")).slice(0, 3));
       const headline = container.querySelector("h1");
-      if (headline) gsap.fromTo(headline, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: "folioEditorial", clearProps: "transform,opacity" });
-      const staggerItems = container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
+      if (headline) gsap.fromTo(headline, { opacity: 0.8, y: 8 }, { opacity: 1, y: 0, duration: DURATION.ui, ease: "folioEditorial", clearProps: "transform,opacity" });
+      const staggerItems = Array.from(container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]')).slice(0, 8);
       const bars = container.querySelectorAll<HTMLElement>('[data-motion="bar-fill"]');
 
       const tl = gsap.timeline({
@@ -46,13 +46,13 @@ export function usePageEntrance(
       if (heroItems.length > 0) {
         tl.fromTo(
           heroItems,
-          { opacity: 0, y: 20, scale: 0.985 },
+          { opacity: 0.8, y: 8, scale: 0.995 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: .72,
-            stagger: 0.075,
+            duration: DURATION.ui,
+            stagger: 0.025,
           },
           0,
         );
@@ -61,15 +61,15 @@ export function usePageEntrance(
       if (staggerItems.length > 0) {
         tl.fromTo(
           staggerItems,
-          { opacity: 0, y: 20, scale: .985 },
+          { opacity: 0.8, y: 8, scale: 0.995 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: .72,
-            stagger: 0.055,
+            duration: DURATION.ui,
+            stagger: 0.02,
           },
-          heroItems.length > 0 ? 0.14 : 0,
+          0,
         );
       }
 

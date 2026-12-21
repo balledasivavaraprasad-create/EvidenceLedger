@@ -1,76 +1,37 @@
-import { loadSignUpPage } from "@/lib/auth/signUpRoute";
-import { loadSignInPage } from "@/lib/auth/signInRoute";
+import { routeLoaders } from "@/lib/navigation/routes";
+import { useNavigationIntent } from "@/lib/navigation/useNavigationIntent";
 import { InteractionLayer } from "@/motion/InteractionLayer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Loader2 } from "@/components/icons";
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { LiveAnnouncerProvider } from "@/components/ui/LiveAnnouncer";
 import { AppShellLayout } from "@/components/workspace/AppShellLayout";
 import { AuthProvider } from "@/lib/auth/AuthContext";
 
-const LandscapeLandingPage = lazy(() =>
-  import("@/pages/concepts/LandscapeLandingPage").then((m) => ({ default: m.LandscapeLandingPage })),
-);
-
-const MethodologyPage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.MethodologyPage })));
-const ResearchGuidePage = lazy(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.ResearchGuidePage })));
-
-const SignUpPage = lazy(loadSignUpPage);
-const SignInPage = lazy(loadSignInPage);
-const VerifyEmailPage = lazy(() =>
-  import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage })),
-);
-const TwoFactorPage = lazy(() =>
-  import("@/pages/auth/TwoFactorPage").then((m) => ({ default: m.TwoFactorPage })),
-);
-const RecoverAccountPage = lazy(() =>
-  import("@/pages/auth/RecoverAccountPage").then((m) => ({ default: m.RecoverAccountPage })),
-);
-const ResetPasswordPage = lazy(() =>
-  import("@/pages/auth/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })),
-);
-const OAuthCallbackPage = lazy(() =>
-  import("@/pages/auth/OAuthCallbackPage").then((m) => ({ default: m.OAuthCallbackPage })),
-);
-
-const DashboardPage = lazy(() =>
-  import("@/pages/app/DashboardPage").then((m) => ({ default: m.DashboardPage })),
-);
-const SearchDiscoveryPage = lazy(() =>
-  import("@/pages/app/SearchDiscoveryPage").then((m) => ({ default: m.SearchDiscoveryPage })),
-);
-const PaperDetailPage = lazy(() =>
-  import("@/pages/app/PaperDetailPage").then((m) => ({ default: m.PaperDetailPage })),
-);
-const ProjectsPage = lazy(() =>
-  import("@/pages/app/ProjectsPage").then((m) => ({ default: m.ProjectsPage })),
-);
-const ProjectWorkspacePage = lazy(() =>
-  import("@/pages/app/ProjectWorkspacePage").then((m) => ({ default: m.ProjectWorkspacePage })),
-);
-const EvidenceOverviewPage = lazy(() =>
-  import("@/pages/app/EvidenceOverviewPage").then((m) => ({ default: m.EvidenceOverviewPage })),
-);
-const ResearchSynthesisPage = lazy(() =>
-  import("@/pages/app/ResearchSynthesisPage").then((m) => ({ default: m.ResearchSynthesisPage })),
-);
-const ResearchHistoryPage = lazy(() =>
-  import("@/pages/app/ResearchHistoryPage").then((m) => ({ default: m.ResearchHistoryPage })),
-);
-const ProfilePage = lazy(() =>
-  import("@/pages/app/ProfilePage").then((m) => ({ default: m.ProfilePage })),
-);
-const AccountSettingsPage = lazy(() =>
-  import("@/pages/app/AccountSettingsPage").then((m) => ({ default: m.AccountSettingsPage })),
-);
-const SecuritySettingsPage = lazy(() =>
-  import("@/pages/app/SecuritySettingsPage").then((m) => ({ default: m.SecuritySettingsPage })),
-);
-const MemorySettingsPage = lazy(() =>
-  import("@/pages/app/MemorySettingsPage").then((m) => ({ default: m.MemorySettingsPage })),
-);
+const LandscapeLandingPage = routeLoaders.LandscapeLandingPage.Component;
+const MethodologyPage = routeLoaders.MethodologyPage.Component;
+const ResearchGuidePage = routeLoaders.ResearchGuidePage.Component;
+const SignUpPage = routeLoaders.SignUpPage.Component;
+const SignInPage = routeLoaders.SignInPage.Component;
+const VerifyEmailPage = routeLoaders.VerifyEmailPage.Component;
+const TwoFactorPage = routeLoaders.TwoFactorPage.Component;
+const RecoverAccountPage = routeLoaders.RecoverAccountPage.Component;
+const ResetPasswordPage = routeLoaders.ResetPasswordPage.Component;
+const OAuthCallbackPage = routeLoaders.OAuthCallbackPage.Component;
+const DashboardPage = routeLoaders.DashboardPage.Component;
+const SearchDiscoveryPage = routeLoaders.SearchDiscoveryPage.Component;
+const PaperDetailPage = routeLoaders.PaperDetailPage.Component;
+const ProjectsPage = routeLoaders.ProjectsPage.Component;
+const ProjectWorkspacePage = routeLoaders.ProjectWorkspacePage.Component;
+const EvidenceOverviewPage = routeLoaders.EvidenceOverviewPage.Component;
+const ResearchSynthesisPage = routeLoaders.ResearchSynthesisPage.Component;
+const ResearchHistoryPage = routeLoaders.ResearchHistoryPage.Component;
+const ProfilePage = routeLoaders.ProfilePage.Component;
+const AccountSettingsPage = routeLoaders.AccountSettingsPage.Component;
+const SecuritySettingsPage = routeLoaders.SecuritySettingsPage.Component;
+const MemorySettingsPage = routeLoaders.MemorySettingsPage.Component;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -97,6 +58,7 @@ function RouteFallback() {
 }
 
 export function AppRoutes() {
+  useNavigationIntent();
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>

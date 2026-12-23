@@ -833,3 +833,31 @@ test("project list records open immediately without downloading the same project
   await expect(page.getByRole("textbox", { name: "Active Research Question", exact: true })).toHaveValue(project.research_question);
   expect(detailReads).toBe(0);
 });
+
+test.describe("Mobile Google sign-in", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("one tap starts one redirect and the callback owns session setup", async ({ page }) => {
+    await installApiMocks(page, { signedIn: false });
+    let starts = 0;
+    let exchanges = 0;
+    let probes = 0;
+    await page.route("**/api/v1/auth/oauth/google/start", async route => {
+      starts++;
+      await route.fulfill({ json: { authorization_url: "/auth/oauth/callback?code=test&state=test" } });
+    });
+    await page.route("**/api/v1/auth/oauth/google/callback", async route => {
+      exchanges++;
+      await route.fulfill({ json: { status: "authenticated", user: SAMPLE_USER } });
+    });
+    await page.goto("/auth/sign-in");
+    const button = page.getByRole("button", { name: "Continue with Google" });
+    await expect(button).toBeVisible();
+    page.on("request", request => {
+      if (/auth\/(me|refresh)$/.test(request.url()) && page.url().includes("/oauth/callback")) probes++;
+    });
+    await button.tap();
+    await expect(page).toHaveURL(/\/app$/);
+    expect({ starts, exchanges, probes }).toEqual({ starts: 1, exchanges: 1, probes: 0 });
+  });
+});

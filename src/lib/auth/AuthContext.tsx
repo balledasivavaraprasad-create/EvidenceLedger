@@ -93,6 +93,12 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
 
   useEffect(() => {
     if (initialUser !== undefined) return;
+    // The callback establishes the session. A late anonymous /me or refresh
+    // response could otherwise clear the newly authenticated user.
+    if (window.location.pathname === "/auth/oauth/callback") {
+      setStatus("unauthenticated");
+      return;
+    }
     const controller = new AbortController();
     void (async () => {
       try {

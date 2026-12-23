@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { preconnect } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
@@ -30,9 +31,18 @@ export function GoogleSignInButton({
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const reset = () => {
+      setLoading(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   const handleClick = async () => {
     setLoading(true);
     try {
+      preconnect("https://accounts.google.com");
       const { authorization_url } = await authApi.startGoogleOAuth();
       window.location.assign(authorization_url);
     } catch (err) {
@@ -78,7 +88,7 @@ export function GoogleSignInButton({
           </svg>
         }
       >
-        {label}
+        {loading ? "Opening Google…" : label}
       </Button>
       {oauthEnabled === false ? (
         <p className="text-center font-mono text-[11px] text-[#a5a5a5]">

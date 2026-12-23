@@ -48,7 +48,7 @@ function captureCsrfFromResponse(response: Response): void {
   }
 }
 
-async function resolveCsrfToken(): Promise<string | null> {
+export async function resolveCsrfToken(): Promise<string | null> {
   const cookieVal = getCookieValue("el_csrf");
   if (cookieVal) {
     inMemoryCsrfToken = cookieVal;

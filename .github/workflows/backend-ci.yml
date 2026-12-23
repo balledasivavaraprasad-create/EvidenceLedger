@@ -42,6 +42,11 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install headers for the pinned Pillow source build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libjpeg-dev zlib1g-dev
+
       - name: Install locked dependencies
         run: uv sync --locked --dev
 

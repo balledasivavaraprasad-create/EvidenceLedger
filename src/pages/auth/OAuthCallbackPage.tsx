@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
+import { routeLoaders } from "@/lib/navigation/routes";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -67,7 +68,12 @@ export function OAuthCallbackPage() {
 
     void (async () => {
       try {
-        const res = await authApi.exchangeGoogleOAuth(code, state);
+        const exchange = authApi.exchangeGoogleOAuth(code, state);
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+        if (!connection?.saveData && !connection?.effectiveType?.includes("2g")) {
+          void routeLoaders.DashboardPage.load().catch(() => undefined);
+        }
+        const res = await exchange;
         if (res.status === "authenticated" && res.user) {
           setAuthenticatedUser(res.user);
           navigate("/app", { replace: true });

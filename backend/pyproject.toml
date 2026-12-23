@@ -14,6 +14,7 @@ dependencies = [
   "mem0ai>=2.2.0",
   "meteorjson[orjson]>=3.13.0,<4",
   "nemoguardrails>=0.25.0",
+  "pillow",
   "pdfplumber>=0.11.4",
   "pinecone>=11.0.0",
   "presidio-analyzer>=2.2.366",
@@ -52,6 +53,8 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
 "tests/**" = ["S101"]
 
 [tool.uv.sources]
+# GHSA-rr9w-vmjp-9cg9: upstream fix until a patched stable wheel ships.
+pillow = { url = "https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz" }
 en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
 
 # Remove the vulnerable upstream distribution; meteorjson[orjson] supplies

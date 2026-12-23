@@ -33,6 +33,11 @@ jobs:
       - name: Semgrep SAST (Python & TypeScript)
         run: uvx semgrep scan --config p/python --config p/typescript --error --quiet
 
+      - name: Install headers for the pinned Pillow source build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libjpeg-dev zlib1g-dev
+
       - name: Python Dependency Audit (pip-audit)
         working-directory: backend
         env:

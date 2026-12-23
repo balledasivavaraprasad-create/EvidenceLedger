@@ -3,6 +3,12 @@ FROM ghcr.io/astral-sh/uv:0.11.19 AS uv_bin
 FROM python:3.13-slim-bookworm AS build
 WORKDIR /src
 
+# Build the pinned Pillow security fix from source until patched wheels ship.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential libjpeg62-turbo-dev zlib1g-dev libfreetype6-dev libtiff-dev \
+    libwebp-dev libopenjp2-7-dev liblcms2-dev libharfbuzz-dev libfribidi-dev && \
+    rm -rf /var/lib/apt/lists/*
+
 COPY --from=uv_bin /uv /uvx /usr/local/bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -19,6 +25,11 @@ COPY app ./app
 FROM python:3.13-slim-bookworm AS runtime
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libjpeg62-turbo zlib1g libfreetype6 libtiff6 libwebp7 libwebpmux3 libwebpdemux2 \
+    libopenjp2-7 liblcms2-2 libharfbuzz0b libfribidi0 && \
+    rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system --gid 1001 appgroup && \
     useradd --system --uid 1001 --gid 1001 --home-dir /app --shell /usr/sbin/nologin appuser && \
     mkdir -p /app/data/artifacts && \
@@ -30,6 +41,8 @@ COPY --from=build --chown=1001:1001 --link /src/app /app/app
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
+
+RUN python -c "from PIL import Image, ImageMath, ImageFont, ImageCms, WebPImagePlugin"
 
 USER 1001:1001
 EXPOSE 8000

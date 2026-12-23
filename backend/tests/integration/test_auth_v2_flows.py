@@ -131,6 +131,14 @@ async def test_cookie_csrf_signup_mfa_and_recovery_flows() -> None:
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as api:
+        anonymous = await api.get("/api/v1/auth/me")
+        assert anonymous.status_code == 401
+        assert anonymous.headers["X-Session-Refresh"] == "unavailable"
+        api.cookies.set("el_refresh", "test-cookie")
+        expired = await api.get("/api/v1/auth/me")
+        assert "X-Session-Refresh" not in expired.headers
+        api.cookies.clear()
+
         # 1. Username availability check
         chk1 = await api.get("/api/v1/auth/check-username", params={"username": "Ada_Bench"})
         assert chk1.status_code == 200

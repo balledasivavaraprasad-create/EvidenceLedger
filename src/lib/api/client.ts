@@ -182,6 +182,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (
       response.status === 401 &&
       !skipAuthRefresh &&
+      !controller.signal.aborted &&
+      response.headers.get("X-Session-Refresh") !== "unavailable" &&
       !path.startsWith("/api/v1/auth/login") &&
       !path.startsWith("/api/v1/auth/refresh") &&
       !path.startsWith("/api/v1/auth/mfa/challenge")
@@ -190,7 +192,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       if (refreshed) {
         response = await execute();
       } else {
-        onSessionExpiredCallback?.();
+        if (!controller.signal.aborted) onSessionExpiredCallback?.();
       }
     }
 

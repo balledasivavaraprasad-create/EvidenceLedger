@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { routeLoaders } from "@/lib/navigation/routes";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
 import { useAnnouncer } from "@/components/ui/LiveAnnouncer";
 import { PasswordField } from "@/components/ui/PasswordField";
-import { ApiClientError } from "@/lib/api/client";
+import { ApiClientError, resolveCsrfToken } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { signInSchema, type SignInFormValues } from "@/lib/validation/authSchemas";
 
@@ -67,7 +68,12 @@ export function SignInPage() {
     }
 
     try {
-      const outcome = await login(identifier, values.password);
+      const pendingLogin = login(identifier, values.password);
+      const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (!network?.saveData && !network?.effectiveType?.includes("2g")) {
+        void routeLoaders.DashboardPage.load().catch(() => undefined);
+      }
+      const outcome = await pendingLogin;
       if (outcome.mfaRequired) {
         announce("Two-factor authentication required", "polite");
         navigate("/auth/two-factor", {
@@ -136,6 +142,7 @@ export function SignInPage() {
         ) : null}
 
         <form
+          onFocus={() => { void resolveCsrfToken(); }}
           noValidate
           onSubmit={(e) => {
             void handleSubmit(onSubmit)(e);

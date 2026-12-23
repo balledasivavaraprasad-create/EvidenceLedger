@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import { Button } from "@/components/ui/Button";
+import { routeLoaders } from "@/lib/navigation/routes";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
 
@@ -19,6 +20,7 @@ export function GoogleSignInButton({
   const [oauthEnabled, setOauthEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
+    preconnect("https://accounts.google.com");
     const controller = new AbortController();
     void authApi
       .getCapabilities(controller.signal)
@@ -64,8 +66,10 @@ export function GoogleSignInButton({
     onError("");
     setLoading(true);
     try {
-      preconnect("https://accounts.google.com");
-      const { authorization_url } = await authApi.startGoogleOAuth(controller.signal);
+      const redirect = authApi.startGoogleOAuth(controller.signal);
+      // Cache only the static callback module, never a user's OAuth state.
+      void routeLoaders.OAuthCallbackPage.load().catch(() => undefined);
+      const { authorization_url } = await redirect;
       if (!controller.signal.aborted) window.location.assign(authorization_url);
     } catch (err) {
       if (controller.signal.aborted) return;

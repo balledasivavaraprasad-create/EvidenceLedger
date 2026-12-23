@@ -55,6 +55,15 @@ describe("apiRequest & AuthContext", () => {
     document.cookie = "el_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 
+  it("skips refresh when the server confirms no refresh cookie exists", async () => {
+    const request = vi.fn(async () => new Response(null, {
+      status: 401, headers: { "X-Session-Refresh": "unavailable" },
+    }));
+    vi.stubGlobal("fetch", request);
+    await expect(apiRequest("/api/v1/auth/me")).rejects.toMatchObject({ status: 401 });
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it("injects X-CSRF-Token on mutating requests and performs single-flight refresh on 401", async () => {
     document.cookie = "el_csrf=csrf-token-xyz; path=/";
     let projectsAttempts = 0;

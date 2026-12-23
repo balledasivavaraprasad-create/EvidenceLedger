@@ -98,6 +98,7 @@ async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
     }
 
     if (url.includes("/auth/register") && method === "POST") {
+      authed = true;
       return route.fulfill({
         status: 201,
         contentType: "application/json",
@@ -106,20 +107,8 @@ async function installApiMocks(page: Page, opts: { signedIn: boolean }) {
           email: SAMPLE_USER.email,
           username: SAMPLE_USER.username,
           email_verified: false,
-          next_step: "verify_email",
-          message: "Verification email sent.",
-          email_delivery_status: "dev_fallback",
-          debug_verification_token: "e2e-verify-tok-1234567890abcd",
+          user: { ...SAMPLE_USER, email_verified: false },
         }),
-      });
-    }
-
-    if (url.includes("/auth/verify-email") && method === "POST") {
-      authed = true;
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify(SAMPLE_USER),
       });
     }
 
@@ -446,7 +435,7 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await assertZeroCriticalA11y(page);
   });
 
-  test("signs up from the landing, verifies and enters the workspace", async ({
+  test("opens the workspace directly after signup", async ({
     page,
   }) => {
     await installApiMocks(page, { signedIn: false });
@@ -464,10 +453,6 @@ test.describe("EvidenceLedger Landing, Auth & Research Workspace E2E", () => {
     await page.getByLabel(/^Re-enter password/i).fill("ResearchPass2026");
     await page.getByRole("button", { name: /Create Account & Continue/i }).click();
 
-    await expect(page.getByRole("heading", { name: /Verify your email address/i })).toBeVisible();
-    await page.getByRole("button", { name: /Verify Email Address/i }).click();
-    await expect(page.getByRole("heading", { name: /Email identity confirmed/i })).toBeVisible();
-    await page.getByRole("button", { name: /Enter Research Workspace/i }).click();
     await expect(page.getByRole("heading", { name: /Research workspace/i })).toBeVisible();
   });
 });
@@ -886,4 +871,34 @@ test.describe("Mobile Google sign-in", () => {
     await expect(page).toHaveURL(/callback.*access_denied/);
     expect(starts).toBe(3);
   });
+});
+
+test("mobile recovery accepts six digits including a leading zero and shows readable feedback", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await installApiMocks(page, {signedIn:false});
+  await page.route("**/api/v1/auth/recover-account", route => route.fulfill({json:{message:"Check your email."}}));
+  await page.route("**/api/v1/auth/reset-password", route => {
+    const {email, code} = route.request().postDataJSON();
+    return email === SAMPLE_USER.email && code === "012345"
+      ? route.fulfill({json:{message:"Password updated."}})
+      : route.fulfill({status:400,json:{detail:"Incorrect code."}});
+  });
+  await page.goto("/auth/recover-account");
+  await page.getByLabel(/Email address/).fill(SAMPLE_USER.email);
+  await page.getByRole("button",{name:"Send reset code"}).click();
+  await expect(page.getByLabel(/Email address/)).toHaveValue(SAMPLE_USER.email);
+  const code = page.getByLabel(/Six-digit code/);
+  await code.fill("999999");
+  await page.getByLabel(/^New password/).fill("ResearchPass2026");
+  await page.getByLabel(/^Confirm new password/).fill("ResearchPass2026");
+  const submit = page.getByRole("button",{name:"Update Password"});
+  await submit.click();
+  await expect(page.getByText("Incorrect code.")).toBeVisible();
+  await assertZeroCriticalA11y(page);
+  await code.fill("012345");
+  await submit.click();
+  await expect(page.getByRole("heading",{name:"Password updated."})).toBeVisible();
+  await assertZeroCriticalA11y(page);
+  await page.goto("/auth/verify-email");
+  await expect(page).toHaveURL(/auth\/sign-in/);
 });

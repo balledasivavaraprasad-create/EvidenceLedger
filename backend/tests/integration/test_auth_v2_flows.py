@@ -2,7 +2,7 @@ import json
 import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 import pyotp
@@ -65,21 +65,29 @@ def _build_in_memory_auth_db() -> tuple[MagicMock, dict[str, Any]]:
             if row.get("user_id") == filt.get("user_id") and row.get("revoked_at") is None:
                 row.update(upd.get("$set", {}))
 
-    async def t_insert_one(doc: dict[str, Any]) -> None:
-        action_tokens_store[doc["_id"]] = doc
+    async def issue(q: dict[str, Any], update: dict[str, Any], *, upsert: bool) -> None:
+        row = action_tokens_store.get(q["_id"])
+        if row and row["created_at"] > q["created_at"]["$lte"]:
+            raise DuplicateKeyError("cooldown")
+        action_tokens_store[q["_id"]] = update["$set"]
 
-    async def t_find_one(q: dict[str, Any]) -> dict[str, Any] | None:
-        for row in action_tokens_store.values():
-            if row.get("token_hash") == q.get("token_hash") and row.get("purpose") == q.get(
-                "purpose"
-            ):
-                return row
+    async def reserve(q: dict[str, Any], update: dict[str, Any]) -> dict[str, Any] | None:
+        row = action_tokens_store.get(q["_id"])
+        if (
+            row
+            and row["expires_at"] > q["expires_at"]["$gt"]
+            and row["attempts_left"] > q["attempts_left"]["$gt"]
+        ):
+            row["attempts_left"] += update["$inc"]["attempts_left"]
+            return row
         return None
 
-    async def t_update_one(filt: dict[str, Any], upd: dict[str, Any]) -> None:
-        row = action_tokens_store.get(filt.get("_id", ""))
-        if row is not None:
-            row.update(upd.get("$set", {}))
+    async def discard(q: dict[str, Any]) -> MagicMock:
+        row = action_tokens_store.get(q["_id"])
+        if row and row["token_hash"] == q["token_hash"]:
+            del action_tokens_store[q["_id"]]
+            return MagicMock(deleted_count=1)
+        return MagicMock(deleted_count=0)
 
     db = MagicMock()
     cols = {
@@ -95,9 +103,9 @@ def _build_in_memory_auth_db() -> tuple[MagicMock, dict[str, Any]]:
             update_many=AsyncMock(side_effect=s_update_many),
         ),
         "auth_action_tokens": MagicMock(
-            insert_one=AsyncMock(side_effect=t_insert_one),
-            find_one=AsyncMock(side_effect=t_find_one),
-            update_one=AsyncMock(side_effect=t_update_one),
+            update_one=AsyncMock(side_effect=issue),
+            find_one_and_update=AsyncMock(side_effect=reserve),
+            delete_one=AsyncMock(side_effect=discard),
         ),
     }
     db.__getitem__.side_effect = cols.__getitem__
@@ -109,7 +117,7 @@ def _build_in_memory_auth_db() -> tuple[MagicMock, dict[str, Any]]:
 
 
 @pytest.mark.asyncio
-async def test_cookie_csrf_signup_verify_mfa_and_recovery_flows() -> None:
+async def test_cookie_csrf_signup_mfa_and_recovery_flows() -> None:
     db, stores = _build_in_memory_auth_db()
     settings = Settings(
         _env_file=None,
@@ -144,24 +152,12 @@ async def test_cookie_csrf_signup_verify_mfa_and_recovery_flows() -> None:
         reg_body = reg.json()
         assert reg_body["email_verified"] is False
         assert reg_body["username"] == "ada_bench"
-        verify_token = reg_body["debug_verification_token"]
-        assert verify_token
+        assert "debug_verification_token" not in reg_body
+        assert (await api.get("/api/v1/auth/me")).status_code == 200
 
         # Taken username now reports unavailable
         chk2 = await api.get("/api/v1/auth/check-username", params={"username": "ada_bench"})
         assert chk2.json()["available"] is False
-
-        # Unverified login blocked with 403
-        unverified_login = await api.post(
-            "/api/v1/auth/login",
-            json={"identifier": "ada_bench", "password": "StrongPassword#2026!"},
-        )
-        assert unverified_login.status_code == 403
-
-        # 3. Verify email
-        ver = await api.post("/api/v1/auth/verify-email", json={"token": verify_token})
-        assert ver.status_code == 200
-        assert ver.json()["email_verified"] is True
 
         # 4. Login via USERNAME -> sets HttpOnly cookies + CSRF cookie
         login = await api.post(
@@ -223,13 +219,30 @@ async def test_cookie_csrf_signup_verify_mfa_and_recovery_flows() -> None:
         assert (await api.get("/api/v1/auth/me")).status_code == 200
 
         # Password recovery & reset revokes sessions
-        rec = await api.post("/api/v1/auth/recover-account", json={"email": "ada@example.org"})
-        assert rec.status_code == 200
-        reset_tok = rec.json()["debug_reset_token"]
-        rst = await api.post(
-            "/api/v1/auth/reset-password",
-            json={"token": reset_tok, "new_password": "NewPassword#2026!"},
-        )
+        address = {"email": "ada@example.org"}
+        with (
+            patch("app.api.v1.auth.recovery_available", return_value=True),
+            patch("app.api.v1.auth.send_recovery_email", new_callable=AsyncMock) as send,
+        ):
+            send.return_value.sent = True
+            rec = await api.post("/api/v1/auth/recover-account", json=address)
+            other = await api.post(
+                "/api/v1/auth/recover-account", json={"email": "unknown@example.org"}
+            )
+            assert rec.status_code == 200 and rec.json() == other.json()
+            await api.post("/api/v1/auth/recover-account", json=address)
+            send.assert_awaited_once()
+            assert send.await_args is not None
+            code = send.await_args.kwargs["code"]
+            assert len(code) == 6 and code.isdigit() and code not in rec.text
+        payload = {**address, "code": code, "new_password": "NewPassword#2026!"}
+        path = "/api/v1/auth/reset-password"
+        assert (await api.post(path, json={**payload, "code": "invalid"})).status_code == 422
+        assert (
+            await api.post(path, json={**payload, "email": "other@example.org"})
+        ).status_code == 400
+        rst = await api.post(path, json=payload)
+        assert (await api.post(path, json=payload)).status_code == 400
         assert rst.status_code == 200
         assert (await api.get("/api/v1/auth/me")).status_code == 401
         assert all(s["revoked_at"] is not None for s in stores["sessions"].values())
@@ -304,3 +317,19 @@ async def test_google_oauth_flow_and_new_user_username_onboarding() -> None:
     finally:
         await mock_http.aclose()
         _ = (UTC, datetime, timedelta)
+
+
+@pytest.mark.asyncio
+async def test_reset_attempts_expiry_and_replacement() -> None:
+    db, stores = _build_in_memory_auth_db()
+    repo = AuthRepository(db)
+    assert await repo.issue_reset_code("a", "first")
+    for _ in range(5):
+        assert not await repo.consume_reset_code("a", "wrong")
+    assert not await repo.consume_reset_code("a", "first")
+    row = stores["tokens"]["reset:a"]
+    row["created_at"] -= timedelta(minutes=2)
+    assert await repo.issue_reset_code("a", "second")
+    assert not await repo.consume_reset_code("a", "first")
+    stores["tokens"]["reset:a"]["expires_at"] -= timedelta(minutes=11)
+    assert not await repo.consume_reset_code("a", "second")

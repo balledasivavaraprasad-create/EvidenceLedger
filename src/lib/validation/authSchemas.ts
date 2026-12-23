@@ -77,7 +77,8 @@ export type RecoverAccountValues = z.infer<typeof recoverAccountSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().trim().min(16, "Enter the recovery token from your email").max(256),
+    email: recoverAccountSchema.shape.email,
+    code: z.string().trim().regex(/^[0-9]{6}$/, "Enter the six-digit code from your email"),
     newPassword: z
       .string()
       .min(8, "Password must be at least 8 characters")

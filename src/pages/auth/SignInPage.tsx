@@ -29,10 +29,6 @@ export function SignInPage() {
   const state = (location.state as SignInLocationState | null) ?? null;
 
   const [serverError, setServerError] = useState<string | null>(null);
-  const [needsVerificationLink, setNeedsVerificationLink] = useState(false);
-  const [unverifiedIdentifier, setUnverifiedIdentifier] = useState("");
-  const [resendingVerification, setResendingVerification] = useState(false);
-
   const savedIdentifier =
     state?.prefillIdentifier ??
     (typeof window !== "undefined" ? window.localStorage.getItem(REMEMBERED_IDENTIFIER_KEY) ?? "" : "");
@@ -59,7 +55,6 @@ export function SignInPage() {
 
   const onSubmit = async (values: SignInFormValues) => {
     setServerError(null);
-    setNeedsVerificationLink(false);
     clearSessionNotice();
 
     const identifier = values.identifier.trim();
@@ -86,10 +81,6 @@ export function SignInPage() {
     } catch (err) {
       if (err instanceof ApiClientError) {
         setServerError(err.detail);
-        if (err.status === 403 && err.detail.toLowerCase().includes("verified")) {
-          setNeedsVerificationLink(true);
-          setUnverifiedIdentifier(identifier);
-        }
       } else {
         setServerError("Unable to sign in right now. Please try again.");
       }
@@ -141,39 +132,6 @@ export function SignInPage() {
             className="space-y-2 rounded-lg border border-[#EF4444]/40 bg-[#991B1B]/25 px-4 py-3 font-sans text-xs text-[#FECACA]"
           >
             <p>{serverError}</p>
-            {needsVerificationLink ? (
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  disabled={resendingVerification}
-                  onClick={() => {
-                    void (async () => {
-                      setResendingVerification(true);
-                      try {
-                        const { authApi } = await import("@/lib/api/auth");
-                        const res = await authApi.resendVerification(unverifiedIdentifier);
-                        navigate("/auth/verify-email", {
-                          state: {
-                            email: unverifiedIdentifier.includes("@")
-                              ? unverifiedIdentifier
-                              : undefined,
-                            deliveryNote: res.message,
-                            debugToken: res.debug_reset_token ?? undefined,
-                          },
-                        });
-                      } finally {
-                        setResendingVerification(false);
-                      }
-                    })();
-                  }}
-                  className="inline-flex font-medium text-[#bebebe] underline underline-offset-4 hover:text-white disabled:opacity-60"
-                >
-                  {resendingVerification
-                    ? "Sending verification email…"
-                    : "Send verification link & verify now →"}
-                </button>
-              </div>
-            ) : null}
           </div>
         ) : null}
 

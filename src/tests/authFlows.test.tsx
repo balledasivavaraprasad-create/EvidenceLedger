@@ -10,7 +10,6 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { SignInPage } from "@/pages/auth/SignInPage";
 import { SignUpPage } from "@/pages/auth/SignUpPage";
 import { TwoFactorPage } from "@/pages/auth/TwoFactorPage";
-import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage";
 
 const VERIFIED_USER: UserPublic = {
   id: "usr-99",
@@ -49,7 +48,6 @@ function renderAuthRouter(initialEntries: string[], initialUser?: UserPublic | n
               <Route path="/" element={<div>Landing Home</div>} />
               <Route path="/auth/sign-up" element={<SignUpPage />} />
               <Route path="/auth/sign-in" element={<SignInPage />} />
-              <Route path="/auth/verify-email" element={<VerifyEmailPage />} />
               <Route path="/auth/two-factor" element={<TwoFactorPage />} />
               <Route
                 path="/app"
@@ -80,7 +78,7 @@ describe("Authentication & recovery flows", () => {
     );
   });
 
-  it("checks username availability live and routes sign-up to email verification", async () => {
+  it("checks username availability live and opens the workspace after sign-up", async () => {
     const user = userEvent.setup({ delay: null });
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
@@ -101,9 +99,7 @@ describe("Authentication & recovery flows", () => {
             email: "hopper@lab.org",
             username: "grace_hopper",
             email_verified: false,
-            next_step: "verify_email",
-            message: "Account created.",
-            debug_verification_token: "verify-tok-1234567890abcdef",
+            user: { ...VERIFIED_USER, email_verified: false, totp_enabled: false },
           },
           201,
         );
@@ -142,10 +138,7 @@ describe("Authentication & recovery flows", () => {
 
     await user.click(screen.getByRole("button", { name: /Create Account & Continue/i }));
 
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { name: /Verify your email address/i })).toBeInTheDocument(),
-    );
-    expect(screen.getByText(/hopper@lab\.org/i)).toBeInTheDocument();
+    expect(await screen.findByTestId("workspace-root")).toBeInTheDocument();
   });
 
   it("gates MFA-enabled sign-in before entering protected workspace", async () => {

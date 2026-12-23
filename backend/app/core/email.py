@@ -102,6 +102,50 @@ async def _send_resend_https(
         )
 
 
+def recovery_available(settings: Settings) -> bool:
+    return bool(
+        (settings.brevo_api_key and settings.brevo_from_email)
+        or (settings.smtp_password and settings.smtp_host)
+        or (
+            settings.resend_api_key
+            and settings.resend_from_email
+            and not settings.resend_from_email.lower().endswith("@resend.dev")
+        )
+    )
+
+
+async def _send_brevo(
+    settings: Settings,
+    to_email: str,
+    subject: str,
+    text_body: str,
+    html_body: str,
+) -> EmailDeliveryResult:
+    """Never log recipient addresses, codes, headers or the provider response body."""
+    try:
+        async with httpx.AsyncClient(timeout=12) as client:
+            resp = await client.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": settings.brevo_api_key or ""},
+                json={
+                    "sender": {"email": settings.brevo_from_email, "name": settings.smtp_from_name},
+                    "to": [{"email": to_email}],
+                    "subject": subject,
+                    "textContent": text_body,
+                    "htmlContent": html_body,
+                },
+            )
+            resp.raise_for_status()
+            if resp.status_code == 201 and resp.json().get("messageId"):
+                return EmailDeliveryResult(sent=True, status="sent", note="Accepted by Brevo.")
+            _LOGGER.warning("Unexpected Brevo response (status=%s)", resp.status_code)
+    except httpx.HTTPStatusError as exc:
+        _LOGGER.warning("Brevo rejected email (status=%s)", exc.response.status_code)
+    except (httpx.RequestError, ValueError, AttributeError) as exc:
+        _LOGGER.warning("Brevo delivery failed (%s)", type(exc).__name__)
+    return EmailDeliveryResult(sent=False, status="smtp_error", note="Email delivery failed.")
+
+
 async def send_transactional_email(
     *,
     settings: Settings,
@@ -111,6 +155,8 @@ async def send_transactional_email(
     html_body: str,
 ) -> EmailDeliveryResult:
     """Send transactional email via verified domain (Resend) or Gmail SMTP, with fallback."""
+    if settings.brevo_api_key and settings.brevo_from_email:
+        return await _send_brevo(settings, to_email, subject, text_body, html_body)
     has_custom_resend_domain = bool(
         settings.resend_api_key
         and settings.resend_from_email
@@ -118,9 +164,7 @@ async def send_transactional_email(
     )
     has_smtp = bool(settings.smtp_password and settings.smtp_host)
 
-    # Prefer verified custom Resend domain, else Gmail SMTP when configured (avoids sandbox spam),
-    # else Resend sandbox (`onboarding@resend.dev`).
-    if settings.resend_api_key and (has_custom_resend_domain or not has_smtp):
+    if has_custom_resend_domain:
         resend_result = await _send_resend_https(
             settings=settings,
             to_email=to_email,
@@ -172,7 +216,6 @@ def _render_email_card(
     body: str,
     cta_url: str,
     cta_label: str,
-    token: str | None = None,
     details: list[tuple[str, str]] | None = None,
     footnote: str | None = None,
 ) -> str:
@@ -197,20 +240,6 @@ def _render_email_card(
             'border-radius:10px;border-collapse:collapse;">'
             f"{rows_html}"
             "</table>"
-        )
-
-    token_block = ""
-    if token:
-        token_block = (
-            '<div style="margin:20px 0 0;padding:14px 16px;background-color:#F8FAFC;'
-            'border:1px solid #E2E8F0;border-radius:10px;">'
-            '<p style="margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0.08em;'
-            'text-transform:uppercase;color:#64748B;">Or paste this code</p>'
-            "<p style=\"margin:0;font-family:'SFMono-Regular',"
-            "Consolas,'Liberation Mono',Menlo,monospace;"
-            f'font-size:13px;line-height:1.5;color:#0F172A;word-break:break-all;">'
-            f"{html.escape(token)}</p>"
-            "</div>"
         )
 
     safe_url = html.escape(cta_url, quote=True)
@@ -257,48 +286,11 @@ def _render_email_card(
         'style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;'
         f'color:#FFFFFF;text-decoration:none;border-radius:8px;">{html.escape(cta_label)}</a>'
         "</td></tr></table>"
-        f"{token_block}"
         "</td></tr>"
         '<tr><td style="padding:16px 28px;background-color:#F8FAFC;border-top:1px solid #F1F5F9;">'
         f'<p style="margin:0;font-size:12px;line-height:1.5;color:#64748B;">{footer_note}</p>'
         "</td></tr></table>"
         "</td></tr></table></body></html>"
-    )
-
-
-async def send_verification_email(
-    *,
-    settings: Settings,
-    to_email: str,
-    username: str,
-    token: str,
-    frontend_base: str | None = None,
-) -> EmailDeliveryResult:
-    """Send account email verification link and fallback code."""
-    base = (frontend_base or settings.frontend_base_url).rstrip("/")
-    verify_url = f"{base}/auth/verify-email?token={token}"
-    subject = "Verify your EvidenceLedger researcher account"
-    text_body = (
-        f"Hello @{username},\n\n"
-        "Complete your EvidenceLedger registration by verifying your email address:\n\n"
-        f"{verify_url}\n\n"
-        f"Or enter this verification token manually: {token}\n\n"
-        "This link expires in 24 hours.\n"
-    )
-    html_body = _render_email_card(
-        eyebrow="EvidenceLedger · Email Verification",
-        heading=f"Verify your identity, @{username}",
-        body="Click below to verify your email address and open your EvidenceLedger workspace.",
-        cta_url=verify_url,
-        cta_label="Verify Email Address",
-        token=token,
-    )
-    return await send_transactional_email(
-        settings=settings,
-        to_email=to_email,
-        subject=subject,
-        text_body=text_body,
-        html_body=html_body,
     )
 
 
@@ -459,31 +451,24 @@ async def send_recovery_email(
     *,
     settings: Settings,
     to_email: str,
-    token: str,
-    frontend_base: str | None = None,
+    code: str,
 ) -> EmailDeliveryResult:
-    """Send password reset email via SMTP."""
-    base = (frontend_base or settings.frontend_base_url).rstrip("/")
-    reset_url = f"{base}/auth/reset-password?token={token}"
-    subject = "Reset your EvidenceLedger password"
-    text_body = (
-        "A password recovery request was submitted for your EvidenceLedger account.\n\n"
-        f"Reset link: {reset_url}\n\n"
-        f"Single-use reset token: {token}\n\n"
-        "This link expires in 1 hour. Ignore if you did not request this.\n"
+    text = (
+        f"Your EvidenceLedger password reset code is {code}. "
+        "It expires in 10 minutes. Never share this code. "
+        "If you did not request a reset, ignore this email."
     )
-    html_body = _render_email_card(
-        eyebrow="EvidenceLedger · Account Recovery",
-        heading="Reset your password",
-        body="Use the single-use recovery button below within 1 hour to choose a new password.",
-        cta_url=reset_url,
-        cta_label="Reset Password",
-        token=token,
+    body = (
+        '<div style="font:16px/1.6 Arial,sans-serif;color:#1b2418;background:#fafaf5;padding:28px">'
+        '<strong>EvidenceLedger</strong><h1 style="font-size:24px">Reset your password</h1>'
+        "<p>Enter this code in EvidenceLedger within 10 minutes.</p>"
+        f'<p style="font:bold 32px monospace;letter-spacing:5px">{html.escape(code)}</p>'
+        "<p>Never share this code. If you did not request a reset, ignore this email.</p></div>"
     )
     return await send_transactional_email(
         settings=settings,
         to_email=to_email,
-        subject=subject,
-        text_body=text_body,
-        html_body=html_body,
+        subject="Your EvidenceLedger password reset code",
+        text_body=text,
+        html_body=body,
     )

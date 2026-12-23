@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
 import { useAnnouncer } from "@/components/ui/LiveAnnouncer";
 import { PasswordField } from "@/components/ui/PasswordField";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
 import { useUsernameAvailability } from "@/lib/auth/useUsernameAvailability";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/validation/authSchemas";
 
 export function SignUpPage() {
+  const { setAuthenticatedUser } = useAuth();
   const navigate = useNavigate();
   const { announce } = useAnnouncer();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -74,17 +76,13 @@ export function SignUpPage() {
         confirmPassword: "",
       });
 
-      announce("Account created. Next step: verify your email address.", "polite");
-      navigate("/auth/verify-email", {
-        replace: true,
-        state: {
-          email: result.email,
-          username: result.username,
-          deliveryStatus: result.email_delivery_status,
-          deliveryNote: result.email_delivery_note ?? result.message,
-          debugToken: result.debug_verification_token ?? undefined,
-        },
-      });
+      if (!result.user) {
+        navigate("/auth/sign-in", { replace: true, state: { prefillIdentifier: result.email } });
+        return;
+      }
+      setAuthenticatedUser(result.user);
+      announce("Your workspace is ready.", "polite");
+      navigate("/app", { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         if (err.status === 409) {
@@ -114,9 +112,9 @@ export function SignUpPage() {
 
   return (
     <AuthShell
-      eyebrow="Researcher Onboarding · Step 01"
+      eyebrow="Researcher access"
       title="Create your ledger account."
-      subtitle="Create your account with a verified email and @handle to save research runs, projects, and citations."
+      subtitle="Save your research, organise projects and return to your sources."
       footer={
         <p>
           Already registered?{" "}
@@ -199,7 +197,7 @@ export function SignUpPage() {
             required
             tone="obsidian"
             error={errors.email?.message}
-            hint="Used for verification, recovery notices, and security alerts."
+            hint="Use an address you can access if you forget your password."
           >
             {(a11y) => (
               <input

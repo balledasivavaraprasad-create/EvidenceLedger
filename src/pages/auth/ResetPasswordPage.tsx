@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "@/components/icons";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
@@ -12,13 +12,10 @@ import { ApiClientError } from "@/lib/api/client";
 import { resetPasswordSchema, type ResetPasswordValues } from "@/lib/validation/authSchemas";
 
 export function ResetPasswordPage() {
-  const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const stateToken = (location.state as { debugToken?: string } | null)?.debugToken;
-  const queryToken = searchParams.get("token") ?? "";
-
+  const email = (location.state as { email?: string } | null)?.email ?? "";
   const [serverError, setServerError] = useState<string | null>(null);
   const [doneMessage, setDoneMessage] = useState<string | null>(null);
 
@@ -31,7 +28,7 @@ export function ResetPasswordPage() {
     resolver: zodResolver(resetPasswordSchema),
     mode: "onTouched",
     defaultValues: {
-      token: queryToken || stateToken || "",
+      email, code: "",
       newPassword: "",
       confirmPassword: "",
     },
@@ -40,12 +37,12 @@ export function ResetPasswordPage() {
   const onSubmit = async (values: ResetPasswordValues) => {
     setServerError(null);
     try {
-      const res = await authApi.resetPassword(values.token.trim(), values.newPassword);
-      reset({ token: "", newPassword: "", confirmPassword: "" });
+      const res = await authApi.resetPassword(values.email, values.code, values.newPassword);
+      reset({ email: "", code: "", newPassword: "", confirmPassword: "" });
       setDoneMessage(res.message);
     } catch (err) {
       setServerError(
-        err instanceof ApiClientError ? err.detail : "Reset token is invalid or expired.",
+        err instanceof ApiClientError ? err.detail : "This code is invalid or expired.",
       );
     }
   };
@@ -58,9 +55,9 @@ export function ResetPasswordPage() {
         subtitle="Your password has been updated and all earlier sessions have been signed out."
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-[#10B981]/30 bg-[#064E3B]/25 p-4">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#34D399]" aria-hidden="true" />
-            <p className="font-sans text-xs text-[#A7F3D0]">{doneMessage}</p>
+          <div className="flex items-start gap-3 rounded-xl border border-[#10B981]/30 bg-[#eef4e6] p-4">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#34502a]" aria-hidden="true" />
+            <p className="font-sans text-xs text-[#233719]">{doneMessage}</p>
           </div>
           <Button
             type="button"
@@ -80,15 +77,15 @@ export function ResetPasswordPage() {
     <AuthShell
       eyebrow="Account Recovery"
       title="Choose a new password."
-      subtitle="Set a new password. All earlier sessions will be signed out."
+      subtitle="If an account matches this address, check your inbox for a six-digit code. It expires in 10 minutes."
       footer={
         <p>
-          Need a fresh token?{" "}
+          Didn’t receive a code?{" "}
           <Link
             to="/auth/recover-account"
-            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
+            className="font-medium text-[#344829] underline-offset-4 hover:underline"
           >
-            Request account recovery
+            Request another code
           </Link>
         </p>
       }
@@ -103,32 +100,31 @@ export function ResetPasswordPage() {
         {serverError ? (
           <div
             role="alert"
-            className="rounded-lg border border-[#EF4444]/40 bg-[#991B1B]/25 px-4 py-3 font-sans text-xs text-[#FECACA]"
+            className="rounded-lg border border-[#EF4444]/40 bg-[#fff1ed] px-4 py-3 font-sans text-xs text-[#791d19]"
           >
             {serverError}
           </div>
         ) : null}
 
-        {queryToken ? (
-          <div className="rounded-lg border border-[#34D399]/35 bg-[#064E3B]/25 px-4 py-2.5 font-sans text-xs text-[#A7F3D0]">
-            Recovery token loaded from your email link. Choose a new password below.
-          </div>
-        ) : null}
+        <FormField label="Email address" required tone="obsidian" error={errors.email?.message}>
+          {(a11y) => <input {...a11y} {...register("email")} type="email" autoComplete="email"
+            className={inputClassName("obsidian", Boolean(errors.email))} />}
+        </FormField>
 
         <FormField
-          label="Single-use recovery token"
+          label="Six-digit code"
           required
           tone="obsidian"
-          error={errors.token?.message}
+          error={errors.code?.message}
         >
           {(a11y) => (
             <input
               {...a11y}
-              {...register("token")}
+              {...register("code")}
               type="text"
               spellCheck={false}
-              placeholder="Paste recovery token"
-              className={`${inputClassName("obsidian", Boolean(errors.token))} font-mono`}
+              inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6 digits"
+              className={`${inputClassName("obsidian", Boolean(errors.code))} font-mono`}
             />
           )}
         </FormField>

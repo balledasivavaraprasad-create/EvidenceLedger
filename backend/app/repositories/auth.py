@@ -1,9 +1,12 @@
-from datetime import UTC
+import secrets
+from datetime import UTC, timedelta
 from typing import Any
+
+from pymongo.errors import DuplicateKeyError
 
 from app.core.db import MongoDatabaseType
 from app.models.common import utc_now
-from app.models.user import AuthActionTokenDocument, AuthSessionDocument, UserDocument
+from app.models.user import AuthSessionDocument, UserDocument
 
 
 def _as_utc(value: Any) -> Any:
@@ -93,22 +96,42 @@ class AuthRepository:
             {"$set": {"revoked_at": utc_now()}},
         )
 
-    async def create_action_token(self, token_doc: AuthActionTokenDocument) -> None:
-        """Store a single-use hashed email verification or password reset token."""
-        await self._action_tokens.insert_one(token_doc.to_mongo())
+    async def issue_reset_code(self, user_id: str, digest: str) -> bool:
+        """One live challenge per account. A concurrent upsert loses on the unique _id."""
+        now = utc_now()
+        try:
+            await self._action_tokens.update_one(
+                {"_id": f"reset:{user_id}", "created_at": {"$lte": now - timedelta(minutes=1)}},
+                {
+                    "$set": {
+                        "created_at": now,
+                        "expires_at": now + timedelta(minutes=10),
+                        "token_hash": digest,
+                        "attempts_left": 5,
+                    }
+                },
+                upsert=True,
+            )
+        except DuplicateKeyError:
+            return False
+        return True
 
-    async def consume_action_token(
-        self, token_hash: str, *, purpose: str
-    ) -> AuthActionTokenDocument | None:
-        """Verify and consume a single-use action token cleanly without replay."""
-        raw = await self._action_tokens.find_one({"token_hash": token_hash, "purpose": purpose})
-        if raw is None:
-            return None
-        doc = AuthActionTokenDocument.from_mongo(raw)
-        if doc.consumed_at is not None or _as_utc(doc.expires_at) <= utc_now():
-            return None
-        await self._action_tokens.update_one(
-            {"_id": doc.id},
-            {"$set": {"consumed_at": utc_now()}},
+    async def discard_reset_code(self, user_id: str, digest: str) -> bool:
+        result = await self._action_tokens.delete_one(
+            {"_id": f"reset:{user_id}", "token_hash": digest}
         )
-        return doc
+        return result.deleted_count == 1
+
+    async def consume_reset_code(self, user_id: str, digest: str) -> bool:
+        """Reserve an attempt atomically, then allow exactly one successful redemption."""
+        doc = await self._action_tokens.find_one_and_update(
+            {
+                "_id": f"reset:{user_id}",
+                "expires_at": {"$gt": utc_now()},
+                "attempts_left": {"$gt": 0},
+            },
+            {"$inc": {"attempts_left": -1}},
+        )
+        if not doc or not secrets.compare_digest(doc["token_hash"], digest):
+            return False
+        return await self.discard_reset_code(user_id, digest)

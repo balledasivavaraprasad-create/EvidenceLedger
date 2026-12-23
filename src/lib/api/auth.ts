@@ -37,22 +37,6 @@ export const authApi = {
     });
   },
 
-  verifyEmail(token: string): Promise<UserPublic> {
-    return apiRequest<UserPublic>("/api/v1/auth/verify-email", {
-      method: "POST",
-      body: { token },
-      skipAuthRefresh: true,
-    });
-  },
-
-  resendVerification(email: string): Promise<RecoverAccountResponse> {
-    return apiRequest<RecoverAccountResponse>("/api/v1/auth/resend-verification", {
-      method: "POST",
-      body: { email },
-      skipAuthRefresh: true,
-    });
-  },
-
   login(identifier: string, password: string): Promise<LoginResponse> {
     return apiRequest<LoginResponse>("/api/v1/auth/login", {
       method: "POST",
@@ -97,10 +81,10 @@ export const authApi = {
     });
   },
 
-  resetPassword(token: string, newPassword: string): Promise<RecoverAccountResponse> {
+  resetPassword(email: string, code: string, newPassword: string): Promise<RecoverAccountResponse> {
     return apiRequest<RecoverAccountResponse>("/api/v1/auth/reset-password", {
       method: "POST",
-      body: { token, new_password: newPassword },
+      body: { email, code, new_password: newPassword },
       skipAuthRefresh: true,
     });
   },

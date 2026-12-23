@@ -24,9 +24,6 @@ export function ProfilePage() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#131313]/8 pb-4">
           <div className="flex items-center gap-2">
             <StatusBadge tone="cobalt">{user.role}</StatusBadge>
-            <StatusBadge tone={user.email_verified ? "jade" : "amber"}>
-              {user.email_verified ? "Email verified" : "Verification pending"}
-            </StatusBadge>
             <StatusBadge tone={user.totp_enabled ? "jade" : "neutral"}>
               {user.totp_enabled ? "2FA enabled" : "2FA inactive"}
             </StatusBadge>

@@ -10,8 +10,6 @@ export const routeLoaders = {
   ResearchGuidePage: preloadableRoute(() => import("@/pages/public/PublicResearchPages").then((m) => ({ default: m.ResearchGuidePage }))),
   SignUpPage: signUpRoute,
   SignInPage: signInRoute,
-  VerifyEmailPage: preloadableRoute(() =>
-  import("@/pages/auth/VerifyEmailPage").then((m) => ({ default: m.VerifyEmailPage }))),
   TwoFactorPage: preloadableRoute(() =>
   import("@/pages/auth/TwoFactorPage").then((m) => ({ default: m.TwoFactorPage }))),
   RecoverAccountPage: preloadableRoute(() =>
@@ -62,7 +60,7 @@ export function routeLoaderFor(path: string) {
     case "/app/memory": return routeLoaders.MemorySettingsPage;
     case "/auth/sign-in": return routeLoaders.SignInPage;
     case "/auth/sign-up": return routeLoaders.SignUpPage;
-    case "/auth/verify-email": return routeLoaders.VerifyEmailPage;
+    case "/auth/verify-email": return routeLoaders.SignInPage;
     case "/auth/two-factor": return routeLoaders.TwoFactorPage;
     case "/auth/recover-account": return routeLoaders.RecoverAccountPage;
     case "/auth/reset-password": return routeLoaders.ResetPasswordPage;

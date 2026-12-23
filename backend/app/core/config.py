@@ -133,6 +133,8 @@ class Settings(BaseSettings):
     smtp_from_email: str = "balledasivavaraprasad@gmail.com"
     smtp_from_name: str = "EvidenceLedger"
     smtp_use_tls: bool = True
+    brevo_api_key: str | None = None
+    brevo_from_email: str | None = None
     resend_api_key: str | None = None
     resend_from_email: str | None = None
     staging_allowed_emails: list[str] = Field(default_factory=list)

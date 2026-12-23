@@ -16,7 +16,6 @@ const MethodologyPage = routeLoaders.MethodologyPage.Component;
 const ResearchGuidePage = routeLoaders.ResearchGuidePage.Component;
 const SignUpPage = routeLoaders.SignUpPage.Component;
 const SignInPage = routeLoaders.SignInPage.Component;
-const VerifyEmailPage = routeLoaders.VerifyEmailPage.Component;
 const TwoFactorPage = routeLoaders.TwoFactorPage.Component;
 const RecoverAccountPage = routeLoaders.RecoverAccountPage.Component;
 const ResetPasswordPage = routeLoaders.ResetPasswordPage.Component;
@@ -72,7 +71,7 @@ export function AppRoutes() {
 
         <Route path="/auth/sign-up" element={<SignUpPage />} />
         <Route path="/auth/sign-in" element={<SignInPage />} />
-        <Route path="/auth/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/auth/verify-email" element={<Navigate to="/auth/sign-in" replace />} />
         <Route path="/auth/two-factor" element={<TwoFactorPage />} />
         <Route path="/auth/recover-account" element={<RecoverAccountPage />} />
         <Route path="/auth/reset-password" element={<ResetPasswordPage />} />

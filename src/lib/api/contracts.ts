@@ -37,9 +37,7 @@ export interface RegisterResponse {
   email_verified: boolean;
   next_step: string;
   message: string;
-  email_delivery_status?: "sent" | "dev_fallback" | "smtp_error";
-  email_delivery_note?: string | null;
-  debug_verification_token?: string | null;
+  user: UserPublic;
 }
 
 export interface AuthCapabilitiesResponse {
@@ -68,7 +66,6 @@ export interface MfaConfirmResponse {
 
 export interface RecoverAccountResponse {
   message: string;
-  debug_reset_token?: string | null;
 }
 
 export interface GoogleOAuthStartResponse {

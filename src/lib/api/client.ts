@@ -58,9 +58,12 @@ export async function resolveCsrfToken(): Promise<string | null> {
   if (!API_BASE) return null;
   if (inFlightCsrf) return inFlightCsrf;
 
+  const controller = new AbortController();
+  const deadline = globalThis.setTimeout(() => controller.abort(), 45_000);
   inFlightCsrf = (async () => {
     try {
       const resp = await fetch(buildApiUrl("/api/v1/auth/csrf"), {
+        signal: controller.signal,
         method: "GET",
         credentials: "include",
       });
@@ -75,6 +78,7 @@ export async function resolveCsrfToken(): Promise<string | null> {
     } catch {
       return null;
     } finally {
+      globalThis.clearTimeout(deadline);
       inFlightCsrf = null;
     }
   })();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { preconnect } from "react-dom";
 import { Button } from "@/components/ui/Button";
 import { authApi } from "@/lib/api/auth";
@@ -14,6 +14,8 @@ export function GoogleSignInButton({
   label = "Continue with Google",
 }: GoogleSignInButtonProps) {
   const [loading, setLoading] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  const [slow, setSlow] = useState(false);
   const [oauthEnabled, setOauthEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -32,25 +34,48 @@ export function GoogleSignInButton({
   }, []);
 
   useEffect(() => {
-    const reset = () => {
-      setLoading(false);
+    if (!loading) return;
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [loading]);
+
+  const cancel = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setLoading(false);
+    setSlow(false);
+  };
+
+  useEffect(() => {
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) cancel();
     };
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      pending.current?.abort();
+      window.removeEventListener("pageshow", restore);
+    };
   }, []);
 
   const handleClick = async () => {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    onError("");
     setLoading(true);
     try {
       preconnect("https://accounts.google.com");
-      const { authorization_url } = await authApi.startGoogleOAuth();
-      window.location.assign(authorization_url);
+      const { authorization_url } = await authApi.startGoogleOAuth(controller.signal);
+      if (!controller.signal.aborted) window.location.assign(authorization_url);
     } catch (err) {
-      setLoading(false);
-      if (err instanceof ApiClientError) {
-        onError(err.detail);
+      if (controller.signal.aborted) return;
+      cancel();
+      if (err instanceof ApiClientError && err.status === 408) {
+        onError("The sign-in service took too long to respond. Please try again.");
+      } else if (err instanceof ApiClientError && err.status === 0) {
+        onError("Couldn’t reach EvidenceLedger. Check your connection and try again.");
       } else {
-        onError("Unable to start Google sign-in right now.");
+        onError(err instanceof ApiClientError ? err.detail : "Unable to start Google sign-in right now.");
       }
     }
   };
@@ -90,6 +115,12 @@ export function GoogleSignInButton({
       >
         {loading ? "Opening Google…" : label}
       </Button>
+      {slow && loading && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span role="status">Still connecting to EvidenceLedger…</span>
+          <button type="button" className="min-h-11 underline" onClick={cancel}>Cancel</button>
+        </div>
+      )}
       {oauthEnabled === false ? (
         <p className="text-center font-mono text-[11px] text-[#a5a5a5]">
           Google sign-in is currently unavailable.

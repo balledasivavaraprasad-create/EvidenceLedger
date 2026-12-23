@@ -131,14 +131,18 @@ export const authApi = {
     return apiRequest<void>("/api/v1/auth/logout-all", { method: "POST" });
   },
 
-  startGoogleOAuth(): Promise<GoogleOAuthStartResponse> {
+  startGoogleOAuth(signal?: AbortSignal): Promise<GoogleOAuthStartResponse> {
     return apiRequest<GoogleOAuthStartResponse>("/api/v1/auth/oauth/google/start", {
+      // Allow the API to resume from idle without extending unrelated requests.
+      timeoutMs: 90_000,
+      signal,
       skipAuthRefresh: true,
     });
   },
 
   exchangeGoogleOAuth(code: string, state: string): Promise<GoogleOAuthCallbackResponse> {
     return apiRequest<GoogleOAuthCallbackResponse>("/api/v1/auth/oauth/google/callback", {
+      timeoutMs: 90_000,
       method: "POST",
       body: { code, state },
       skipAuthRefresh: true,

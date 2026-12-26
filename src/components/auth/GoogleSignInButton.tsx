@@ -16,22 +16,24 @@ export function GoogleSignInButton({
 }: GoogleSignInButtonProps) {
   const [loading, setLoading] = useState(false);
   const pending = useRef<AbortController | null>(null);
+  const preparation = useRef<AbortController | null>(null);
+  const prepared = useRef<Promise<{ url: string; expires: number } | null> | null>(null);
   const [slow, setSlow] = useState(false);
   const [oauthEnabled, setOauthEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
     preconnect("https://accounts.google.com");
     const controller = new AbortController();
-    void authApi
-      .getCapabilities(controller.signal)
-      .then((cap) => {
-        if (!controller.signal.aborted) {
-          setOauthEnabled(cap.google_oauth_enabled);
-        }
-      })
-      .catch(() => {
-        // Gracefully ignore when capabilities endpoint is absent in isolated mocks
-      });
+    preparation.current = controller;
+    const started = Date.now();
+    prepared.current = Promise.resolve().then(async () => {
+      if (controller.signal.aborted) return null;
+      const cap = await authApi.getCapabilities(controller.signal);
+      if (controller.signal.aborted) return null;
+      setOauthEnabled(cap.google_oauth_enabled);
+      // Reserve most of the ten-minute state lifetime for account selection.
+      return cap.authorization_url ? { url: cap.authorization_url, expires: started + 60_000 } : null;
+    }).catch(() => null);
     return () => controller.abort();
   }, []);
 
@@ -42,6 +44,7 @@ export function GoogleSignInButton({
   }, [loading]);
 
   const cancel = () => {
+    preparation.current?.abort();
     pending.current?.abort();
     pending.current = null;
     setLoading(false);
@@ -50,7 +53,10 @@ export function GoogleSignInButton({
 
   useEffect(() => {
     const restore = (event: PageTransitionEvent) => {
-      if (event.persisted) cancel();
+      if (event.persisted) {
+        prepared.current = null;
+        cancel();
+      }
     };
     window.addEventListener("pageshow", restore);
     return () => {
@@ -66,10 +72,15 @@ export function GoogleSignInButton({
     onError("");
     setLoading(true);
     try {
-      const redirect = authApi.startGoogleOAuth(controller.signal);
+      const redirect = prepared.current;
+      prepared.current = null;
       // Cache only the static callback module, never a user's OAuth state.
       void routeLoaders.OAuthCallbackPage.load().catch(() => undefined);
-      const { authorization_url } = await redirect;
+      const ready = await redirect;
+      if (controller.signal.aborted) return;
+      const authorization_url = ready && Date.now() < ready.expires
+        ? ready.url
+        : (await authApi.startGoogleOAuth(controller.signal)).authorization_url;
       if (!controller.signal.aborted) window.location.assign(authorization_url);
     } catch (err) {
       if (controller.signal.aborted) return;

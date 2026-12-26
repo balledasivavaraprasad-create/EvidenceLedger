@@ -822,6 +822,19 @@ test("project list records open immediately without downloading the same project
 test.describe("Mobile Google sign-in", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("prepared Google login skips the extra request on tap", async ({ page }) => {
+    await installApiMocks(page, { signedIn: false });
+    await page.route("**/auth/capabilities?prepare_google=true", route => route.fulfill({
+      json: { google_oauth_enabled: true, authorization_url: "/auth/oauth/callback?error=access_denied" },
+    }));
+    let starts = 0;
+    page.on("request", request => { if (request.url().endsWith("/google/start")) starts++; });
+    await page.goto("/auth/sign-in");
+    await page.getByRole("button", { name: "Continue with Google" }).tap();
+    await expect(page).toHaveURL(/callback.*access_denied/);
+    expect(starts).toBe(0);
+  });
+
   test("one tap starts one redirect and the callback owns session setup", async ({ page }) => {
     await installApiMocks(page, { signedIn: false });
     let starts = 0;

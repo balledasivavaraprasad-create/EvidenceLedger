@@ -96,6 +96,7 @@ class AuthCapabilitiesResponse(StrictModel):
     """Non-sensitive auth feature readiness flags for UI state."""
 
     google_oauth_enabled: bool
+    authorization_url: str | None = None
     smtp_configured: bool
     smtp_from_email: str
 
@@ -396,10 +397,23 @@ async def _issue_session_response(
 
 
 @router.get("/capabilities", response_model=AuthCapabilitiesResponse)
-async def get_auth_capabilities(settings: SettingsDep) -> AuthCapabilitiesResponse:
-    """Expose non-sensitive auth integration readiness to UI components."""
+async def get_auth_capabilities(
+    request: Request, response: Response, settings: SettingsDep, prepare_google: bool = False
+) -> AuthCapabilitiesResponse:
+    """Optionally prepare a short-lived redirect without replacing a pending login."""
+    response.headers["Cache-Control"] = "private, no-store"
+    enabled = bool(settings.google_client_id and settings.google_client_secret)
+    url = None
+    if (
+        enabled
+        and prepare_google
+        and request.headers.get("origin") in settings.app_cors_origins
+        and not request.cookies.get("el_oauth_state")
+    ):
+        url = (await start_google_oauth(request, response, settings)).authorization_url
     return AuthCapabilitiesResponse(
-        google_oauth_enabled=bool(settings.google_client_id and settings.google_client_secret),
+        google_oauth_enabled=enabled,
+        authorization_url=url,
         smtp_configured=bool(settings.smtp_password),
         smtp_from_email=settings.smtp_from_email,
     )
@@ -942,6 +956,7 @@ async def start_google_oauth(
                 "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
             ),
         )
+    response.headers["Cache-Control"] = "private, no-store"
     origin = _resolve_frontend_origin(request, settings)
     redirect_uri = (
         f"{origin}/auth/oauth/callback"

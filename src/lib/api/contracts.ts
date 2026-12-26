@@ -42,6 +42,7 @@ export interface RegisterResponse {
 
 export interface AuthCapabilitiesResponse {
   google_oauth_enabled: boolean;
+  authorization_url?: string | null;
   smtp_configured: boolean;
   smtp_from_email: string;
 }

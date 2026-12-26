@@ -15,7 +15,7 @@ import type {
 
 export const authApi = {
   getCapabilities(signal?: AbortSignal): Promise<AuthCapabilitiesResponse> {
-    return apiRequest<AuthCapabilitiesResponse>("/api/v1/auth/capabilities", {
+    return apiRequest<AuthCapabilitiesResponse>("/api/v1/auth/capabilities?prepare_google=true", {
       signal,
       skipAuthRefresh: true,
     });

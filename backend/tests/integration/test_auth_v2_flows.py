@@ -257,7 +257,8 @@ async def test_cookie_csrf_signup_mfa_and_recovery_flows() -> None:
 
 
 @pytest.mark.asyncio
-async def test_google_oauth_flow_and_new_user_username_onboarding() -> None:
+@pytest.mark.parametrize("prepare", [True, False])
+async def test_google_oauth_flow_and_new_user_username_onboarding(prepare: bool) -> None:
     db, _stores = _build_in_memory_auth_db()
     settings = Settings(
         _env_file=None,
@@ -297,7 +298,15 @@ async def test_google_oauth_flow_and_new_user_username_onboarding() -> None:
             base_url="http://testserver",
             follow_redirects=False,
         ) as api:
-            start = await api.get("/api/v1/auth/oauth/google/start")
+            if prepare:
+                path = "/api/v1/auth/capabilities?prepare_google=true"
+                headers = {"Origin": "http://localhost:5173"}
+                assert not (await api.get(path)).json().get("authorization_url")
+                start = await api.get(path, headers=headers)
+                assert "no-store" in start.headers["cache-control"]
+                assert not (await api.get(path, headers=headers)).json().get("authorization_url")
+            else:
+                start = await api.get("/api/v1/auth/oauth/google/start")
             assert start.status_code == 200
             auth_url = start.json()["authorization_url"]
             state = auth_url.split("state=")[1].split("&")[0]

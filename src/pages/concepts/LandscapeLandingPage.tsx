@@ -271,6 +271,8 @@ export function LandscapeLandingPage() {
           </div>
         </section>
 
+        <QuestionDeck />
+
         <section className="concept-sample" aria-labelledby="concept-sample-heading">
           <div className="concept-section-heading"><p>Static example</p><h2 id="concept-sample-heading" tabIndex={-1}>One claim.<br />A source you can open.</h2></div>
           <div className="concept-specimen">
@@ -307,7 +309,6 @@ export function LandscapeLandingPage() {
           <nav className="concept-step-nav" aria-label="Research steps">{STEPS.map((step, index) => <button key={step.title} type="button" aria-current={activeStep === index ? "step" : undefined} onClick={() => selectStep(index)} aria-label={"Step " + (index + 1) + ": " + step.title}><span>{index + 1}</span><span className="concept-step-nav-label">{step.title.replace(".", "")}</span></button>)}</nav>
         </section>
 
-        <QuestionDeck />
         <section className="concept-invitation" aria-labelledby="concept-invitation-heading">
           <div className="archive-window" aria-hidden="true">
             <img className="archive-art" src={ART + "archive.webp"} alt="" loading="lazy" width="1672" height="940" />

@@ -64,20 +64,15 @@
 .concept-step-nav button[aria-current="step"] { background:var(--land-olive); border-color:var(--land-olive); color:white; }
 .concept-step-nav button span:first-child { font-variant-numeric:tabular-nums; }
 .concept-invitation { min-height:750px; height:88svh; max-height:1000px; position:relative; display:flex; align-items:flex-start; justify-content:center; overflow:hidden; padding:100px 24px 0; }
-.concept-invitation-glass { position:relative; z-index:2; max-width:950px; width:85%; text-align:center; padding:55px 32px; border-radius:35px; border:1px solid #ffffffb0; background:#fdfdfb6b; box-shadow:inset 0 1px 0 #fff; backdrop-filter:blur(18px); }
+.concept-invitation-glass { position:relative; z-index:2; max-width:950px; width:85%; }
 .concept-invitation h2 { font-size:clamp(2.1rem,3.7vw,4rem); }
 .concept-invitation p { font-size:16px; margin:20px 0 27px; color:#36432b; }
 .concept-footer { position:relative; z-index:4; padding:40px max(24px,5vw); background:#10251c;color:#fff5dd; display:flex; align-items:center; justify-content:space-between; gap:25px; }
 .concept-footer p { font-size:13px; }
 .concept-footer > div { display:flex; flex-wrap:wrap; gap:25px; font-size:13px; }
 .concept-footer a:not(.concept-brand):hover { text-decoration:underline; text-underline-offset:4px; }
-@media (min-width:1900px) {
- .concept-hero-copy { padding-top:240px; }
-}
 @media (max-width:899px) {
  .concept-hero { height:100svh; min-height:720px; max-height:1100px; }
- .concept-hero-copy { padding-top:28svh; }
- .concept-hero h1 { font-size:clamp(3.1rem,8.5vw,5rem); }
  .concept-overview { padding-top:80px; }
  .concept-process { height:auto; min-height:0; padding-top:70px; padding-bottom:80px; }
  .concept-process-clip { overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; margin-top:65px; }
@@ -103,11 +98,6 @@
  .concept-sign-in svg { display:block; }
  .landscape-concept .concept-nav-cta { font-size:12px; padding:10px 12px; min-height:42px; gap:6px; }
  .concept-nav-cta svg { display:none; }
- .concept-hero { min-height:700px; height:100svh; }
- .concept-hero-copy { padding:29svh 20px 0; }
- .concept-hero h1 { font-size:clamp(2.9rem,11.5vw,4rem); }
- .concept-hero-copy > p { max-width:310px; font-size:14px; margin-top:20px; margin-bottom:22px; }
- .concept-desktop-break { display:none; }
  .concept-overview { padding:70px 20px 0; }
  .concept-overview h2,.concept-section-heading h2,.concept-process-heading h2 { font-size:clamp(2rem,8.5vw,2.7rem); }
  .concept-sample { padding:50px 24px 85px; }
@@ -175,7 +165,6 @@
 .landscape-concept .concept-nav-cta { min-height:44px; }
 .concept-footer > div a { display:inline-flex; align-items:center; min-height:44px; }
 @media (max-height:700px) and (max-width:600px) {
- .concept-hero-copy { padding-top:22svh; }
  .concept-hero h1 { font-size:2.6rem; }
 }
 
@@ -187,7 +176,7 @@
 @media(prefers-reduced-motion:reduce) { .concept-secondary-cta svg { transition:none; } }
 
 /* Engraved opening */
-.landscape-concept .concept-hero {background:linear-gradient(170deg,#fcf9ed,#f1efdc 68%,#d7e2bf);min-height:690px}
+.landscape-concept .concept-hero {min-height:690px}
 .concept-hero .concept-hero-copy {text-align:left;padding:clamp(150px,23svh,300px) 0 0 6vw;width:64%}
 .concept-hero .concept-hero-copy h1 {font-size:min(7.15vw,12svh,146px);line-height:1.04;letter-spacing:-.065em;margin:0}
 .concept-hero h1 b,.concept-hero h1 span {display:block;font-weight:inherit;white-space:nowrap}

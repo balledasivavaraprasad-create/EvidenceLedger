@@ -104,6 +104,7 @@ test("desktop atmosphere follows the pointer and settles when reduced motion is 
 test("field chapters respond to changes and the archive opens after the pinned steps", async ({ page }) => {
   await page.setViewportSize({width: 1440, height: 850});
   await page.goto("/");
+  await expect(page.locator(".concept-overview + .field-deck + .concept-sample")).toHaveCount(1);
   await page.getByRole("button", {name:"Latency", exact:true}).click();
   await expect(page.getByText("How long did each user wait?")).toBeVisible();
   await page.getByRole("button", {name:"Astronomy", exact:true}).click();

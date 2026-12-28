@@ -5,7 +5,12 @@ from pymongo import ASCENDING, DESCENDING, ReturnDocument
 
 from app.core.db import MongoDatabaseType
 from app.models.common import utc_now
-from app.models.workspace import ResearchProjectDocument, ResearchRunDocument
+from app.models.workspace import (
+    ResearchProjectDocument,
+    ResearchRunDocument,
+    ResearchRunProgress,
+    ResearchRunSummary,
+)
 from app.research.state import ResearchExecutionState
 
 _TERMINAL_RUN_STATUSES = [
@@ -68,6 +73,36 @@ class WorkspaceRepository:
         cursor = self._runs.find({"owner_user_id": owner_user_id}).sort("created_at", DESCENDING)
         rows = await cursor.to_list(length=100)
         return [ResearchRunDocument.from_mongo(row) for row in rows]
+
+    async def list_run_summaries_for_owner(self, owner_user_id: str) -> list[ResearchRunSummary]:
+        """Read only fields rendered by dashboards, archives and project run lists."""
+        projection = {name: 1 for name in ResearchRunSummary.model_fields}
+        projection["_id"] = projection.pop("id")
+        cursor = self._runs.find({"owner_user_id": owner_user_id}, projection).sort(
+            "created_at", DESCENDING
+        )
+        rows = await cursor.to_list(length=100)
+        return [ResearchRunSummary.from_mongo(row) for row in rows]
+
+    async def get_run_progress_for_owner(
+        self, run_id: str, owner_user_id: str
+    ) -> ResearchRunProgress | None:
+        """Avoid repeatedly loading checkpoints and synthesis on each live-stream poll."""
+        raw = await self._runs.find_one(
+            {"_id": run_id, "owner_user_id": owner_user_id},
+            {"_id": 1, "status": 1, "stages": 1},
+        )
+        return ResearchRunProgress.from_mongo(raw) if raw is not None else None
+
+    async def get_run_view_for_owner(
+        self, run_id: str, owner_user_id: str
+    ) -> ResearchRunDocument | None:
+        """Preserve stages, synthesis and citations while avoiding private worker checkpoints."""
+        raw = await self._runs.find_one(
+            {"_id": run_id, "owner_user_id": owner_user_id},
+            {"execution_state": 0, "worker_id": 0, "lease_expires_at": 0, "heartbeat_at": 0},
+        )
+        return ResearchRunDocument.from_mongo(raw) if raw is not None else None
 
     async def get_run_for_owner(
         self, run_id: str, owner_user_id: str

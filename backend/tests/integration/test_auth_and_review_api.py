@@ -206,7 +206,7 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         transport=httpx.ASGITransport(app=app),
         base_url="http://testserver",
     ) as api:
-        # 1. Register researcher + verify email
+        # 1. Register researcher
         reg = await api.post(
             "/api/v1/auth/register",
             json={
@@ -220,11 +220,8 @@ async def test_auth_lifecycle_and_curator_rbac_review() -> None:
         assert reg.status_code == 201
         reg_user = reg.json()
         assert reg_user["email"] == "researcher@example.org"
-        verify_res = await api.post(
-            "/api/v1/auth/verify-email",
-            json={"token": reg_user["debug_verification_token"]},
-        )
-        assert verify_res.status_code == 200
+        assert reg_user["user"]["email_verified"] is False
+        assert "el_access" in api.cookies
 
         # Duplicate registration rejected
         dup = await api.post(

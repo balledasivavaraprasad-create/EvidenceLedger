@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/api/v1/health/live",
+    "status": 200
+  },
+  {
+    "path": "/api/v1/health/ready",
+    "status": 200,
+    "readiness": {
+      "status": "ready",
+      "database": "connected"
+    }
+  },
+  {
+    "path": "/api/v1/auth/capabilities",
+    "status": 200,
+    "googleConfigured": true,
+    "emailConfigured": false
+  },
+  {
+    "path": "/api/v1/auth/csrf",
+    "status": 200
+  },
+  {
+    "path": "/api/v1/auth/me",
+    "status": 401
+  },
+  {
+    "path": "/api/v1/projects",
+    "status": 401
+  },
+  {
+    "path": "/api/v1/research/runs",
+    "status": 401
+  },
+  {
+    "path": "/api/v1/watchlists",
+    "status": 401
+  },
+  {
+    "path": "/api/v1/memories",
+    "status": 401
+  }
+]

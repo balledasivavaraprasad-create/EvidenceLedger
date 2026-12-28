@@ -1,0 +1,16 @@
+[
+  {
+    "label": "cold",
+    "domContentLoadedMs": 305,
+    "loadMs": 308,
+    "resourceTransferBytes": 745319,
+    "resourceDecodedBytes": 1256892
+  },
+  {
+    "label": "warm",
+    "domContentLoadedMs": 13,
+    "loadMs": 13,
+    "resourceTransferBytes": 4870,
+    "resourceDecodedBytes": 22208
+  }
+]

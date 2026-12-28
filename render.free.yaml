@@ -84,6 +84,12 @@ services:
         sync: false
       - key: STAGING_ALLOWED_EMAILS
         sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        value: https://evidenceledger.vercel.app/auth/oauth/callback
       - key: OPENALEX_API_KEY
         sync: false
       - key: CROSSREF_MAILTO

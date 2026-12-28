@@ -278,3 +278,19 @@ async def test_registry_toggles_and_auth_error_classification() -> None:
         assert statuses["openalex"].last_error_type == "authentication_failure"
         serialized = json.dumps([item.model_dump(mode="json") for item in statuses.values()])
         assert "test-oa-key-123" not in serialized
+
+
+def test_crossref_missing_publication_year_uses_valid_fallback() -> None:
+    provider = CrossrefProvider(http=None, settings=_make_settings())
+    paper = provider._parse_item(
+        {
+            "DOI": "10.1234/missing-date",
+            "title": ["A paper with incomplete dates"],
+            "published-online": {"date-parts": [[None]]},
+            "published-print": {"date-parts": [[2025, 6, None]]},
+        }
+    )
+    assert paper.publication_year == 2025
+    assert paper.publication_date == "2025-06"
+    unknown = provider._parse_item({"title": ["Undated"], "issued": {"date-parts": [[None]]}})
+    assert unknown.publication_year is None

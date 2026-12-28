@@ -48,7 +48,7 @@ function captureCsrfFromResponse(response: Response): void {
   }
 }
 
-async function resolveCsrfToken(): Promise<string | null> {
+export async function resolveCsrfToken(): Promise<string | null> {
   const cookieVal = getCookieValue("el_csrf");
   if (cookieVal) {
     inMemoryCsrfToken = cookieVal;
@@ -58,9 +58,12 @@ async function resolveCsrfToken(): Promise<string | null> {
   if (!API_BASE) return null;
   if (inFlightCsrf) return inFlightCsrf;
 
+  const controller = new AbortController();
+  const deadline = globalThis.setTimeout(() => controller.abort(), 45_000);
   inFlightCsrf = (async () => {
     try {
       const resp = await fetch(buildApiUrl("/api/v1/auth/csrf"), {
+        signal: controller.signal,
         method: "GET",
         credentials: "include",
       });
@@ -75,6 +78,7 @@ async function resolveCsrfToken(): Promise<string | null> {
     } catch {
       return null;
     } finally {
+      globalThis.clearTimeout(deadline);
       inFlightCsrf = null;
     }
   })();
@@ -178,6 +182,8 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     if (
       response.status === 401 &&
       !skipAuthRefresh &&
+      !controller.signal.aborted &&
+      response.headers.get("X-Session-Refresh") !== "unavailable" &&
       !path.startsWith("/api/v1/auth/login") &&
       !path.startsWith("/api/v1/auth/refresh") &&
       !path.startsWith("/api/v1/auth/mfa/challenge")
@@ -186,7 +192,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
       if (refreshed) {
         response = await execute();
       } else {
-        onSessionExpiredCallback?.();
+        if (!controller.signal.aborted) onSessionExpiredCallback?.();
       }
     }
 

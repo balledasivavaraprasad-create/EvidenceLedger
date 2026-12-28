@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   push:
-    branches: [main, landing, "frontend/**"]
+    branches: [main, landing, revised-ui, "frontend/**"]
     paths:
       - "src/**"
       - "e2e/**"

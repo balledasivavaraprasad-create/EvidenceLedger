@@ -215,10 +215,13 @@ async def get_current_user(
     cookie_token = request.cookies.get("el_access")
     raw_token = bearer_token or cookie_token
     if not raw_token:
+        headers = {"WWW-Authenticate": "Bearer"}
+        if not request.cookies.get("el_refresh"):
+            headers["X-Session-Refresh"] = "unavailable"
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Authentication required",
-            headers={"WWW-Authenticate": "Bearer"},
+            headers=headers,
         )
 
     if bearer_token is None and request.method in {"POST", "PUT", "PATCH", "DELETE"}:

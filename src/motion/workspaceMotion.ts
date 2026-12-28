@@ -23,12 +23,15 @@ export function usePageEntrance(
       if (!container || prefersReducedMotion()) return;
 
       const routeRule = container.querySelector<HTMLElement>('[data-motion="route-rule"]');
-      const heroItems = container.querySelectorAll<HTMLElement>('[data-motion="rise"]');
-      const staggerItems = container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
+      const heroItems = Array.from(container.querySelectorAll<HTMLElement>('[data-motion="rise"], .studio-composer')).filter((item) => !item.querySelector("h1"));
+      if (heroItems.length === 0) heroItems.push(...Array.from(container.querySelectorAll<HTMLElement>(".studio-route > div > section")).slice(0, 3));
+      const headline = container.querySelector("h1");
+      if (headline) gsap.fromTo(headline, { opacity: 0.8, y: 8 }, { opacity: 1, y: 0, duration: DURATION.ui, ease: "folioEditorial", clearProps: "transform,opacity" });
+      const staggerItems = Array.from(container.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]')).slice(0, 8);
       const bars = container.querySelectorAll<HTMLElement>('[data-motion="bar-fill"]');
 
       const tl = gsap.timeline({
-        defaults: { ease: EASE.out, clearProps: "transform,opacity" },
+        defaults: { ease: "folioEditorial", clearProps: "transform,opacity" },
       });
 
       if (routeRule) {
@@ -43,13 +46,13 @@ export function usePageEntrance(
       if (heroItems.length > 0) {
         tl.fromTo(
           heroItems,
-          { opacity: 0, y: 18, scale: 0.992 },
+          { opacity: 0.8, y: 8, scale: 0.995 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: DURATION.editorial * 0.72,
-            stagger: 0.075,
+            duration: DURATION.ui,
+            stagger: 0.025,
           },
           0,
         );
@@ -58,14 +61,15 @@ export function usePageEntrance(
       if (staggerItems.length > 0) {
         tl.fromTo(
           staggerItems,
-          { opacity: 0, y: 14 },
+          { opacity: 0.8, y: 8, scale: 0.995 },
           {
             opacity: 1,
             y: 0,
-            duration: DURATION.ui * 1.25,
-            stagger: 0.055,
+            scale: 1,
+            duration: DURATION.ui,
+            stagger: 0.02,
           },
-          heroItems.length > 0 ? 0.14 : 0,
+          0,
         );
       }
 
@@ -83,7 +87,7 @@ export function usePageEntrance(
         );
       }
     },
-    { scope: containerRef, dependencies: [key] },
+    { scope: containerRef, dependencies: [key], revertOnUpdate: true },
   );
 }
 
@@ -143,67 +147,53 @@ export function useInteractiveCards(
   useGSAP(
     () => {
       const container = containerRef.current;
-      if (!container || prefersReducedMotion()) return;
-      if (
-        typeof window !== "undefined" &&
-        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-      ) {
-        return;
-      }
-
-      const cards = Array.from(
-        container.querySelectorAll<HTMLElement>('[data-hover-card="true"]'),
-      );
-      if (cards.length === 0) return;
-
-      const cleanups: Array<() => void> = [];
-
-      for (const card of cards) {
-        const onEnter = () => {
-          gsap.to(card, {
-            y: -3,
-            duration: 0.24,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-          card.style.setProperty("--card-glow-opacity", "1");
+      if (!container) return;
+      const media = gsap.matchMedia();
+      media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        // Delegate to include history rows that arrive after the initial render.
+        let current: HTMLElement | null = null;
+        let frame = 0;
+        let x = 0, y = 0;
+        const paint = () => {
+          frame = 0;
+          if (!current) return;
+          const rect = current.getBoundingClientRect();
+          current.style.setProperty("--card-mx", (x - rect.left) + "px");
+          current.style.setProperty("--card-my", (y - rect.top) + "px");
         };
-
-        const onMove = (e: PointerEvent) => {
-          const rect = card.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-          card.style.setProperty("--card-mx", `${x.toFixed(1)}%`);
-          card.style.setProperty("--card-my", `${y.toFixed(1)}%`);
+        const leave = () => {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          current?.style.removeProperty("--card-glow-opacity");
+          current = null;
         };
-
-        const onLeave = () => {
-          gsap.to(card, {
-            y: 0,
-            duration: 0.32,
-            ease: "power2.out",
-            clearProps: "transform",
-            overwrite: "auto",
-          });
-          card.style.setProperty("--card-glow-opacity", "0");
+        const move = (event: PointerEvent) => {
+          if (event.pointerType === "touch") return;
+          const card = event.target instanceof Element
+            ? event.target.closest<HTMLElement>('[data-hover-card="true"]') : null;
+          if (card !== current) {
+            leave();
+            current = card;
+            current?.style.setProperty("--card-glow-opacity", "1");
+          }
+          if (!card) return;
+          x = event.clientX;
+          y = event.clientY;
+          if (!frame) frame = requestAnimationFrame(paint);
         };
-
-        card.addEventListener("pointerenter", onEnter);
-        card.addEventListener("pointermove", onMove);
-        card.addEventListener("pointerleave", onLeave);
-
-        cleanups.push(() => {
-          card.removeEventListener("pointerenter", onEnter);
-          card.removeEventListener("pointermove", onMove);
-          card.removeEventListener("pointerleave", onLeave);
-        });
-      }
-
-      return () => {
-        cleanups.forEach((fn) => fn());
-      };
+        container.addEventListener("pointermove", move, { passive: true });
+        container.addEventListener("pointerleave", leave);
+        container.addEventListener("pointercancel", leave);
+        return () => {
+          leave();
+          container.removeEventListener("pointermove", move);
+          container.removeEventListener("pointerleave", leave);
+          container.removeEventListener("pointercancel", leave);
+        };
+      });
+      return () => media.revert();
     },
-    { scope: containerRef, dependencies: [key] },
+    { scope: containerRef, dependencies: [key], revertOnUpdate: true },
   );
 }
 

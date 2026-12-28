@@ -1,3 +1,4 @@
+import { workspacesApi } from "@/lib/api/workspaces";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,6 +53,15 @@ describe("apiRequest & AuthContext", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     document.cookie = "el_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+  });
+
+  it("skips refresh when the server confirms no refresh cookie exists", async () => {
+    const request = vi.fn(async () => new Response(null, {
+      status: 401, headers: { "X-Session-Refresh": "unavailable" },
+    }));
+    vi.stubGlobal("fetch", request);
+    await expect(apiRequest("/api/v1/auth/me")).rejects.toMatchObject({ status: 401 });
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("injects X-CSRF-Token on mutating requests and performs single-flight refresh on 401", async () => {
@@ -150,4 +160,19 @@ describe("apiRequest & AuthContext", () => {
     await waitFor(() => expect(screen.getByTestId("mfa-pending").textContent).toBe("yes"));
     expect(screen.getByTestId("auth-status").textContent).toBe("unauthenticated");
   });
+});
+
+
+it("falls back to existing read APIs only when an older backend returns 404", async () => {
+  const requests: string[] = [];
+  vi.spyOn(globalThis, "fetch").mockImplementation(async input => {
+    const url = String(input); requests.push(url);
+    return url.endsWith("/run-summaries") ? makeJsonResponse({ detail: "Not Found" }, 404) : makeJsonResponse([]);
+  });
+  await expect(workspacesApi.listRuns()).resolves.toEqual([]);
+  expect(requests).toEqual(["/api/v1/research/run-summaries", "/api/v1/research/runs"]);
+  requests.length = 0;
+  vi.mocked(globalThis.fetch).mockImplementation(async input => { requests.push(String(input)); return makeJsonResponse({ detail: "Forbidden" }, 403); });
+  await expect(workspacesApi.listRuns()).rejects.toMatchObject({ status: 403 });
+  expect(requests).toEqual(["/api/v1/research/run-summaries"]);
 });

@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/icons";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export interface ModalDialogProps {
@@ -8,6 +8,7 @@ export interface ModalDialogProps {
   subtitle?: string;
   surface?: "light" | "obsidian";
   children: ReactNode;
+  presentation?: "modal" | "drawer";
 }
 
 export function ModalDialog({
@@ -16,6 +17,7 @@ export function ModalDialog({
   title,
   subtitle,
   surface = "light",
+  presentation = "modal",
   children,
 }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -43,12 +45,12 @@ export function ModalDialog({
     }
   }, [open]);
 
-  if (!open) return null;
 
   return (
     <dialog
       ref={dialogRef}
       data-surface={surface}
+      data-presentation={presentation}
       aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
@@ -63,7 +65,7 @@ export function ModalDialog({
     >
       <div
         className={`flex items-start justify-between gap-4 border-b px-6 py-4 ${
-          isObsidian ? "border-white/10" : "border-[#0E141B]/10"
+          isObsidian ? "border-white/10" : "border-[#131313]/10"
         }`}
       >
         <div>
@@ -73,7 +75,7 @@ export function ModalDialog({
           {subtitle ? (
             <p
               className={`mt-0.5 font-sans text-xs ${
-                isObsidian ? "text-[#9BA6B6]" : "text-[#586375]"
+                isObsidian ? "text-[#a5a5a5]" : "text-[#626262]"
               }`}
             >
               {subtitle}
@@ -84,10 +86,10 @@ export function ModalDialog({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
             isObsidian
-              ? "text-[#A7B1C2] hover:bg-white/10 hover:text-white focus-visible:outline-[#60A5FA]"
-              : "text-[#4D5768] hover:bg-[#0E141B]/8 hover:text-[#0E141B] focus-visible:outline-[#2563EB]"
+              ? "text-[#b0b0b0] hover:bg-white/10 hover:text-white focus-visible:outline-[#9c9c9c]"
+              : "text-[#565656] hover:bg-[#131313]/8 hover:text-[#131313] focus-visible:outline-[#606060]"
           }`}
         >
           <X className="h-4 w-4" aria-hidden="true" />

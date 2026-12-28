@@ -41,8 +41,9 @@ async def test_https_resend_email_delivery_succeeds_without_smtp(
     monkeypatch.setattr("app.core.email.httpx.AsyncClient", _FakeClient)
     res = await send_transactional_email(
         settings=Settings(
+            _env_file=None,
             resend_api_key="synthetic-resend-key",
-            resend_from_email="onboarding@resend.dev",
+            resend_from_email="mail@example.org",
         ),
         to_email="tester@example.edu",
         subject="Verify",

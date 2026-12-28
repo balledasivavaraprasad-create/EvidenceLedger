@@ -109,7 +109,7 @@ def create_app(*, init_db: bool = True, settings: Settings | None = None) -> Fas
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
-        expose_headers=["X-CSRF-Token"],
+        expose_headers=["X-CSRF-Token", "X-Session-Refresh"],
     )
 
     v1_router = APIRouter(prefix="/api/v1")

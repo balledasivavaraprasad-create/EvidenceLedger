@@ -15,7 +15,7 @@ import type {
 
 export const authApi = {
   getCapabilities(signal?: AbortSignal): Promise<AuthCapabilitiesResponse> {
-    return apiRequest<AuthCapabilitiesResponse>("/api/v1/auth/capabilities", {
+    return apiRequest<AuthCapabilitiesResponse>("/api/v1/auth/capabilities?prepare_google=true", {
       signal,
       skipAuthRefresh: true,
     });
@@ -33,22 +33,6 @@ export const authApi = {
     return apiRequest<RegisterResponse>("/api/v1/auth/register", {
       method: "POST",
       body: payload,
-      skipAuthRefresh: true,
-    });
-  },
-
-  verifyEmail(token: string): Promise<UserPublic> {
-    return apiRequest<UserPublic>("/api/v1/auth/verify-email", {
-      method: "POST",
-      body: { token },
-      skipAuthRefresh: true,
-    });
-  },
-
-  resendVerification(email: string): Promise<RecoverAccountResponse> {
-    return apiRequest<RecoverAccountResponse>("/api/v1/auth/resend-verification", {
-      method: "POST",
-      body: { email },
       skipAuthRefresh: true,
     });
   },
@@ -97,10 +81,10 @@ export const authApi = {
     });
   },
 
-  resetPassword(token: string, newPassword: string): Promise<RecoverAccountResponse> {
+  resetPassword(email: string, code: string, newPassword: string): Promise<RecoverAccountResponse> {
     return apiRequest<RecoverAccountResponse>("/api/v1/auth/reset-password", {
       method: "POST",
-      body: { token, new_password: newPassword },
+      body: { email, code, new_password: newPassword },
       skipAuthRefresh: true,
     });
   },
@@ -131,14 +115,18 @@ export const authApi = {
     return apiRequest<void>("/api/v1/auth/logout-all", { method: "POST" });
   },
 
-  startGoogleOAuth(): Promise<GoogleOAuthStartResponse> {
+  startGoogleOAuth(signal?: AbortSignal): Promise<GoogleOAuthStartResponse> {
     return apiRequest<GoogleOAuthStartResponse>("/api/v1/auth/oauth/google/start", {
+      // Allow the API to resume from idle without extending unrelated requests.
+      timeoutMs: 90_000,
+      signal,
       skipAuthRefresh: true,
     });
   },
 
   exchangeGoogleOAuth(code: string, state: string): Promise<GoogleOAuthCallbackResponse> {
     return apiRequest<GoogleOAuthCallbackResponse>("/api/v1/auth/oauth/google/callback", {
+      timeoutMs: 90_000,
       method: "POST",
       body: { code, state },
       skipAuthRefresh: true,

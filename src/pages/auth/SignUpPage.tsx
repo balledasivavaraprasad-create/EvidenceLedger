@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, Loader2, XCircle } from "@/components/icons";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField, inputClassName } from "@/components/ui/FormField";
 import { useAnnouncer } from "@/components/ui/LiveAnnouncer";
 import { PasswordField } from "@/components/ui/PasswordField";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { authApi } from "@/lib/api/auth";
 import { ApiClientError } from "@/lib/api/client";
 import { useUsernameAvailability } from "@/lib/auth/useUsernameAvailability";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/validation/authSchemas";
 
 export function SignUpPage() {
+  const { setAuthenticatedUser } = useAuth();
   const navigate = useNavigate();
   const { announce } = useAnnouncer();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -74,17 +76,13 @@ export function SignUpPage() {
         confirmPassword: "",
       });
 
-      announce("Account created. Next step: verify your email address.", "polite");
-      navigate("/auth/verify-email", {
-        replace: true,
-        state: {
-          email: result.email,
-          username: result.username,
-          deliveryStatus: result.email_delivery_status,
-          deliveryNote: result.email_delivery_note ?? result.message,
-          debugToken: result.debug_verification_token ?? undefined,
-        },
-      });
+      if (!result.user) {
+        navigate("/auth/sign-in", { replace: true, state: { prefillIdentifier: result.email } });
+        return;
+      }
+      setAuthenticatedUser(result.user);
+      announce("Your workspace is ready.", "polite");
+      navigate("/app", { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         if (err.status === 409) {
@@ -108,21 +106,21 @@ export function SignUpPage() {
     "bg-white/10",
     "bg-[#EF4444]",
     "bg-[#F59E0B]",
-    "bg-[#60A5FA]",
+    "bg-[#9c9c9c]",
     "bg-[#10B981]",
   ];
 
   return (
     <AuthShell
-      eyebrow="Researcher Onboarding · Step 01"
+      eyebrow="Researcher access"
       title="Create your ledger account."
-      subtitle="Register with a verified research identity, unique @handle, and TOTP multi-factor security before accessing paper workspaces."
+      subtitle="Save your research, organise projects and return to your sources."
       footer={
         <p>
           Already registered?{" "}
           <Link
             to="/auth/sign-in"
-            className="font-medium text-[#60A5FA] underline-offset-4 hover:underline"
+            className="font-medium text-[#9c9c9c] underline-offset-4 hover:underline"
           >
             Sign in to your account
           </Link>
@@ -134,7 +132,7 @@ export function SignUpPage() {
 
         <div className="relative flex items-center" aria-hidden="true">
           <div className="w-full border-t border-white/12" />
-          <span className="shrink-0 bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8E9AAE]">
+          <span className="shrink-0 bg-transparent px-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#999999]">
             Or register with email
           </span>
           <div className="w-full border-t border-white/12" />
@@ -199,7 +197,7 @@ export function SignUpPage() {
             required
             tone="obsidian"
             error={errors.email?.message}
-            hint="Used for verification, recovery notices, and security alerts."
+            hint="Use an address you can access if you forget your password."
           >
             {(a11y) => (
               <input
@@ -224,7 +222,7 @@ export function SignUpPage() {
             }
             labelExtra={
               usernameCheck.status === "checking" ? (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9BA6B6]">
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#a5a5a5]">
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                   Checking…
                 </span>
@@ -246,7 +244,7 @@ export function SignUpPage() {
               <div className="relative">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#7E8999]"
+                  className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center font-mono text-sm text-[#888888]"
                 >
                   @
                 </span>
@@ -290,7 +288,7 @@ export function SignUpPage() {
                   />
                 ))}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#9BA6B6]">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[#a5a5a5]">
                 <span>Strength: {strength.label}</span>
                 <span>
                   {strength.checks.minLength ? "8+ chars ✓" : "8+ chars"} ·{" "}

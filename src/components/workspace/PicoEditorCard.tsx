@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ClaimEvidence } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { StatusBadge, toneForPicoSource } from "@/components/ui/StatusBadge";
@@ -83,16 +83,16 @@ export function PicoEditorCard({ question, pico, onChange, disabled = false }: P
   return (
     <section
       aria-label="Structured query decomposition"
-      className="rounded-xl border border-[#0E141B]/12 bg-white/92 p-5 shadow-2xs"
+      className="rounded-xl border border-[#131313]/12 bg-white/92 p-5 shadow-2xs"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[11px] font-medium tracking-[0.1em] text-[#2563EB] uppercase">
+          <p className="font-mono text-[11px] font-medium tracking-[0.1em] text-[#606060] uppercase">
             PICO Structural Decomposition
           </p>
-          <p className="font-sans text-xs text-[#4D5768]">
+          <p className="font-sans text-xs text-[#565656]">
             Inspect extracted query structure before executing. Manual edits preserve{" "}
-            <span className="font-mono text-[#1D4ED8]">user</span> provenance.
+            <span className="font-mono text-[#4d4d4d]">user</span> provenance.
           </p>
         </div>
 
@@ -102,7 +102,7 @@ export function PicoEditorCard({ question, pico, onChange, disabled = false }: P
           size="sm"
           disabled={disabled}
           loading={parsing}
-          leftIcon={<Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />}
+          leftIcon={<ClaimEvidence className="h-3.5 w-3.5 text-[#606060]" />}
           onClick={() => {
             void handleAutoParse();
           }}
@@ -123,14 +123,14 @@ export function PicoEditorCard({ question, pico, onChange, disabled = false }: P
           return (
             <div
               key={row.key}
-              className="space-y-1.5 rounded-lg border border-[#0E141B]/10 bg-[#FAF9F5] p-3"
+              className="space-y-1.5 rounded-lg border border-[#131313]/10 bg-[#FAF9F5] p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor={`pico-${row.key}`}
-                  className="font-sans text-xs font-semibold text-[#0E141B]"
+                  className="font-sans text-xs font-semibold text-[#131313]"
                 >
-                  <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded bg-[#0E141B] font-mono text-[10px] text-[#F4F2ED]">
+                  <span className="mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded bg-[#131313] font-mono text-[10px] text-[#F4F2ED]">
                     {row.code}
                   </span>
                   {row.label}
@@ -146,7 +146,7 @@ export function PicoEditorCard({ question, pico, onChange, disabled = false }: P
                 value={field.value}
                 onChange={(e) => handleFieldChange(row.key, e.target.value)}
                 placeholder={row.placeholder}
-                className="w-full rounded-md border border-[#0E141B]/14 bg-white px-2.5 py-1.5 font-sans text-xs text-[#0E141B] placeholder:text-[#8A94A6] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]"
+                className="w-full rounded-md border border-[#131313]/14 bg-white px-2.5 py-1.5 font-sans text-xs text-[#131313] placeholder:text-[#939393] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#606060]"
               />
             </div>
           );

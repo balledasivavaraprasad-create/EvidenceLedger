@@ -1,3 +1,4 @@
+import hmac
 import json
 import secrets
 import time
@@ -6,7 +7,7 @@ from datetime import timedelta
 from urllib.parse import urlencode, urlparse
 
 import pyotp
-from fastapi import APIRouter, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response, status
 from pydantic import Field
 from pymongo.errors import DuplicateKeyError
 
@@ -23,10 +24,15 @@ from app.core.auth import (
     hash_refresh_token,
     verify_password,
 )
-from app.core.email import send_recovery_email, send_verification_email
+from app.core.email import (
+    recovery_available,
+    send_password_updated_email,
+    send_recovery_email,
+    send_signin_alert_email,
+    send_welcome_email,
+)
 from app.models.common import StrictModel, utc_now
 from app.models.user import (
-    AuthActionTokenDocument,
     AuthSessionDocument,
     UserDocument,
     UserPublic,
@@ -75,7 +81,7 @@ class RegisterRequest(StrictModel):
 
 
 class RegisterResponse(StrictModel):
-    """Registration confirmation directing user to email verification."""
+    """Registration creates a signed-in session without claiming mailbox ownership."""
 
     id: str
     email: str
@@ -83,17 +89,56 @@ class RegisterResponse(StrictModel):
     email_verified: bool
     next_step: str
     message: str
-    email_delivery_status: str = "dev_fallback"
-    email_delivery_note: str | None = None
-    debug_verification_token: str | None = None
+    user: UserPublic
 
 
 class AuthCapabilitiesResponse(StrictModel):
     """Non-sensitive auth feature readiness flags for UI state."""
 
     google_oauth_enabled: bool
+    authorization_url: str | None = None
     smtp_configured: bool
     smtp_from_email: str
+
+
+def _extract_client_context(request: Request) -> tuple[str, str, str]:
+    """Return (device_label, ip_address, utc_timestamp) from HTTP request headers."""
+    ua = (request.headers.get("user-agent") or "").lower()
+    if "iphone" in ua:
+        os_name = "iPhone"
+    elif "ipad" in ua:
+        os_name = "iPad"
+    elif "android" in ua:
+        os_name = "Android"
+    elif "mac os x" in ua or "macintosh" in ua:
+        os_name = "macOS"
+    elif "windows" in ua:
+        os_name = "Windows"
+    elif "linux" in ua:
+        os_name = "Linux"
+    else:
+        os_name = "Unknown device"
+
+    if "edg/" in ua:
+        browser = "Edge"
+    elif "crios/" in ua or ("chrome/" in ua and "edg/" not in ua):
+        browser = "Chrome"
+    elif "firefox/" in ua or "fxios/" in ua:
+        browser = "Firefox"
+    elif "safari/" in ua and "chrome/" not in ua:
+        browser = "Safari"
+    else:
+        browser = "Browser"
+
+    device_label = f"{browser} on {os_name}" if os_name != "Unknown device" else browser
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip_address = (
+        forwarded.split(",")[0].strip()
+        if forwarded
+        else (request.client.host if request.client else "Unknown")
+    )
+    timestamp = utc_now().strftime("%Y-%m-%d %H:%M UTC")
+    return device_label, ip_address, timestamp
 
 
 def _resolve_frontend_origin(request: Request, settings: SettingsDep) -> str:
@@ -109,18 +154,6 @@ def _resolve_frontend_origin(request: Request, settings: SettingsDep) -> str:
             if ref_origin in allowed:
                 return ref_origin
     return settings.frontend_base_url.rstrip("/")
-
-
-class VerifyEmailRequest(StrictModel):
-    """Email verification token submission."""
-
-    token: str = Field(min_length=16, max_length=256)
-
-
-class ResendVerificationRequest(StrictModel):
-    """Email resend payload."""
-
-    email: str = Field(min_length=5, max_length=320)
 
 
 class LoginRequest(StrictModel):
@@ -193,13 +226,10 @@ class RecoverAccountResponse(StrictModel):
     """Non-enumerating password reset acknowledgment."""
 
     message: str
-    debug_reset_token: str | None = None
 
 
-class ResetPasswordRequest(StrictModel):
-    """Reset password via single-use recovery token."""
-
-    token: str = Field(min_length=16, max_length=256)
+class ResetPasswordRequest(RecoverAccountRequest):
+    code: str = Field(pattern=r"^[0-9]{6}$", min_length=6, max_length=6)
     new_password: str = Field(min_length=8, max_length=128)
 
 
@@ -367,10 +397,23 @@ async def _issue_session_response(
 
 
 @router.get("/capabilities", response_model=AuthCapabilitiesResponse)
-async def get_auth_capabilities(settings: SettingsDep) -> AuthCapabilitiesResponse:
-    """Expose non-sensitive auth integration readiness to UI components."""
+async def get_auth_capabilities(
+    request: Request, response: Response, settings: SettingsDep, prepare_google: bool = False
+) -> AuthCapabilitiesResponse:
+    """Optionally prepare a short-lived redirect without replacing a pending login."""
+    response.headers["Cache-Control"] = "private, no-store"
+    enabled = bool(settings.google_client_id and settings.google_client_secret)
+    url = None
+    if (
+        enabled
+        and prepare_google
+        and request.headers.get("origin") in settings.app_cors_origins
+        and not request.cookies.get("el_oauth_state")
+    ):
+        url = (await start_google_oauth(request, response, settings)).authorization_url
     return AuthCapabilitiesResponse(
-        google_oauth_enabled=bool(settings.google_client_id and settings.google_client_secret),
+        google_oauth_enabled=enabled,
+        authorization_url=url,
         smtp_configured=bool(settings.smtp_password),
         smtp_from_email=settings.smtp_from_email,
     )
@@ -415,11 +458,11 @@ def _enforce_staging_allowlist(email: str, settings: SettingsDep) -> None:
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(
     payload: RegisterRequest,
-    request: Request,
+    response: Response,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RegisterResponse:
-    """Register a researcher account, issue verification token, and deliver via HTTPS/SMTP."""
+    """Create a workspace immediately after successful registration."""
     _enforce_staging_allowlist(payload.email, settings)
     normalized_username = normalize_username(payload.username)
     first = payload.first_name.strip()
@@ -444,107 +487,17 @@ async def register_user(
             detail="An account with this email or username already exists",
         ) from exc
 
-    raw_token = generate_refresh_token()
-    await auth_repo.create_action_token(
-        AuthActionTokenDocument(
-            user_id=saved.id,
-            purpose="verify_email",
-            token_hash=hash_refresh_token(raw_token),
-            expires_at=utc_now() + timedelta(hours=24),
-        )
-    )
-    frontend_origin = _resolve_frontend_origin(request, settings)
-    delivery = await send_verification_email(
-        settings=settings,
-        to_email=saved.email,
-        username=normalized_username,
-        token=raw_token,
-        frontend_base=frontend_origin,
-    )
-    debug_tok = (
-        raw_token if (settings.app_env in ("development", "test") and not delivery.sent) else None
-    )
-    msg = (
-        f"Verification email sent to {saved.email} from {settings.smtp_from_email}."
-        if delivery.sent
-        else "Account created. Complete email verification to enter EvidenceLedger."
+    await _issue_session_response(
+        user=saved, auth_repo=auth_repo, settings=settings, response=response
     )
     return RegisterResponse(
         id=saved.id,
         email=saved.email,
         username=normalized_username,
         email_verified=False,
-        next_step="verify_email",
-        message=msg,
-        email_delivery_status=delivery.status,
-        email_delivery_note=delivery.note,
-        debug_verification_token=debug_tok,
-    )
-
-
-@router.post("/verify-email", response_model=UserPublic)
-async def verify_email(
-    payload: VerifyEmailRequest,
-    response: Response,
-    auth_repo: AuthRepoDep,
-    settings: SettingsDep,
-) -> UserPublic:
-    """Consume a single-use email verification token cleanly and start an active session."""
-    token_doc = await auth_repo.consume_action_token(
-        hash_refresh_token(payload.token), purpose="verify_email"
-    )
-    if token_doc is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Verification token is invalid or expired",
-        )
-    updated = await auth_repo.update_user_fields(token_doc.user_id, {"email_verified": True})
-    if updated is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    await _issue_session_response(
-        user=updated, auth_repo=auth_repo, settings=settings, response=response
-    )
-    return updated.to_public()
-
-
-@router.post("/resend-verification", response_model=RecoverAccountResponse)
-async def resend_verification(
-    payload: ResendVerificationRequest,
-    request: Request,
-    auth_repo: AuthRepoDep,
-    settings: SettingsDep,
-) -> RecoverAccountResponse:
-    """Issue a fresh email verification token without revealing account existence."""
-    cleaned_identifier = payload.email.strip().lstrip("@").lower()
-    user = await auth_repo.get_user_by_identifier(cleaned_identifier)
-    debug_tok: str | None = None
-    msg = (
-        "If an unverified account exists for this address, a fresh verification link has been sent."
-    )
-    if user is not None and not user.email_verified:
-        raw_token = generate_refresh_token()
-        await auth_repo.create_action_token(
-            AuthActionTokenDocument(
-                user_id=user.id,
-                purpose="verify_email",
-                token_hash=hash_refresh_token(raw_token),
-                expires_at=utc_now() + timedelta(hours=24),
-            )
-        )
-        delivery = await send_verification_email(
-            settings=settings,
-            to_email=user.email,
-            username=user.username or "researcher",
-            token=raw_token,
-            frontend_base=_resolve_frontend_origin(request, settings),
-        )
-        if delivery.sent:
-            msg = f"Fresh verification email sent to {user.email} via {settings.smtp_from_email}."
-        elif settings.app_env in ("development", "test"):
-            debug_tok = raw_token
-    return RecoverAccountResponse(
-        message=msg,
-        debug_reset_token=debug_tok,
+        next_step="workspace",
+        message="Account created.",
+        user=saved.to_public(),
     )
 
 
@@ -553,10 +506,11 @@ async def login_user(
     payload: LoginRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
-    """Authenticate by email or @username, enforce email verification, and gate MFA."""
+    """Authenticate by email or @username, and enforce MFA when enabled."""
     raw_identifier = (payload.identifier or payload.email).strip().lstrip("@").lower()
     if not raw_identifier:
         raise HTTPException(
@@ -582,12 +536,6 @@ async def login_user(
         )
     _enforce_staging_allowlist(user.email, settings)
 
-    if not user.email_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Email address is not verified yet",
-        )
-
     _clear_auth_rate_limit(rate_key)
 
     if user.totp_enabled:
@@ -600,9 +548,24 @@ async def login_user(
         )
         return AuthTokensResponse(mfa_required=True, challenge_token=challenge)
 
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    if not user.email_verified:
+        return tokens
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username or user.email.split("@")[0],
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Password",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
+    return tokens
 
 
 @router.post("/mfa/setup", response_model=MfaSetupResponse)
@@ -654,6 +617,7 @@ async def complete_mfa_challenge(
     payload: MfaChallengeRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
@@ -697,9 +661,24 @@ async def complete_mfa_challenge(
         )
 
     _clear_auth_rate_limit(rate_key)
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    if not user.email_verified:
+        return tokens
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username or user.email.split("@")[0],
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Password + 2FA",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
+    return tokens
 
 
 @router.post("/mfa/disable", response_model=UserPublic)
@@ -737,66 +716,86 @@ async def disable_totp_mfa(
     return updated.to_public()
 
 
+def _code_digest(settings: SettingsDep, user_id: str, code: str) -> str:
+    return hmac.digest(
+        settings.jwt_secret_key.encode(), f"reset:{user_id}:{code}".encode(), "sha256"
+    ).hex()
+
+
+async def _deliver_code(auth_repo: AuthRepoDep, settings: SettingsDep, email: str) -> None:
+    user = await auth_repo.get_user_by_email(email)
+    if not user or not user.is_active:
+        return
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    digest = _code_digest(settings, user.id, code)
+    if not await auth_repo.issue_reset_code(user.id, digest):
+        return
+    result = await send_recovery_email(settings=settings, to_email=user.email, code=code)
+    if not result.sent:
+        await auth_repo.discard_reset_code(user.id, digest)
+
+
 @router.post("/recover-account", response_model=RecoverAccountResponse)
 async def recover_account(
     payload: RecoverAccountRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RecoverAccountResponse:
-    """Initiate password reset without disclosing whether email exists."""
+    """Return the same response and timing regardless of account membership."""
     client_host = request.client.host if request.client else "unknown"
     _check_auth_rate_limit(f"recover:{client_host}", max_attempts=10, window_sec=60)
-
-    user = await auth_repo.get_user_by_email(payload.email)
-    debug_tok: str | None = None
-    if user is not None and user.is_active:
-        raw_token = generate_refresh_token()
-        await auth_repo.create_action_token(
-            AuthActionTokenDocument(
-                user_id=user.id,
-                purpose="reset_password",
-                token_hash=hash_refresh_token(raw_token),
-                expires_at=utc_now() + timedelta(hours=1),
-            )
+    if not recovery_available(settings):
+        raise HTTPException(
+            503, "Password reset email is temporarily unavailable. Please try again later."
         )
-        delivery = await send_recovery_email(
-            settings=settings,
-            to_email=user.email,
-            token=raw_token,
-            frontend_base=_resolve_frontend_origin(request, settings),
-        )
-        if not delivery.sent and settings.app_env in ("development", "test"):
-            debug_tok = raw_token
-
+    background_tasks.add_task(_deliver_code, auth_repo, settings, payload.email.strip().lower())
     return RecoverAccountResponse(
-        message="If an account matches that email, recovery instructions have been issued.",
-        debug_reset_token=debug_tok,
+        message="If this account exists, check your email for a six-digit code."
     )
 
 
 @router.post("/reset-password", response_model=RecoverAccountResponse)
 async def reset_password(
     payload: ResetPasswordRequest,
+    request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> RecoverAccountResponse:
-    """Verify recovery token, update password hash, and revoke all open sessions."""
-    token_doc = await auth_repo.consume_action_token(
-        hash_refresh_token(payload.token), purpose="reset_password"
-    )
-    if token_doc is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Reset token is invalid or expired",
+    client_host = request.client.host if request.client else "unknown"
+    _check_auth_rate_limit(f"reset:{client_host}", max_attempts=20, window_sec=60)
+    user = await auth_repo.get_user_by_email(payload.email.strip().lower())
+    if (
+        not user
+        or not user.is_active
+        or not await auth_repo.consume_reset_code(
+            user.id, _code_digest(settings, user.id, payload.code)
         )
-    await auth_repo.update_user_fields(
-        token_doc.user_id,
+    ):
+        raise HTTPException(
+            400, "This code is incorrect or has expired. Check your email or request a new code."
+        )
+    updated_user = await auth_repo.update_user_fields(
+        user.id,
         {"password_hash": hash_password(payload.new_password), "email_verified": True},
     )
-    await auth_repo.revoke_all_user_sessions(token_doc.user_id)
+    await auth_repo.revoke_all_user_sessions(user.id)
     _clear_session_cookies(response, settings)
+    if updated_user is not None:
+        device_label, ip_address, updated_at = _extract_client_context(request)
+        background_tasks.add_task(
+            send_password_updated_email,
+            settings=settings,
+            to_email=updated_user.email,
+            username=updated_user.username or updated_user.email.split("@")[0],
+            device_label=device_label,
+            ip_address=ip_address,
+            updated_at=updated_at,
+            frontend_base=_resolve_frontend_origin(request, settings),
+        )
     return RecoverAccountResponse(message="Password updated and all sessions signed out.")
 
 
@@ -910,8 +909,11 @@ async def update_profile(
 @router.post("/change-password", response_model=RecoverAccountResponse)
 async def change_password(
     payload: ChangePasswordRequest,
+    request: Request,
+    background_tasks: BackgroundTasks,
     current_user: CurrentUserDep,
     auth_repo: AuthRepoDep,
+    settings: SettingsDep,
 ) -> RecoverAccountResponse:
     """Change authenticated user's password and revoke sibling refresh sessions."""
     if not current_user.password_hash or not verify_password(
@@ -925,6 +927,17 @@ async def change_password(
         current_user.id, {"password_hash": hash_password(payload.new_password)}
     )
     await auth_repo.revoke_all_user_sessions(current_user.id)
+    device_label, ip_address, updated_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_password_updated_email,
+        settings=settings,
+        to_email=current_user.email,
+        username=current_user.username or current_user.email.split("@")[0],
+        device_label=device_label,
+        ip_address=ip_address,
+        updated_at=updated_at,
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
     return RecoverAccountResponse(message="Password updated successfully.")
 
 
@@ -943,12 +956,19 @@ async def start_google_oauth(
                 "Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
             ),
         )
-    state = secrets.token_urlsafe(32)
+    response.headers["Cache-Control"] = "private, no-store"
     origin = _resolve_frontend_origin(request, settings)
     redirect_uri = (
         f"{origin}/auth/oauth/callback"
         if origin in {o.rstrip("/") for o in settings.app_cors_origins}
         else settings.google_redirect_uri
+    )
+    state = create_scoped_token(
+        user_id=redirect_uri,
+        role="researcher",
+        scope="oauth_state",
+        secret=settings.jwt_secret_key,
+        ttl_minutes=10,
     )
     response.set_cookie(
         key="el_oauth_state",
@@ -956,7 +976,7 @@ async def start_google_oauth(
         max_age=600,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",
+        samesite=settings.cookie_samesite,
         path="/",
     )
     params = urlencode(
@@ -979,6 +999,7 @@ async def google_oauth_callback(
     payload: GoogleOAuthCallbackRequest,
     request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     http_client: HttpClientDep,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
@@ -1003,12 +1024,34 @@ async def google_oauth_callback(
         except ValueError:
             expected_state = ""
 
-    if not expected_state or not secrets.compare_digest(expected_state, payload.state):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired OAuth state parameter",
-        )
-    response.delete_cookie("el_oauth_state", path="/")
+    if expected_state:
+        if not secrets.compare_digest(expected_state, payload.state):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired OAuth state parameter",
+            )
+    else:
+        # Fallback for Safari/iOS ITP blocking third-party cookies across Vercel/Render:
+        # verify the HMAC-signed state token directly.
+        try:
+            state_claims = decode_scoped_token(
+                payload.state,
+                expected_scope="oauth_state",
+                secret=settings.jwt_secret_key,
+            )
+            effective_redirect_uri = state_claims.sub
+        except AuthTokenError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid or expired OAuth state parameter",
+            ) from exc
+
+    response.delete_cookie(
+        "el_oauth_state",
+        path="/",
+        secure=settings.cookie_secure,
+        samesite=settings.cookie_samesite,
+    )
 
     token_resp = await http_client.post(
         "https://oauth2.googleapis.com/token",
@@ -1054,6 +1097,13 @@ async def google_oauth_callback(
     if user is None:
         existing_by_email = await auth_repo.get_user_by_email(email)
         if existing_by_email is not None:
+            if not existing_by_email.email_verified or existing_by_email.google_sub:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "This email already has a login. Reset its password before linking Google."
+                    ),
+                )
             user = await auth_repo.update_user_fields(
                 existing_by_email.id,
                 {"google_sub": google_sub, "email_verified": True},
@@ -1108,13 +1158,27 @@ async def google_oauth_callback(
     tokens = await _issue_session_response(
         user=user, auth_repo=auth_repo, settings=settings, response=response
     )
+    device_label, ip_address, signed_in_at = _extract_client_context(request)
+    background_tasks.add_task(
+        send_signin_alert_email,
+        settings=settings,
+        to_email=user.email,
+        username=user.username,
+        device_label=device_label,
+        ip_address=ip_address,
+        signed_in_at=signed_in_at,
+        method="Google OAuth",
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
     return GoogleOAuthCallbackResponse(status="authenticated", user=tokens.user)
 
 
 @router.post("/oauth/google/complete-onboarding", response_model=AuthTokensResponse)
 async def complete_google_onboarding(
     payload: CompleteOAuthOnboardingRequest,
+    request: Request,
     response: Response,
+    background_tasks: BackgroundTasks,
     auth_repo: AuthRepoDep,
     settings: SettingsDep,
 ) -> AuthTokensResponse:
@@ -1146,6 +1210,14 @@ async def complete_google_onboarding(
     if updated is None or not updated.is_active:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
 
-    return await _issue_session_response(
+    tokens = await _issue_session_response(
         user=updated, auth_repo=auth_repo, settings=settings, response=response
     )
+    background_tasks.add_task(
+        send_welcome_email,
+        settings=settings,
+        to_email=updated.email,
+        username=updated.username or updated.email.split("@")[0],
+        frontend_base=_resolve_frontend_origin(request, settings),
+    )
+    return tokens

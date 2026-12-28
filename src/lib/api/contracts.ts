@@ -37,13 +37,12 @@ export interface RegisterResponse {
   email_verified: boolean;
   next_step: string;
   message: string;
-  email_delivery_status?: "sent" | "dev_fallback" | "smtp_error";
-  email_delivery_note?: string | null;
-  debug_verification_token?: string | null;
+  user: UserPublic;
 }
 
 export interface AuthCapabilitiesResponse {
   google_oauth_enabled: boolean;
+  authorization_url?: string | null;
   smtp_configured: boolean;
   smtp_from_email: string;
 }
@@ -68,7 +67,6 @@ export interface MfaConfirmResponse {
 
 export interface RecoverAccountResponse {
   message: string;
-  debug_reset_token?: string | null;
 }
 
 export interface GoogleOAuthStartResponse {
@@ -435,6 +433,12 @@ export interface ResearchRunDocument {
   updated_at: string;
   completed_at?: string | null;
 }
+
+/** List rows intentionally omit synthesis, stages and worker execution state. */
+export type ResearchRunSummary = Pick<ResearchRunDocument,
+  "_id" | "owner_user_id" | "project_id" | "question" | "domain" | "execution_profile" |
+  "status" | "paper_ids" | "evidence_record_ids" | "created_at" | "updated_at" | "completed_at"
+>;
 
 export interface WatchlistDocument {
   _id: string;

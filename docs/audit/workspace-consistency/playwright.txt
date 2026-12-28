@@ -1,0 +1,39 @@
+
+> evidenceledger@0.1.0 test:e2e
+> NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost playwright test
+
+
+Running 20 tests using 5 workers
+
+(node:39721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39718) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39719) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39722) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 [chromium] › e2e/app.spec.ts:376:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › preserves landing page on desktop, tablet, and mobile with clean accessibility and auth links (4.0s)
+  ✓   4 [chromium] › e2e/app.spec.ts:449:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › signs up from the landing, verifies and enters the workspace (5.7s)
+  ✓   6 [chromium] › e2e/app.spec.ts:492:1 › reverses disclosure motion and settles a shared selection indicator under rapid input (2.6s)
+  ✓   1 [chromium] › e2e/app.spec.ts:475:1 › command palette contains focus and composing Enter does not submit research (8.3s)
+  ✓   2 [chromium] › e2e/app.spec.ts:425:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › executes research synthesis and condition-gated Pareto comparison cleanly (9.6s)
+  ✓   8 [chromium] › e2e/app.spec.ts:533:1 › authentication maintains separate readable columns and narrow header wrapping (3.3s)
+  ✓   3 [chromium] › e2e/app.spec.ts:404:3 › EvidenceLedger Landing, Auth & Research Workspace E2E › gates protected /app route, signs in with 2FA challenge, and loads research workspace cleanly (12.5s)
+  ✓   7 [chromium] › e2e/app.spec.ts:516:1 › mobile workspace navigation reverses cleanly and exposes touch command search (6.9s)
+  ✓  10 [chromium] › e2e/app.spec.ts:571:1 › methodology signal explanations settle under rapid input and remain accessible (4.4s)
+  ✓  12 [chromium] › e2e/app.spec.ts:609:1 › PICO disclosure reverses without losing edits and submits the explicit structure (2.7s)
+  ✓  15 [chromium] › e2e/app.spec.ts:657:1 › hero sign-in prefetches on focus and opens without waiting for the session API (800ms)
+  ✓  14 [chromium] › e2e/app.spec.ts:643:1 › a failed route download offers recovery without blocking workspace navigation (2.1s)
+  ✓  13 [chromium] › e2e/app.spec.ts:626:1 › workspace navigation remains usable while a view downloads and the last route wins (3.6s)
+  ✓  11 [chromium] › e2e/app.spec.ts:587:1 › workspace navigation marker follows routes and preserves reduced-motion behavior (7.0s)
+  ✓  19 [chromium] › e2e/landscape.spec.ts:74:1 › keyboard and reduced motion preserve the sample and the original landing (635ms)
+  ✓   9 [chromium] › e2e/app.spec.ts:547:1 › research guide carries a private draft into the workspace without executing it (9.4s)
+  ✓  20 [chromium] › e2e/landscape.spec.ts:91:1 › desktop atmosphere follows the pointer and settles when reduced motion is enabled (665ms)
+  ✓  16 [chromium] › e2e/landscape.spec.ts:8:1 › separate landscape concept keeps its opening usable across breakpoints (3.4s)
+  ✓  18 [chromium] › e2e/landscape.spec.ts:48:1 › desktop pinned steps settle on the final selection and reverse (3.5s)
+  ✓  17 [chromium] › e2e/landscape.spec.ts:29:1 › phone sample reveals its exact source nearby without moving the claim (4.2s)
+
+  20 passed (22.0s)

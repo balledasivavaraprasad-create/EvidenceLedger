@@ -1,5 +1,5 @@
 import { Observatory, QuestionDeck } from "./FieldChapters";
-import { Terrain } from "@/components/ui/Terrain";
+import "./opening.css";
 import { prefetchSignUp } from "@/lib/auth/signUpRoute";
 import { prefetchSignIn } from "@/lib/auth/signInRoute";
 import { QuestionWorkshop, ReviewSignals } from "@/components/public/ResearchTools";
@@ -75,6 +75,14 @@ export function LandscapeLandingPage() {
       intro.from(".concept-nav", { y: -14, opacity: 0, duration: .65 })
         .from(".concept-hero-copy h1 span", { yPercent: 108, rotate: 3, duration: 1, stagger: .09, ease: "power4.out" }, .04)
         .from(".concept-hero-copy > p, .concept-hero-actions", { y: 18, opacity: 0, stagger: .08, duration: .7 }, .31);
+      intro.from(".folio-pan img", { scale: 1.095, duration: 2.2, ease: "power3.out" }, 0);
+      const camera = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: "#opening-stage", start: "top top", end: "bottom top", scrub: .72 },
+      });
+      camera.to(".folio-camera", { scale: 1.26, yPercent: 6, duration: 1 })
+        .to(".folio-dust", { yPercent: -65, xPercent: 10, duration: 1 }, 0);
+      gsap.from(".folio-dust i", { opacity: 0, y: 38, stagger: .06, duration: 2.5 });
       gsap.utils.toArray<HTMLElement>("section:not(.concept-hero,.concept-invitation) h2").forEach(heading => {
         gsap.from(heading, { clipPath: "inset(0 0 100% 0)", y: 22, duration: .9, ease: "power3.out",
           scrollTrigger: { trigger: heading, start: "top 95%", once: true } });
@@ -82,15 +90,15 @@ export function LandscapeLandingPage() {
       gsap.utils.toArray<HTMLElement>(".plate-link").forEach((link, index) => {
         // Keep the hit area stationary as the artwork and caption settle.
         const reveal = gsap.timeline({
-          defaults: { ease: "power2.out" },
+          defaults: { ease: "sine.out" },
           scrollTrigger: {
             trigger: link,
             start: () => "top " + (window.innerWidth > 720 ? 97 - index * 4 : 96) + "%",
-            end: "top 47%", scrub: .34, invalidateOnRefresh: true,
+            end: "top 27%", scrub: .82, invalidateOnRefresh: true,
           },
         });
         reveal.from(link.querySelector(".plate-frame"), {
-          y: 64, clipPath: "inset(0% 6% 36% 6% round 36px)", duration: 1,
+          y: 48, clipPath: "inset(0% 6% 36% 6% round 36px)", duration: 1,
         }, 0).from(link.querySelector("img"), { scale: 1.22, duration: 1.15 }, 0)
           .from(link.querySelector(".plate-caption"), { y: 24, duration: .65 }, .34);
       });
@@ -103,11 +111,11 @@ export function LandscapeLandingPage() {
         .from(".night-copy", { y: 72, duration: .47 }, 0)
         .from(".night-sky", { clipPath: "circle(20% at 78% 30%)", duration: .46 }, 0);
       const leaves = gsap.timeline({
-        scrollTrigger: { trigger: ".field-deck", start: "top 95%", end: "top 14%", scrub: .4 },
+        scrollTrigger: { trigger: ".field-deck", start: "top 95%", end: "top 6%", scrub: .85 },
       });
       leaves.from(".specimen-leaf", {
         xPercent: i => [0,-29,27][i], yPercent: i => 72 + i * 16,
-        rotation: i => [3,-13,15][i], scale: .8, stagger: .08, duration: 1, ease: "power2.out",
+        rotation: i => [3,-13,15][i], scale: .8, stagger: .13, duration: 1.3, ease: "sine.out",
       }).from(".deck-copy", { y: 65, duration: .85, ease: "power2.out" }, .12);
       gsap.to(".specimens", { rotate: -7, yPercent: -12, ease: "none",
         scrollTrigger: { trigger: ".field-deck", start: "center center", end: "bottom top", scrub: .5 } });
@@ -126,6 +134,23 @@ export function LandscapeLandingPage() {
       gsap.to(".concept-hero-copy", { y: -65, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .5 } });
       gsap.utils.toArray<HTMLElement>(".concept-resource-section > div").forEach((surface) => gsap.from(surface.children, { y: 54, stagger: .16, duration: .85, ease: "power3.out", scrollTrigger: { trigger: surface, start: "top 95%", end: "top 54%", scrub: .32 } }));
       gsap.to(".concept-process-cloud", { xPercent: 28, ease: "none", scrollTrigger: { trigger: ".concept-process", start: "top bottom", end: "bottom top", scrub: .8 } });
+    });
+    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+      const hero = rootRef.current!.querySelector<HTMLElement>(".concept-hero")!;
+      const pan = gsap.quickTo(".folio-pan", "x", { duration: 1.15, ease: "power3.out" });
+      const tilt = gsap.quickTo(".folio-pan", "y", { duration: 1.15, ease: "power3.out" });
+      const move = (event: PointerEvent) => {
+        const bounds = hero.getBoundingClientRect();
+        pan(26 * ((event.clientX - bounds.left) / bounds.width - .5));
+        tilt(18 * ((event.clientY - bounds.top) / bounds.height - .5));
+      };
+      const reset = () => { pan(0); tilt(0); };
+      hero.addEventListener("pointermove", move);
+      hero.addEventListener("pointerleave", reset);
+      return () => {
+        hero.removeEventListener("pointermove", move);
+        hero.removeEventListener("pointerleave", reset);
+      };
     });
     media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
       const clip = clipRef.current;
@@ -198,10 +223,17 @@ export function LandscapeLandingPage() {
       <main id="concept-main">
         <div id="opening-stage">
         <section className="concept-hero" aria-labelledby="concept-opening">
-          <Terrain />
+          <div className="folio-camera" aria-hidden="true">
+            <div className="folio-pan">
+              <img src={ART + "folio.webp"} width="1672" height="940" alt="" fetchPriority="high" />
+              <div className="folio-dust">{Array.from({ length: 24 }, (_, i) =>
+                <i key={i} style={{ left: (i * 41 % 95) + "%", top: (i * 23 % 98) + "%" }} />)}
+              </div>
+            </div>
+          </div>
           <div className="concept-hero-copy">
             <h1 id="concept-opening" tabIndex={-1}><b><span>A clearer view</span></b><b><span>of the <em>evidence.</em></span></b></h1>
-            <p>Ask a research question. Trace each finding back to the papers and conditions behind it.</p>
+            <p>Explore scientific papers and trace each finding to the passage that supports it.</p>
             <div className="concept-hero-actions"><a className="concept-button concept-hero-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Follow a claim <ArrowDown size={16} aria-hidden="true" /></a><Link to="/auth/sign-in" className="concept-button concept-secondary-cta" data-control onPointerEnter={prefetchSignIn} onFocus={prefetchSignIn} onPointerDown={prefetchSignIn}>Sign in <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
           </div>
           <a className="concept-scroll-cue" href="#concept-overview-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-overview-heading"); }}>How it works <ArrowDown size={15} aria-hidden="true" /></a>

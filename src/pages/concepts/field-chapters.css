@@ -19,7 +19,7 @@
 .field-answer h3 {font-size:clamp(24px,2.1vw,35px);line-height:1.14;text-wrap:balance}
 .field-answer p {font-size:clamp(16px,1.22vw,19px);line-height:1.6;margin-top:16px}
 .field-deck {background:#f6f0e3;grid-template-columns:1fr 1fr;gap:8vw}
-.specimens {position:relative;width:min(26vw,440px);aspect-ratio:1;margin:auto}
+.specimens {position:relative;width:min(23.5vw,440px);aspect-ratio:1;margin:auto}
 .specimen-leaf,.specimen-print {position:absolute;inset:0}
 .specimen-print {background:#fffdf4;padding:3%;box-shadow:0 8px 35px #30190133;border-radius:5px}
 .specimen-print[data-position="0"] {z-index:3;transform:translateY(5%) rotate(-3deg)}
@@ -48,10 +48,7 @@
 @media(prefers-reduced-motion:no-preference){
  .field-choices button:after {transition:scale .32s ease}
  .field-choices button:hover:after {scale:1}
- .specimen-print {transition:transform .72s cubic-bezier(.2,.8,.2,1)}
- .specimen-print[data-position="0"] {animation:draw-leaf .68s cubic-bezier(.2,.8,.2,1)}
- @keyframes draw-leaf {0%{translate:0 -9%;scale:.92}45%{translate:0 -4%;scale:1.045}}
- .field-answer {animation:field-answer .4s ease-out}
+ .field-answer {animation:field-answer .62s ease-out}
  @keyframes field-answer {from {opacity:.4;translate:0 9px}}
 }
 .night-sky {clip-path:circle(112% at 78% 30%)}

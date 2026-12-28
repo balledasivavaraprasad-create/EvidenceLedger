@@ -91,7 +91,7 @@ test("keyboard and reduced motion preserve the sample and the original landing",
 test("desktop atmosphere follows the pointer and settles when reduced motion is enabled", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const landscape = page.locator(".concept-hero .terrain > div:last-child");
+  const landscape = page.locator(".concept-hero .folio-pan");
   await expect(landscape).toBeVisible();
   await page.mouse.move(1200, 450);
   await expect.poll(() => landscape.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(3);
@@ -118,4 +118,19 @@ test("field chapters respond to changes and the archive opens after the pinned s
   await expect.poll(opacity).toBe(1);
   await page.getByRole("link", {name:"Open draft"}).click();
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem("evidenceledger:prepared-question"))).toContain("lunar eclipse");
+});
+
+test("rapid topic changes settle the matching illustration and respect motion changes", async ({page}) => {
+  await page.goto("/");
+  const topics = page.getByRole("group", {name:"Question topic"});
+  await topics.scrollIntoViewIfNeeded();
+  for (const name of ["Plants", "Astronomy", "Oceans", "Plants"]) {
+    await topics.getByRole("button", {name}).click();
+  }
+  const flower = page.locator(".specimen-leaf").nth(1);
+  await expect(flower).toHaveCSS("z-index","3");
+  await expect(page.locator(".deck-copy .field-answer")).toContainText("rainfall");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await topics.getByRole("button", {name:"Astronomy"}).click();
+  await expect(page.locator(".specimen-leaf").last()).toHaveCSS("z-index","3");
 });

@@ -29,9 +29,30 @@
  .studio-console:focus-within .atlas-plate img {scale:1.085}
  @keyframes atlas-open {from{transform:scale(1.16);opacity:0}}
  @supports(animation-timeline:view()){
-   .studio-dashboard>section:not(.studio-console)>div {animation:ledger-in linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
-   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(2){animation-range:entry 6% entry 78%}
-   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(3){animation-range:entry 12% entry 86%}
-   @keyframes ledger-in {from {translate:0 28px;scale:.98} to {translate:0 0;scale:1}}
+   .studio-dashboard>section:not(.studio-console)>div {animation:ledger-in linear both;animation-timeline:view();animation-range:entry 0% entry 92%}
+   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(2){animation-range:entry 6% entry 96%}
+   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(3){animation-range:entry 12% entry 100%}
+   @keyframes ledger-in {from {translate:0 40px;scale:.965} to {translate:0 0;scale:1}}
  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+ .studio-dashboard .studio-console {--settle:cubic-bezier(.18,.75,.23,1)}
+ .studio-dashboard .studio-composer form > * {animation:composer-in .78s var(--settle) backwards}
+ .studio-dashboard .studio-composer form > :nth-child(2) {animation-delay:65ms}
+ .studio-dashboard .studio-composer form > :nth-child(n+3) {animation-delay:125ms}
+ .studio-dashboard .studio-composer form > :last-child {animation-delay:180ms}
+ @keyframes composer-in {from {translate:0 13px}}
+ .studio-dashboard .atlas-plate:after {content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffdf9221,transparent 62%);translate:-75% 0;opacity:0;transition:translate 1.6s var(--settle),opacity .4s}
+ .studio-dashboard .studio-console:focus-within .atlas-plate:after {translate:65% 0;opacity:1}
+ .studio-dashboard .studio-console a svg,.studio-dashboard .metric-heading svg {transition:rotate .5s,scale .5s}
+ .studio-dashboard .studio-console a:is(:hover,:focus-visible) svg {rotate:-12deg;scale:1.12}
+ .studio-dashboard [data-hover-card]:is(:hover,:focus-within) .metric-heading svg {rotate:8deg;scale:1.14}
+ .studio-dashboard li[data-hover-card] a {transition:padding-inline-start .42s ease,background-color .28s}
+ .studio-dashboard li[data-hover-card] a:is(:hover,:focus-visible) {padding-inline-start:1.45rem}
+ .studio-dashboard .studio-examples[open] button {animation:composer-in .55s var(--settle) backwards}
+ .studio-dashboard .studio-examples[open] button:nth-child(2) {animation-delay:.06s}
+ .studio-dashboard .studio-examples[open] button:nth-child(3) {animation-delay:.12s}
+ .studio-dashboard .studio-composer button[type=submit]:enabled:is(:hover,:focus-visible) svg {translate:2px -2px}
+ .studio-dashboard .studio-composer button[type=submit] svg {transition:translate .35s var(--settle)}
 }

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { gsap, useGSAP } from "@/motion/register";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "@/components/icons";
 import "./field-chapters.css";
@@ -44,8 +45,55 @@ const questions = [
 export function QuestionDeck() {
   const [active, select] = useState(0);
   const [failed, setFailed] = useState(false);
+  const deck = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(0);
+  const shuffle = useRef<(index: number) => void>(() => {});
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const leaves = Array.from(deck.current!.children);
+      const prints = leaves.map(leaf => leaf.firstElementChild!);
+      const pose = (offset: number) => ({
+        xPercent: [0, 29, -27][offset], yPercent: [5, -7, -6][offset],
+        rotation: [-3, 13, -15][offset], scale: 1,
+      });
+      const timeline = gsap.timeline();
+      prints.forEach((print, i) => {
+        gsap.set(print, { transform: "none" });
+        gsap.set(print, pose((i - activeRef.current + 3) % 3));
+        gsap.set(leaves[i], { zIndex: i === activeRef.current ? 3 : 1 });
+      });
+      shuffle.current = next => {
+        // Interrupt from the current pose, preserving the outgoing card until the crossover.
+        timeline.clear().pause(0);
+        const side = (next - activeRef.current + 3) % 3 === 1 ? 1 : -1;
+        timeline.to(prints[next], {
+          xPercent: side * 44, yPercent: -18, rotation: side * 17,
+          scale: 1.02, duration: .43, ease: "power2.inOut",
+        }, 0);
+        prints.forEach((print, i) => {
+          const front = i === next;
+          timeline.set(leaves[i], { zIndex: front ? 3 : 1 }, .4);
+          timeline.to(print, {
+            ...pose((i - next + 3) % 3), duration: front ? .85 : 1.14,
+            ease: front ? "power3.out" : "power2.inOut",
+          }, front ? .43 : 0);
+        });
+        timeline.restart();
+      };
+      return () => { shuffle.current = () => {}; };
+    });
+    return () => media.revert();
+  }, { scope: deck });
+
+  function choose(index: number) {
+    if (activeRef.current === index) return;
+    shuffle.current(index);
+    activeRef.current = index;
+    select(index);
+  }
   return <section className="field-deck" aria-labelledby="field-title">
-    <div className="specimens" aria-hidden="true">
+    <div ref={deck} className="specimens" aria-hidden="true">
       {questions.map(([name], i) => (
         <div key={name} className="specimen-leaf">
           <div className="specimen-print" data-position={(i - active + 3) % 3}>
@@ -57,7 +105,7 @@ export function QuestionDeck() {
     <div className="deck-copy">
       <h2 id="field-title">Pick a <em>question.</em></h2>
       <div className="field-choices" role="group" aria-label="Question topic">
-        {questions.map(([name], i) => <button key={name} aria-pressed={active === i} onClick={() => select(i)}>{name}</button>)}
+        {questions.map(([name], i) => <button key={name} aria-pressed={active === i} onClick={() => choose(i)}>{name}</button>)}
       </div>
       <div aria-live="polite"><p key={active} className="field-answer">{questions[active][1]}</p></div>
       <Link className="concept-button" to="/app?draft=prepared" onClick={event => {

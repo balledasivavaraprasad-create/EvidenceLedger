@@ -100,3 +100,22 @@ test("desktop atmosphere follows the pointer and settles when reduced motion is 
   await page.mouse.move(200, 250);
   await expect(landscape).toHaveCSS("transform", "none");
 });
+
+test("field chapters respond to changes and the archive opens after the pinned steps", async ({ page }) => {
+  await page.setViewportSize({width: 1440, height: 850});
+  await page.goto("/");
+  await page.getByRole("button", {name:"Latency", exact:true}).click();
+  await expect(page.getByText("How long did each user wait?")).toBeVisible();
+  await page.getByRole("button", {name:"Astronomy", exact:true}).click();
+  await expect(page.locator(".deck-copy .field-answer")).toContainText("lunar eclipse");
+  const archive = page.locator(".concept-invitation");
+  const opacity = () => archive.locator("a").evaluate(a => Number(getComputedStyle(a).opacity));
+  await archive.evaluate(el => el.scrollIntoView({block:"start"}));
+  await expect.poll(opacity).toBeGreaterThan(.95);
+  await page.locator(".field-deck").evaluate(el => el.scrollIntoView({block:"start"}));
+  await expect.poll(opacity).toBeLessThan(.1);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(opacity).toBe(1);
+  await page.getByRole("link", {name:"Open draft"}).click();
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("evidenceledger:prepared-question"))).toContain("lunar eclipse");
+});

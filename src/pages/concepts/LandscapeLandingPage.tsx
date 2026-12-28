@@ -1,3 +1,4 @@
+import { Observatory, QuestionDeck } from "./FieldChapters";
 import { Terrain } from "@/components/ui/Terrain";
 import { prefetchSignUp } from "@/lib/auth/signUpRoute";
 import { prefetchSignIn } from "@/lib/auth/signInRoute";
@@ -93,6 +94,25 @@ export function LandscapeLandingPage() {
         }, 0).from(link.querySelector("img"), { scale: 1.22, duration: 1.15 }, 0)
           .from(link.querySelector(".plate-caption"), { y: 24, duration: .65 }, .34);
       });
+      const night = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: ".observatory", start: "top bottom", end: "bottom top", scrub: .35 },
+      });
+      night.from(".night-sky img", { scale: 1.32, transformOrigin: "80% 35%", duration: 1 })
+        .fromTo(".night-sky svg", { rotation: -65 }, { rotation: 95, duration: 1 }, 0)
+        .from(".night-copy", { y: 72, duration: .47 }, 0)
+        .from(".night-sky", { clipPath: "circle(20% at 78% 30%)", duration: .46 }, 0);
+      const leaves = gsap.timeline({
+        scrollTrigger: { trigger: ".field-deck", start: "top 95%", end: "top 14%", scrub: .4 },
+      });
+      leaves.from(".specimen-leaf", {
+        xPercent: i => [0,-29,27][i], yPercent: i => 72 + i * 16,
+        rotation: i => [3,-13,15][i], scale: .8, stagger: .08, duration: 1, ease: "power2.out",
+      }).from(".deck-copy", { y: 65, duration: .85, ease: "power2.out" }, .12);
+      gsap.to(".specimens", { rotate: -7, yPercent: -12, ease: "none",
+        scrollTrigger: { trigger: ".field-deck", start: "center center", end: "bottom top", scrub: .5 } });
+      gsap.from(".concept-footer > *", { y: 18, stagger: .06, duration: .6, ease: "power3.out",
+        scrollTrigger: { trigger: ".concept-footer", start: "top 99%", toggleActions: "play none none reverse" } });
       const archive = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: { trigger: ".concept-invitation", start: "top bottom", end: "bottom bottom", scrub: .35 },
@@ -104,7 +124,7 @@ export function LandscapeLandingPage() {
         scrollTrigger: { trigger: ".concept-finding", start: "top 82%", end: "center 53%", scrub: .25 } });
       gsap.from(".concept-specimen", { y: 36, opacity: 0, duration: .7, ease: "power3.out", scrollTrigger: { trigger: ".concept-specimen", start: "top 97%", once: true } });
       gsap.to(".concept-hero-copy", { y: -65, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .5 } });
-      gsap.utils.toArray<HTMLElement>(".concept-resource-section > div").forEach((surface) => gsap.from(surface, { opacity: .2, y: 20, scale: .985, duration: .72, ease: "folioEditorial", scrollTrigger: { trigger: surface, start: "top 85%", once: true } }));
+      gsap.utils.toArray<HTMLElement>(".concept-resource-section > div").forEach((surface) => gsap.from(surface.children, { y: 54, stagger: .16, duration: .85, ease: "power3.out", scrollTrigger: { trigger: surface, start: "top 95%", end: "top 54%", scrub: .32 } }));
       gsap.to(".concept-process-cloud", { xPercent: 28, ease: "none", scrollTrigger: { trigger: ".concept-process", start: "top bottom", end: "bottom top", scrub: .8 } });
     });
     media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
@@ -115,7 +135,7 @@ export function LandscapeLandingPage() {
         x: () => -(track.scrollWidth - clip.clientWidth), ease: "none",
         scrollTrigger: {
           trigger: processRef.current, start: "top top", end: () => "+=" + Math.round(clip.clientWidth * 1.8),
-          pin: true, scrub: .5, invalidateOnRefresh: true,
+          pin: true, refreshPriority: 1, scrub: .5, invalidateOnRefresh: true,
           onUpdate: (self) => setActiveStep(Math.round(self.progress * (STEPS.length - 1))),
         },
       });
@@ -227,6 +247,7 @@ export function LandscapeLandingPage() {
           </div>
         </section>
 
+        <Observatory />
         <section className="concept-resource-section" aria-labelledby="review-signals-heading"><div><div className="concept-resource-intro"><h2 id="review-signals-heading">Know what a check actually means.</h2><p>A source match, a structural check and a human review tell you different things. Explore the distinction before you rely on a result.</p><Link className="public-primary-link" to="/methodology">Read the methodology <ArrowUpRight size={16} aria-hidden="true" /></Link></div><ReviewSignals /></div></section>
         <section className="concept-resource-section concept-resource-section--question" aria-labelledby="question-workshop-heading"><div><div className="concept-resource-intro"><h2 id="question-workshop-heading">Shape your next question.</h2><p>Start with an outcome. Add the conditions that matter. Take the prepared question into your workspace when you are ready.</p><Link className="public-primary-link" to="/research-guide">Explore the research guide <ArrowUpRight size={16} aria-hidden="true" /></Link></div><QuestionWorkshop /></div></section>
 
@@ -245,6 +266,7 @@ export function LandscapeLandingPage() {
           <nav className="concept-step-nav" aria-label="Research steps">{STEPS.map((step, index) => <button key={step.title} type="button" aria-current={activeStep === index ? "step" : undefined} onClick={() => selectStep(index)} aria-label={"Step " + (index + 1) + ": " + step.title}><span>{index + 1}</span><span className="concept-step-nav-label">{step.title.replace(".", "")}</span></button>)}</nav>
         </section>
 
+        <QuestionDeck />
         <section className="concept-invitation" aria-labelledby="concept-invitation-heading">
           <div className="archive-window" aria-hidden="true">
             <img className="archive-art" src={ART + "archive.webp"} alt="" loading="lazy" width="1672" height="940" />

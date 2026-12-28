@@ -1,0 +1,8 @@
+.terrain {position:absolute;inset:0 -5% -5%;pointer-events:none;overflow:hidden}
+.terrain>div,.terrain canvas {position:absolute;inset:0;width:100%;height:100%}
+.terrain-sun {position:absolute;left:68%;top:20%;width:min(18vw,29vh);aspect-ratio:1;border-radius:50%;background:linear-gradient(#db6236,#ffb477);box-shadow:0 0 90px #ff9e512e}
+.terrain-sun:before,.terrain-sun:after {content:"";position:absolute;inset:-13%;border-radius:50%;border:1px solid #96694340}
+.terrain-sun:after {inset:-33%;border-style:dashed;opacity:.6}
+
+.terrain-flight {position:absolute;top:32%;left:55%;width:11%}
+@media(max-width:800px){.terrain-flight {left:47%;top:18%;width:17%}}

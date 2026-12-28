@@ -1,3 +1,4 @@
+import "./dashboard.css";
 import { QuickResearch, DeepResearch } from "@/components/icons";
 import { SelectionGroup } from "@/components/ui/SelectionGroup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -163,7 +164,7 @@ export function DashboardPage() {
               Research workspace.
             </h1>
             <p className="mt-2 font-sans text-sm leading-relaxed text-[#acacac]">
-              Ask a question, explore relevant literature and inspect the evidence behind each finding.
+              Start a synthesis or pick up a previous question.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -309,6 +310,7 @@ export function DashboardPage() {
             </div>
           </form>
         </div>
+        <div className="atlas-plate" aria-hidden="true"><img src="/images/landscape-concept/armillary.webp" alt="" decoding="async" /></div>
       </section>
 
       {/* Band 2: Interactive 5-Stage Evidence Verification Spine */}

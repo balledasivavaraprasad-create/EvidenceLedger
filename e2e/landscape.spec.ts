@@ -91,10 +91,10 @@ test("keyboard and reduced motion preserve the sample and the original landing",
 test("desktop atmosphere follows the pointer and settles when reduced motion is enabled", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const landscape = page.locator(".concept-hero-landscape img");
+  const landscape = page.locator(".concept-hero .terrain > div:last-child");
   await expect(landscape).toBeVisible();
   await page.mouse.move(1200, 450);
-  await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
+  await expect.poll(() => landscape.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(3);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).toBe("none");
   await page.mouse.move(200, 250);

@@ -1,9 +1,10 @@
+import { Terrain } from "@/components/ui/Terrain";
 import { prefetchSignUp } from "@/lib/auth/signUpRoute";
 import { prefetchSignIn } from "@/lib/auth/signInRoute";
 import { QuestionWorkshop, ReviewSignals } from "@/components/public/ResearchTools";
 import "@/pages/public/public-research.css";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight, ChevronDown, User } from "@/components/icons";
 import { gsap, ScrollTrigger, useGSAP } from "@/motion/register";
@@ -15,19 +16,14 @@ const STEPS = [
   { title: "Follow the source.", text: "Inspect the passage behind a claim, with its source location and experimental conditions when available." },
   { title: "Compare in context.", text: "Keep hardware, workloads and reported limitations in view before drawing a comparison." },
 ];
-const TILES = [[0, 0], [1, 1], [2, 0], [2, 2], [0, 3], [1, 4]];
-
-
-function Landscape({ className = "", eager = false }: { className?: string; eager?: boolean }) {
-  return <picture className={className} aria-hidden="true"><source media="(max-width: 700px)" srcSet={ART + "alpine-portrait.webp"} /><img src={ART + "alpine-light.webp"} width="1536" height="1024" alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" /></picture>;
-}
+const PLATES = [
+  ["The finding", "Read a reported result in context.", "#concept-sample-heading"],
+  ["The source", "See how EvidenceLedger checks citations.", "/methodology"],
+  ["The conditions", "Choose the variables that shape your question.", "/research-guide"],
+];
 
 function Cloud({ className = "" }: { className?: string }) {
   return <img className={"concept-cloud " + className} src={ART + "cloud.webp"} width="960" height="640" alt="" aria-hidden="true" decoding="async" />;
-}
-
-function Tiles({ className = "" }: { className?: string }) {
-  return <div className={"concept-tiles " + className} aria-hidden="true">{TILES.map(([x, y], i) => <span key={i} style={{ "--tile-x": x, "--tile-y": y } as CSSProperties}><i /></span>)}</div>;
 }
 
 export function LandscapeLandingPage() {
@@ -76,20 +72,40 @@ export function LandscapeLandingPage() {
     media.add("(prefers-reduced-motion: no-preference)", () => {
       const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
       intro.from(".concept-nav", { y: -14, opacity: 0, duration: .65 })
-        .from(".concept-hero-copy", { y: 26, opacity: 0, duration: .9 }, .1)
-        .from(".concept-cloud--left", { x: -55, opacity: 0, duration: 1.2 }, 0)
-        .from(".concept-cloud--right", { x: 55, opacity: 0, duration: 1.2 }, 0);
-      gsap.to(".concept-hero-landscape", { yPercent: 11, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .45 } });
-      gsap.utils.toArray<HTMLElement>(".concept-tiles").forEach(group => gsap.from(group.querySelectorAll("i"), { y: 22, scale: .92, opacity: 0, stagger: .065, duration: .85, ease: "folioEditorial", scrollTrigger: { trigger: group, start: "top 96%", once: true } }));
-      gsap.to(".concept-hero .concept-tiles", { yPercent: -14, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
+        .from(".concept-hero-copy h1 span", { yPercent: 108, rotate: 3, duration: 1, stagger: .09, ease: "power4.out" }, .04)
+        .from(".concept-hero-copy > p, .concept-hero-actions", { y: 18, opacity: 0, stagger: .08, duration: .7 }, .31);
+      gsap.utils.toArray<HTMLElement>("section:not(.concept-hero,.concept-invitation) h2").forEach(heading => {
+        gsap.from(heading, { clipPath: "inset(0 0 100% 0)", y: 22, duration: .9, ease: "power3.out",
+          scrollTrigger: { trigger: heading, start: "top 95%", once: true } });
+      });
+      gsap.utils.toArray<HTMLElement>(".plate-link").forEach((link, index) => {
+        // Keep the hit area stationary as the artwork and caption settle.
+        const reveal = gsap.timeline({
+          defaults: { ease: "power2.out" },
+          scrollTrigger: {
+            trigger: link,
+            start: () => "top " + (window.innerWidth > 720 ? 97 - index * 4 : 96) + "%",
+            end: "top 47%", scrub: .34, invalidateOnRefresh: true,
+          },
+        });
+        reveal.from(link.querySelector(".plate-frame"), {
+          y: 64, clipPath: "inset(0% 6% 36% 6% round 36px)", duration: 1,
+        }, 0).from(link.querySelector("img"), { scale: 1.22, duration: 1.15 }, 0)
+          .from(link.querySelector(".plate-caption"), { y: 24, duration: .65 }, .34);
+      });
+      const archive = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: ".concept-invitation", start: "top bottom", end: "bottom bottom", scrub: .35 },
+      });
+      archive.from(".archive-window", { clipPath: "inset(0% 26% 0% 26% round 48% 48% 0% 0%)", duration: .78 })
+        .from(".archive-art", { scale: 1.28, transformOrigin: "80% 43%", duration: 1 }, 0)
+        .from(".concept-invitation-glass > *", { y: 45, opacity: 0, stagger: .055, duration: .35 }, .48);
+      gsap.from(".concept-finding mark", { backgroundSize: "0% 100%", ease: "none",
+        scrollTrigger: { trigger: ".concept-finding", start: "top 82%", end: "center 53%", scrub: .25 } });
+      gsap.from(".concept-specimen", { y: 36, opacity: 0, duration: .7, ease: "power3.out", scrollTrigger: { trigger: ".concept-specimen", start: "top 97%", once: true } });
       gsap.to(".concept-hero-copy", { y: -65, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .5 } });
-      gsap.to(".concept-cloud--left", { xPercent: -14, yPercent: -20, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
-      gsap.to(".concept-cloud--right", { xPercent: 14, yPercent: -12, ease: "none", scrollTrigger: { trigger: ".concept-hero", start: "top top", end: "bottom top", scrub: .6 } });
-      gsap.from(".concept-ticket", { y: 55, stagger: .08, opacity: .1, ease: "none", scrollTrigger: { trigger: ".concept-tickets", start: "top 95%", end: "top 65%", scrub: .45 } });
-      gsap.fromTo(".concept-forest", { y: 80 }, { y: -55, ease: "none", scrollTrigger: { trigger: ".concept-canopy", start: "top bottom", end: "bottom top", scrub: .6 } });
       gsap.utils.toArray<HTMLElement>(".concept-resource-section > div").forEach((surface) => gsap.from(surface, { opacity: .2, y: 20, scale: .985, duration: .72, ease: "folioEditorial", scrollTrigger: { trigger: surface, start: "top 85%", once: true } }));
       gsap.to(".concept-process-cloud", { xPercent: 28, ease: "none", scrollTrigger: { trigger: ".concept-process", start: "top bottom", end: "bottom top", scrub: .8 } });
-      gsap.from(".concept-invitation-glass", { y: 65, opacity: .25, ease: "none", scrollTrigger: { trigger: ".concept-invitation", start: "top 85%", end: "top 30%", scrub: .5 } });
     });
     media.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
       const clip = clipRef.current;
@@ -103,25 +119,15 @@ export function LandscapeLandingPage() {
           onUpdate: (self) => setActiveStep(Math.round(self.progress * (STEPS.length - 1))),
         },
       });
+      // Drive the engraving with the horizontal track, including reverse scrubs.
+      gsap.utils.toArray<HTMLElement>(".concept-step", track).forEach((step) => {
+        gsap.fromTo(step.querySelector(".concept-step-number"), { rotation: -9, yPercent: 16 }, {
+          rotation: 9, yPercent: -8, ease: "none",
+          scrollTrigger: { trigger: step, containerAnimation: tween, start: "left right", end: "right left", scrub: true },
+        });
+      });
       processTriggerRef.current = tween.scrollTrigger ?? null;
       return () => { processTriggerRef.current = null; };
-    });
-    media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
-      const hero = rootRef.current?.querySelector<HTMLElement>(".concept-hero");
-      if (!hero) return;
-      const tiles = Array.from(hero.querySelectorAll<HTMLElement>(".concept-tiles span"));
-      const landscape = hero.querySelector(".concept-hero-landscape img");
-      if (landscape) gsap.set(landscape, { scale: 1.025 });
-      const layers = [...tiles, ...(landscape ? [landscape] : [])];
-      const moves = layers.map((layer, i) => ({ x: gsap.quickTo(layer, "x", { duration: .8, ease: "power3.out" }), y: gsap.quickTo(layer, "y", { duration: .8, ease: "power3.out" }), depth: i < tiles.length ? 12 + (i % 3) * 4 : 6 }));
-      let frame = 0;
-      let px = 0, py = 0;
-      const update = () => { frame = 0; moves.forEach((move) => { move.x(px * move.depth); move.y(py * move.depth); }); };
-      const pointer = (event: PointerEvent) => { if (event.pointerType !== "mouse") return; const rect = hero.getBoundingClientRect(); px = (event.clientX - rect.left) / rect.width - .5; py = (event.clientY - rect.top) / rect.height - .5; if (!frame) frame = requestAnimationFrame(update); };
-      const reset = () => { px = 0; py = 0; update(); };
-      hero.addEventListener("pointermove", pointer, { passive: true });
-      hero.addEventListener("pointerleave", reset);
-      return () => { cancelAnimationFrame(frame); hero.removeEventListener("pointermove", pointer); hero.removeEventListener("pointerleave", reset); };
     });
     const refresh = () => { if (rootRef.current) ScrollTrigger.refresh(); };
     void document.fonts.ready.then(refresh);
@@ -135,7 +141,7 @@ export function LandscapeLandingPage() {
 
   const jumpTo = (id: string) => {
     jumpRef.current?.kill();
-    const target = document.getElementById(id);
+    const target = document.getElementById(id === "concept-opening" ? "opening-stage" : id);
     if (!target) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       target.scrollIntoView({ block: "start", behavior: "instant" });
@@ -170,29 +176,37 @@ export function LandscapeLandingPage() {
         </nav>
       </header>
       <main id="concept-main">
+        <div id="opening-stage">
         <section className="concept-hero" aria-labelledby="concept-opening">
-          <Landscape className="concept-hero-landscape" eager />
-          <Cloud className="concept-cloud--left" /><Cloud className="concept-cloud--right" />
+          <Terrain />
           <div className="concept-hero-copy">
-            <h1 id="concept-opening" tabIndex={-1}>A clearer view<br />of the evidence.</h1>
-            <p>Explore the research. Follow the sources.<br className="concept-desktop-break" /> Understand what the findings actually mean.</p>
+            <h1 id="concept-opening" tabIndex={-1}><b><span>A clearer view</span></b><b><span>of the <em>evidence.</em></span></b></h1>
+            <p>Ask a research question. Trace each finding back to the papers and conditions behind it.</p>
             <div className="concept-hero-actions"><a className="concept-button concept-hero-cta" href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Follow a claim <ArrowDown size={16} aria-hidden="true" /></a><Link to="/auth/sign-in" className="concept-button concept-secondary-cta" data-control onPointerEnter={prefetchSignIn} onFocus={prefetchSignIn} onPointerDown={prefetchSignIn}>Sign in <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
           </div>
-          <Tiles className="concept-tiles--left" /><Tiles className="concept-tiles--right" />
-          <a className="concept-scroll-cue" href="#concept-overview-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-overview-heading"); }}>A little perspective <ArrowDown size={15} aria-hidden="true" /></a>
+          <a className="concept-scroll-cue" href="#concept-overview-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-overview-heading"); }}>How it works <ArrowDown size={15} aria-hidden="true" /></a>
         </section>
 
+        </div>
         <section className="concept-overview" aria-labelledby="concept-overview-heading">
           <h2 id="concept-overview-heading" tabIndex={-1}>Good research connects<br />the finding to the source.</h2>
-          <div className="concept-tickets">
-            <article className="concept-ticket"><span>The finding</span><h3>What was<br />reported?</h3><p>Read the claim in its research context.</p></article>
-            <article className="concept-ticket"><span>The source</span><h3>Where did<br />it come from?</h3><p>Go back to the supporting passage.</p></article>
-            <article className="concept-ticket"><span>The conditions</span><h3>When does<br />it hold?</h3><p>Keep the setup and limitations in view.</p></article>
-          </div>
-          <div className="concept-canopy" aria-hidden="true">
-            <img className="concept-forest" src={ART + "forest.webp"} alt="" width="1000" height="667" loading="lazy" decoding="async" />
-            <div className="concept-provenance-strip"><span>Original passages</span><span>Experimental context</span><span>Review history</span></div>
-            <Tiles className="concept-tiles--outline concept-tiles--left" /><Tiles className="concept-tiles--outline concept-tiles--right" />
+          <div className="plate-grid">
+            {PLATES.map(([title, caption, to]) => (
+              <Link className="plate-link" key={title} to={to} onClick={event => {
+                if (to.startsWith("#") && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+                  event.preventDefault();
+                  jumpTo(to.slice(1));
+                }
+              }}>
+                <div className="plate-frame">
+                  <img src={ART + "plates.webp"} alt="" decoding="async" loading="lazy" width="2172" height="724" />
+                </div>
+                <div className="plate-caption">
+                  <h3>{title}<ArrowUpRight size={22} aria-hidden="true" /></h3>
+                  <p>{caption}</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -200,7 +214,7 @@ export function LandscapeLandingPage() {
           <div className="concept-section-heading"><p>Static example</p><h2 id="concept-sample-heading" tabIndex={-1}>One claim.<br />A source you can open.</h2></div>
           <div className="concept-specimen">
             <p className="concept-question">How does KV-cache paging affect LLM serving throughput?</p>
-            <p className="concept-finding">Kwon et al. report that vLLM reduces KV-cache memory waste and achieves 2–4× higher serving throughput than the evaluated baselines at comparable latency.</p>
+            <p className="concept-finding">Kwon et al. report that vLLM reduces KV-cache memory waste and achieves <mark>2–4× higher serving throughput</mark> than the evaluated baselines at comparable latency.</p>
             <details className="concept-source" onToggle={() => { window.clearTimeout(refreshTimerRef.current); refreshTimerRef.current = window.setTimeout(() => ScrollTrigger.refresh(), 400); }}>
               <summary><span>Kwon et al., SOSP 2023</span><span className="concept-source-action">Read source <ChevronDown size={17} aria-hidden="true" /></span></summary>
               <div role="region" aria-label="Supporting passage" className="concept-source-content">
@@ -209,7 +223,7 @@ export function LandscapeLandingPage() {
                 <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener noreferrer">Read the original paper <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
             </details>
-            <p className="concept-scope">The finding is a paraphrase; the passage is an excerpt from the abstract. Gains depend on model, hardware and workload. These measurements have not been independently reproduced here.</p>
+            <p className="concept-scope">This summary draws on the paper’s abstract. Gains depend on the model, hardware and workload. EvidenceLedger has not independently reproduced the measurements.</p>
           </div>
         </section>
 
@@ -232,8 +246,10 @@ export function LandscapeLandingPage() {
         </section>
 
         <section className="concept-invitation" aria-labelledby="concept-invitation-heading">
-          <Landscape className="concept-closing-landscape" />
-          <div className="concept-invitation-glass"><h2 id="concept-invitation-heading">Let the evidence<br />shape your next question.</h2><p>A place to explore, inspect and think more clearly.</p><Link className="concept-button" to="/auth/sign-up" onPointerEnter={prefetchSignUp} onFocus={prefetchSignUp} onPointerDown={prefetchSignUp}>Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+          <div className="archive-window" aria-hidden="true">
+            <img className="archive-art" src={ART + "archive.webp"} alt="" loading="lazy" width="1672" height="940" />
+          </div>
+          <div className="concept-invitation-glass"><h2 id="concept-invitation-heading">What will you<br /><em>investigate?</em></h2><p>Keep your questions, papers and findings together in one research workspace.</p><Link className="concept-button" to="/auth/sign-up" onPointerEnter={prefetchSignUp} onFocus={prefetchSignUp} onPointerDown={prefetchSignUp}>Start your research <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
         </section>
       </main>
       <footer className="concept-footer"><Link className="concept-brand" to="/"><BrandMark /><span>EvidenceLedger</span></Link><p>Research, in context.</p><div><a href="#concept-sample-heading" onClick={(event) => { event.preventDefault(); jumpTo("concept-sample-heading"); }}>Read the sample</a><Link to="/auth/sign-in">Sign in</Link><Link to="/methodology">Methodology</Link></div></footer>

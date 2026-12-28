@@ -1,3 +1,4 @@
+import "./dashboard.css";
 import { QuickResearch, DeepResearch } from "@/components/icons";
 import { SelectionGroup } from "@/components/ui/SelectionGroup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -147,7 +148,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="studio-dashboard space-y-7">
+    <div className="studio-dashboard space-y-7" data-research-mode={executionProfile}>
       {/* Band 1: Obsidian Editorial Command Console */}
       <section
         data-motion="rise"
@@ -163,7 +164,7 @@ export function DashboardPage() {
               Research workspace.
             </h1>
             <p className="mt-2 font-sans text-sm leading-relaxed text-[#acacac]">
-              Ask a question, explore relevant literature and inspect the evidence behind each finding.
+              Start a synthesis or pick up a previous question.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -185,7 +186,7 @@ export function DashboardPage() {
         </div>
 
         {/* beUI-adapted Auto-Growing Research Composer */}
-        <div className="studio-composer relative mt-6 rounded-xl border border-[#454545]/70 bg-[#262626]/70 p-4 sm:p-5">
+        <div data-material className="studio-composer relative mt-6 rounded-xl border border-[#454545]/70 bg-[#262626]/70 p-4 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -309,6 +310,7 @@ export function DashboardPage() {
             </div>
           </form>
         </div>
+        <div className="atlas-plate" aria-hidden="true"><div className="atlas-scene"><img src="/images/landscape-concept/armillary.webp" alt="" decoding="async" /></div></div>
       </section>
 
       {/* Band 2: Interactive 5-Stage Evidence Verification Spine */}

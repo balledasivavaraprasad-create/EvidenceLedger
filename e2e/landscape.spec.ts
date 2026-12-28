@@ -91,12 +91,47 @@ test("keyboard and reduced motion preserve the sample and the original landing",
 test("desktop atmosphere follows the pointer and settles when reduced motion is enabled", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const landscape = page.locator(".concept-hero-landscape img");
+  const landscape = page.locator(".concept-hero .folio-pan");
   await expect(landscape).toBeVisible();
   await page.mouse.move(1200, 450);
-  await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).not.toBe("none");
+  await expect.poll(() => landscape.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(3);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(() => landscape.evaluate(el => getComputedStyle(el).transform)).toBe("none");
   await page.mouse.move(200, 250);
   await expect(landscape).toHaveCSS("transform", "none");
+});
+
+test("field chapters respond to changes and the archive opens after the pinned steps", async ({ page }) => {
+  await page.setViewportSize({width: 1440, height: 850});
+  await page.goto("/");
+  await expect(page.locator(".concept-overview + .field-deck + .concept-sample")).toHaveCount(1);
+  await page.getByRole("button", {name:"Latency", exact:true}).click();
+  await expect(page.getByText("How long did each user wait?")).toBeVisible();
+  await page.getByRole("button", {name:"Astronomy", exact:true}).click();
+  await expect(page.locator(".deck-copy .field-answer")).toContainText("lunar eclipse");
+  const archive = page.locator(".concept-invitation");
+  const opacity = () => archive.locator("a").evaluate(a => Number(getComputedStyle(a).opacity));
+  await archive.evaluate(el => el.scrollIntoView({block:"start"}));
+  await expect.poll(opacity).toBeGreaterThan(.95);
+  await page.locator(".field-deck").evaluate(el => el.scrollIntoView({block:"start"}));
+  await expect.poll(opacity).toBeLessThan(.1);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await expect.poll(opacity).toBe(1);
+  await page.getByRole("link", {name:"Open draft"}).click();
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("evidenceledger:prepared-question"))).toContain("lunar eclipse");
+});
+
+test("rapid topic changes settle the matching illustration and respect motion changes", async ({page}) => {
+  await page.goto("/");
+  const topics = page.getByRole("group", {name:"Question topic"});
+  await topics.scrollIntoViewIfNeeded();
+  for (const name of ["Plants", "Astronomy", "Oceans", "Plants"]) {
+    await topics.getByRole("button", {name}).click();
+  }
+  const flower = page.locator(".specimen-leaf").nth(1);
+  await expect(flower).toHaveCSS("z-index","3");
+  await expect(page.locator(".deck-copy .field-answer")).toContainText("rainfall");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await topics.getByRole("button", {name:"Astronomy"}).click();
+  await expect(page.locator(".specimen-leaf").last()).toHaveCSS("z-index","3");
 });

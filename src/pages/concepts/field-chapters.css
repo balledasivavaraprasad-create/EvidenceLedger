@@ -1,0 +1,60 @@
+.observatory,.field-deck {position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;min-height:clamp(670px,94svh,1080px);padding:9vh 7vw}
+.observatory {color:#fff8e9;background:#071b15}
+.night-sky,.night-sky:after,.night-sky img {position:absolute;inset:0;width:100%;height:100%}
+.night-sky {z-index:-1}
+.night-sky img {object-fit:cover;object-position:90% center}
+.night-sky:after {content:"";background:linear-gradient(90deg,#051811f7,#071b15b8 40%,transparent 77%)}
+.night-sky svg {position:absolute;right:-6%;top:-11%;width:51%;color:#ffda92;opacity:.62}
+.night-copy {max-width:min(510px,47vw)}
+.landscape-concept :is(.night-copy,.deck-copy) h2 {font-size:clamp(3.5rem,6.25vw,7rem);line-height:1.01;letter-spacing:-.06em}
+.night-copy em,.deck-copy em {font:italic 1.04em Georgia,serif;letter-spacing:-.06em}
+.night-copy em {color:#ffd294}
+.field-choices {display:flex;gap:clamp(12px,2vw,34px);margin:32px 0 25px;border-bottom:1px solid #94876d66}
+.field-choices button {position:relative;min-height:46px;padding:0 0 8px;color:inherit;font-size:clamp(14px,1.2vw,18px);background:transparent;border:0}
+.field-choices button:after {content:"";position:absolute;inset:auto 0 -1px;height:2px;background:currentColor;scale:0 1;transform-origin:left}
+.field-choices button[aria-pressed=true]:after {scale:1}
+.night-copy button[aria-pressed=true] {color:#ffd294}
+.night-copy button:focus-visible {outline-color:white}
+.night-copy .field-answer {min-height:185px}
+.field-answer h3 {font-size:clamp(24px,2.1vw,35px);line-height:1.14;text-wrap:balance}
+.field-answer p {font-size:clamp(16px,1.22vw,19px);line-height:1.6;margin-top:16px}
+.field-deck {background:#f6f0e3;grid-template-columns:1fr 1fr;gap:8vw}
+.specimens {position:relative;width:min(23.5vw,440px);aspect-ratio:1;margin:auto}
+.specimen-leaf,.specimen-print {position:absolute;inset:0}
+.specimen-print {background:#fffdf4;padding:3%;box-shadow:0 8px 35px #30190133;border-radius:5px}
+.specimen-print[data-position="0"] {z-index:3;transform:translateY(5%) rotate(-3deg)}
+.specimen-print[data-position="1"] {transform:translate(29%,-7%) rotate(13deg)}
+.specimen-print[data-position="2"] {transform:translate(-27%,-6%) rotate(-15deg)}
+.specimen-print img {width:100%;height:100%;object-fit:cover;object-position:left}
+.specimen-leaf:nth-child(2) img {object-position:center}
+.specimen-leaf:last-child img {object-position:right}
+.deck-copy em {color:#884521;display:block}
+.deck-copy .field-answer {font:400 clamp(23px,2vw,34px)/1.25 Georgia,serif;min-height:5em;max-width:32ch}
+.deck-copy a {margin-top:22px}
+@media(max-width:800px) {
+ .observatory,.field-deck {padding:60px 6vw}
+ .observatory {align-items:end;padding-top:clamp(260px,70vw,390px)}
+ .night-sky img {height:60%;object-position:96% top}
+ .night-sky svg {width:95%;top:-4%;right:-25%}
+ .night-sky:after {background:linear-gradient(transparent 15%,#071b15eb 44%,#071b15 60%)}
+ .night-copy {max-width:510px}
+ .landscape-concept :is(.night-copy,.deck-copy) h2 {font-size:clamp(42px,11vw,66px)}
+ .field-deck {grid-template-columns:1fr;gap:60px;padding-top:100px}
+ .specimens {width:min(52vw,285px)}
+ .deck-copy {width:min(100%,500px);margin:auto}
+ .deck-copy em {display:inline}
+ .field-choices {margin:22px 0;gap:5vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ .field-choices button:after {transition:scale .32s ease}
+ .field-choices button:hover:after {scale:1}
+ .field-answer {animation:field-answer .62s ease-out}
+ @keyframes field-answer {from {opacity:.4;translate:0 9px}}
+}
+.night-sky {clip-path:circle(112% at 78% 30%)}
+.specimen-leaf:has([data-position="0"]) {z-index:3}
+.landscape-concept .field-answer p {margin-top:14px;text-wrap:pretty}
+.landscape-concept .night-copy .field-choices button:focus-visible {outline-color:#fff8e9}
+.night-sky {overflow:hidden}
+.concept-invitation:focus-within .archive-window {clip-path:none!important}
+.concept-invitation:focus-within .concept-invitation-glass>* {opacity:1!important;transform:none!important}

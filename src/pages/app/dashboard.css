@@ -1,0 +1,78 @@
+#workspace-main .studio-dashboard .studio-console {isolation:isolate;background:#102b21;border:1px solid #23392420;border-radius:24px;padding:clamp(16px,2.5vw,36px)}
+#workspace-main .studio-dashboard .studio-composer {background:#fffef9!important;box-shadow:0 10px 24px -16px #13271960;transition:box-shadow .3s,border-color .3s}
+#workspace-main .studio-dashboard .studio-composer:focus-within {box-shadow:0 0 0 3px #87975c50,0 18px 36px -20px #13271977}
+@media(prefers-reduced-motion:no-preference){
+ .studio-dashboard .studio-console>div:first-child>div>* {animation:studio-arrive .6s cubic-bezier(.2,.7,.2,1) backwards}
+ .studio-dashboard .studio-console h1 {animation-delay:.07s}
+ .studio-dashboard .studio-console h1+p {animation-delay:.13s}
+ .studio-dashboard details[open]>:not(summary) {animation:studio-arrive .35s ease-out}
+ .studio-dashboard .studio-composer [aria-pressed=true] {animation:studio-arrive .24s ease-out}
+ @keyframes studio-arrive {from {opacity:0;translate:0 8px}}
+}
+@media(max-width:700px){
+ #workspace-main .studio-dashboard .studio-console {padding:16px 10px 10px}
+}
+
+#workspace-main .studio-console>div:first-child>div:last-child a {padding:10px 14px;background:#fffef5f5;border:1px solid #1f352129;border-radius:30px;transition:background .18s,box-shadow .18s}
+#workspace-main .studio-console>div:first-child>div:last-child a:hover {text-decoration:none;background:white;box-shadow:0 4px 16px #28372226}
+
+.atlas-plate {position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.atlas-plate img {width:100%;height:clamp(270px,25vw,410px);object-fit:cover;object-position:70% center;mask-image:linear-gradient(#000 45%,transparent),linear-gradient(90deg,transparent 24%,black 75%);mask-composite:intersect}
+.folio-workspace #workspace-main .studio-dashboard .studio-console h1 {color:#fffaf0}
+#workspace-main .studio-dashboard .studio-console>div:first-child>div:first-child>p {color:#e3e7d8}
+#workspace-main .studio-dashboard .studio-console>div:first-child>div:first-child {text-shadow:0 1px 5px #072417}
+@media(max-width:860px){
+ .atlas-plate img {opacity:.44}
+}
+@media(prefers-reduced-motion:no-preference){
+ .atlas-plate img {transform-origin:70% 40%;transition:scale .9s cubic-bezier(.17,.7,.3,1);animation:atlas-open 1.1s cubic-bezier(.2,.7,.2,1)}
+ .studio-console:focus-within .atlas-plate img {scale:1.085}
+ @keyframes atlas-open {from{transform:scale(1.16);opacity:0}}
+ @supports(animation-timeline:view()){
+   .studio-dashboard>section:not(.studio-console)>div {animation:ledger-in linear both;animation-timeline:view();animation-range:entry 0% entry 92%}
+   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(2){animation-range:entry 6% entry 96%}
+   .studio-dashboard>section[aria-label="Workspace telemetry counters"]>div:nth-child(3){animation-range:entry 12% entry 100%}
+   @keyframes ledger-in {from {translate:0 40px;scale:.965} to {translate:0 0;scale:1}}
+ }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+ .studio-dashboard .studio-console {--settle:cubic-bezier(.18,.75,.23,1)}
+ .studio-dashboard .studio-composer form > * {animation:composer-in .78s var(--settle) backwards}
+ .studio-dashboard .studio-composer form > :nth-child(2) {animation-delay:65ms}
+ .studio-dashboard .studio-composer form > :nth-child(n+3) {animation-delay:125ms}
+ .studio-dashboard .studio-composer form > :last-child {animation-delay:180ms}
+ @keyframes composer-in {from {translate:0 13px}}
+ .studio-dashboard .atlas-plate:after {content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffdf9221,transparent 62%);translate:-75% 0;opacity:0;transition:translate 1.6s var(--settle),opacity .4s}
+ .studio-dashboard .studio-console:focus-within .atlas-plate:after {translate:65% 0;opacity:1}
+ .studio-dashboard .studio-console a svg,.studio-dashboard .metric-heading svg {transition:rotate .5s,scale .5s}
+ .studio-dashboard .studio-console a:is(:hover,:focus-visible) svg {rotate:-12deg;scale:1.12}
+ .studio-dashboard [data-hover-card]:is(:hover,:focus-within) .metric-heading svg {rotate:8deg;scale:1.14}
+ .studio-dashboard .studio-examples[open] button {animation:composer-in .55s var(--settle) backwards}
+ .studio-dashboard .studio-examples[open] button:nth-child(2) {animation-delay:.06s}
+ .studio-dashboard .studio-examples[open] button:nth-child(3) {animation-delay:.12s}
+ .studio-dashboard .studio-composer button[type=submit]:enabled:is(:hover,:focus-visible) svg {translate:2px -2px}
+ .studio-dashboard .studio-composer button[type=submit] svg {transition:translate .35s var(--settle)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .studio-dashboard .atlas-scene {transform-origin:70% 36%;transition:transform 1.35s cubic-bezier(.22,.68,.18,1)}
+ .studio-dashboard[data-research-mode="deep"] .atlas-scene {transform:scale(1.13) rotate(-7deg)}
+ .studio-dashboard .studio-composer:focus-within {border-color:#81986a!important}
+ .studio-dashboard .studio-composer textarea {transition:background-color .4s,border-color .4s,box-shadow .4s}
+ .studio-dashboard .studio-composer textarea:focus {box-shadow:inset 3px 0 #73875b}
+ .studio-dashboard li[data-hover-card] {animation:row-in .65s cubic-bezier(.17,.79,.24,1) backwards}
+ .studio-dashboard li[data-hover-card]:nth-child(2) {animation-delay:.07s}
+ .studio-dashboard li[data-hover-card]:nth-child(3) {animation-delay:.14s}
+ .studio-dashboard li[data-hover-card]:nth-child(4) {animation-delay:.21s}
+ @keyframes row-in {from{clip-path:inset(0 0 68% 0);translate:0 16px}to{clip-path:inset(0);translate:0 0}}
+ .studio-dashboard li[data-hover-card]:focus-within {animation:none}
+ .studio-dashboard li[data-hover-card] a {transition:background-color .28s}
+ .studio-dashboard li[data-hover-card] a>div {transition:translate .5s cubic-bezier(.2,.8,.2,1)}
+ .studio-dashboard li[data-hover-card] a:is(:hover,:focus-visible)>div {translate:4px 0}
+ @supports(animation-timeline:view()){
+  .studio-dashboard .studio-console {view-timeline:--console}
+  .studio-dashboard .atlas-scene {animation:atlas-depth linear both;animation-timeline:--console;animation-range:exit 0% exit 65%}
+  @keyframes atlas-depth {to{translate:0 12%}}
+ }
+}

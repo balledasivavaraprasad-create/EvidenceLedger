@@ -110,3 +110,13 @@
 .folio-workspace #workspace-main button[type=submit]:hover:not(:disabled) { background:#394d15; }
 .folio-workspace #workspace-main header > div > p:first-child { font-family:var(--font-sans); text-transform:none; letter-spacing:normal; }
 .folio-workspace .workspace-header-action:focus-visible { outline:2px solid var(--folio-leaf); outline-offset:3px; }
+
+@media (prefers-reduced-motion:no-preference) {
+ .folio-workspace [data-hover-card=true] {transition:border-color .28s,box-shadow .45s,rotate .45s,translate .45s cubic-bezier(.2,.75,.25,1)}
+ .folio-workspace [data-hover-card=true]:focus-within {box-shadow:0 14px 32px -21px #19311a55}
+ @media (hover:hover) and (pointer:fine) {
+  .folio-workspace [data-hover-card=true]:hover {translate:0 -3px}
+  .studio-dashboard [data-hover-card=true]:hover .metric-heading {translate:0 -3px}
+  .studio-dashboard .metric-heading {transition:translate .45s cubic-bezier(.2,.75,.25,1)}
+ }
+}

@@ -48,11 +48,31 @@
  .studio-dashboard .studio-console a svg,.studio-dashboard .metric-heading svg {transition:rotate .5s,scale .5s}
  .studio-dashboard .studio-console a:is(:hover,:focus-visible) svg {rotate:-12deg;scale:1.12}
  .studio-dashboard [data-hover-card]:is(:hover,:focus-within) .metric-heading svg {rotate:8deg;scale:1.14}
- .studio-dashboard li[data-hover-card] a {transition:padding-inline-start .42s ease,background-color .28s}
- .studio-dashboard li[data-hover-card] a:is(:hover,:focus-visible) {padding-inline-start:1.45rem}
  .studio-dashboard .studio-examples[open] button {animation:composer-in .55s var(--settle) backwards}
  .studio-dashboard .studio-examples[open] button:nth-child(2) {animation-delay:.06s}
  .studio-dashboard .studio-examples[open] button:nth-child(3) {animation-delay:.12s}
  .studio-dashboard .studio-composer button[type=submit]:enabled:is(:hover,:focus-visible) svg {translate:2px -2px}
  .studio-dashboard .studio-composer button[type=submit] svg {transition:translate .35s var(--settle)}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .studio-dashboard .atlas-scene {transform-origin:70% 36%;transition:transform 1.35s cubic-bezier(.22,.68,.18,1)}
+ .studio-dashboard[data-research-mode="deep"] .atlas-scene {transform:scale(1.13) rotate(-7deg)}
+ .studio-dashboard .studio-composer:focus-within {border-color:#81986a!important}
+ .studio-dashboard .studio-composer textarea {transition:background-color .4s,border-color .4s,box-shadow .4s}
+ .studio-dashboard .studio-composer textarea:focus {box-shadow:inset 3px 0 #73875b}
+ .studio-dashboard li[data-hover-card] {animation:row-in .65s cubic-bezier(.17,.79,.24,1) backwards}
+ .studio-dashboard li[data-hover-card]:nth-child(2) {animation-delay:.07s}
+ .studio-dashboard li[data-hover-card]:nth-child(3) {animation-delay:.14s}
+ .studio-dashboard li[data-hover-card]:nth-child(4) {animation-delay:.21s}
+ @keyframes row-in {from{clip-path:inset(0 0 68% 0);translate:0 16px}to{clip-path:inset(0);translate:0 0}}
+ .studio-dashboard li[data-hover-card]:focus-within {animation:none}
+ .studio-dashboard li[data-hover-card] a {transition:background-color .28s}
+ .studio-dashboard li[data-hover-card] a>div {transition:translate .5s cubic-bezier(.2,.8,.2,1)}
+ .studio-dashboard li[data-hover-card] a:is(:hover,:focus-visible)>div {translate:4px 0}
+ @supports(animation-timeline:view()){
+  .studio-dashboard .studio-console {view-timeline:--console}
+  .studio-dashboard .atlas-scene {animation:atlas-depth linear both;animation-timeline:--console;animation-range:exit 0% exit 65%}
+  @keyframes atlas-depth {to{translate:0 12%}}
+ }
 }

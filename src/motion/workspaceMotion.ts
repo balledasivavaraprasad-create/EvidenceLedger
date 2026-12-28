@@ -147,65 +147,51 @@ export function useInteractiveCards(
   useGSAP(
     () => {
       const container = containerRef.current;
-      if (!container || prefersReducedMotion()) return;
-      if (
-        typeof window !== "undefined" &&
-        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-      ) {
-        return;
-      }
-
-      const cards = Array.from(
-        container.querySelectorAll<HTMLElement>('[data-hover-card="true"]'),
-      );
-      if (cards.length === 0) return;
-
-      const cleanups: Array<() => void> = [];
-
-      for (const card of cards) {
-        const onEnter = () => {
-          gsap.to(card, {
-            y: -2,
-            duration: 0.28,
-            ease: "folioEditorial",
-            overwrite: "auto",
-          });
-          card.style.setProperty("--card-glow-opacity", "1");
+      if (!container) return;
+      const media = gsap.matchMedia();
+      media.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
+        // Delegate to include history rows that arrive after the initial render.
+        let current: HTMLElement | null = null;
+        let frame = 0;
+        let x = 0, y = 0;
+        const paint = () => {
+          frame = 0;
+          if (!current) return;
+          const rect = current.getBoundingClientRect();
+          current.style.setProperty("--card-mx", (x - rect.left) + "px");
+          current.style.setProperty("--card-my", (y - rect.top) + "px");
         };
-
-        const onMove = (e: PointerEvent) => {
-          const rect = card.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-          card.style.setProperty("--card-mx", `${x.toFixed(1)}%`);
-          card.style.setProperty("--card-my", `${y.toFixed(1)}%`);
+        const leave = () => {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          current?.style.removeProperty("--card-glow-opacity");
+          current = null;
         };
-
-        const onLeave = () => {
-          gsap.to(card, {
-            y: 0,
-            duration: 0.32,
-            ease: "folioEditorial",
-            clearProps: "transform",
-            overwrite: "auto",
-          });
-          card.style.setProperty("--card-glow-opacity", "0");
+        const move = (event: PointerEvent) => {
+          if (event.pointerType === "touch") return;
+          const card = event.target instanceof Element
+            ? event.target.closest<HTMLElement>('[data-hover-card="true"]') : null;
+          if (card !== current) {
+            leave();
+            current = card;
+            current?.style.setProperty("--card-glow-opacity", "1");
+          }
+          if (!card) return;
+          x = event.clientX;
+          y = event.clientY;
+          if (!frame) frame = requestAnimationFrame(paint);
         };
-
-        card.addEventListener("pointerenter", onEnter);
-        card.addEventListener("pointermove", onMove);
-        card.addEventListener("pointerleave", onLeave);
-
-        cleanups.push(() => {
-          card.removeEventListener("pointerenter", onEnter);
-          card.removeEventListener("pointermove", onMove);
-          card.removeEventListener("pointerleave", onLeave);
-        });
-      }
-
-      return () => {
-        cleanups.forEach((fn) => fn());
-      };
+        container.addEventListener("pointermove", move, { passive: true });
+        container.addEventListener("pointerleave", leave);
+        container.addEventListener("pointercancel", leave);
+        return () => {
+          leave();
+          container.removeEventListener("pointermove", move);
+          container.removeEventListener("pointerleave", leave);
+          container.removeEventListener("pointercancel", leave);
+        };
+      });
+      return () => media.revert();
     },
     { scope: containerRef, dependencies: [key], revertOnUpdate: true },
   );

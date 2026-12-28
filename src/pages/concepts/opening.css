@@ -1,35 +1,31 @@
-#opening-stage .concept-hero {background:#031f16;color:#fff8df;display:flex;align-items:center}
+#opening-stage .concept-hero {background:#191610;color:#fff8df;display:flex;align-items:center}
 .folio-camera,.folio-pan,.folio-pan img {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .folio-camera {transform-origin:70% 47%}
 .folio-pan {inset:-2%;width:104%;height:104%}
 .folio-pan img {object-fit:cover;object-position:62% 50%;transform-origin:68% 48%}
-.folio-camera:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#041d15c9,#041d1577 38%,transparent 62%),linear-gradient(#041b13aa,transparent 20%)}
-.folio-dust {position:absolute;inset:20% 5% 13% 46%;z-index:1}
-.folio-dust i {position:absolute;width:3px;aspect-ratio:1;border-radius:50%;background:#fff4c8;box-shadow:0 0 7px 2px #ffbc4b99}
-.folio-dust i:nth-child(odd) {width:1px}
+.folio-camera:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15130fcc,#17140f99 40%,transparent 66%),linear-gradient(#090804ec,#09080480 10%,transparent 24%,transparent 76%,#100f0bb8)}
 #opening-stage .concept-hero-copy {padding:48px 0 0 6vw;width:56%}
 #opening-stage .concept-hero-copy h1 {font:400 min(6.65vw,11svh,145px)/1.04 Georgia,serif;letter-spacing:-.052em}
 #opening-stage h1 em {color:#ffd18d;font-size:1em;letter-spacing:-.048em}
 #opening-stage .concept-hero-copy p {color:#f0eedf;max-width:min(36vw,420px);line-height:1.55}
 #opening-stage .concept-hero-cta,.concept-header .concept-nav .concept-nav-cta {background:#ffdfa6;color:#122b1d}
 #opening-stage .concept-hero-cta:hover,.concept-header .concept-nav .concept-nav-cta:hover {background:#fff2d6}
-#opening-stage .concept-secondary-cta {background:#122a2299;color:#fff9e8;border-color:#fff5ce80}
+#opening-stage .concept-secondary-cta {background:#251e1899;color:#fff9e8;border-color:#fff5ce80}
 #opening-stage .concept-secondary-cta:is(:hover,:focus-visible) {background:#fff8e7;color:#132420}
 #opening-stage a:focus-visible,.landscape-concept .concept-header a:focus-visible {outline-color:#ffe4af}
 .landscape-concept .concept-header .concept-nav {color:#fff7e5;border-color:#fff4ce3b}
 .concept-header .ledger-brand-mark {filter:brightness(0) invert(93%) sepia(30%)}
 @media(max-width:959px){
- .landscape-concept .concept-header .concept-nav {background:#09261ceb}
+ .landscape-concept .concept-header .concept-nav {background:#161510e0}
 }
 @media(max-width:800px){
- #opening-stage .concept-hero {align-items:flex-start;min-height:740px}
- #opening-stage .concept-hero-copy {padding:clamp(110px,14svh,165px) 14px 0;width:100%}
- #opening-stage .concept-hero-copy h1 {font-size:min(12.4vw,74px)}
- #opening-stage .concept-hero-copy p {max-width:335px;margin:18px auto}
- .folio-camera {top:auto;bottom:0;height:56%;transform-origin:68% 58%}
- .folio-camera:after {background:linear-gradient(#031f16 1%,transparent 32%,transparent 80%,#031f16a8)}
- .folio-pan img {object-position:90% center}
- .folio-dust {left:8%}
+ #opening-stage .concept-hero {align-items:flex-end;min-height:665px}
+ #opening-stage .concept-hero-copy {padding:0 16px clamp(84px,11svh,128px);width:100%}
+ #opening-stage .concept-hero-copy h1 {font-size:min(12vw,72px)}
+ #opening-stage .concept-hero-copy p {max-width:345px;margin:17px auto 21px}
+ .folio-pan img {object-position:82% center}
+ .folio-camera:after {background:linear-gradient(#120f0a99,transparent 22%,#16110b14 38%,#15120de8 64%,#15120dfc)}
+ .folio-camera {transform-origin:55% 30%}
 }
 @media(prefers-reduced-motion:no-preference){
  .concept-nav a:not(.concept-button) {transition:color .3s,translate .35s}
@@ -38,11 +34,24 @@
  #opening-stage .concept-button:hover {translate:0 -3px;box-shadow:0 7px 22px #03150f55}
  #opening-stage .concept-button:active {translate:0 0}
 }
-@media(min-width:801px) {
- #opening-stage .concept-hero-copy {background:radial-gradient(ellipse at 19% 52%,#021c1594,transparent 71%)}
- #opening-stage .concept-hero:after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#02191166 0%,#0219116b 43%,transparent 61%)}
-}
 @media(min-width:801px) and (max-aspect-ratio: 5/4){
- .folio-pan img {object-position:49% center}
- #opening-stage .concept-hero:after {background:linear-gradient(90deg,#0219118c 0%,#021911a8 42%,transparent 66%)}
+ .folio-pan img {object-position:64% center}
+ .folio-camera:after {background:linear-gradient(90deg,#100e09eb,#100f0bc9 41%,transparent 72%),linear-gradient(#110d09cf,transparent 20%,transparent 73%,#110d09b0)}
+}
+.landscape-concept .concept-overview {margin-top:-4svh;background:var(--land-paper);border-radius:clamp(22px,3vw,54px) clamp(22px,3vw,54px) 0 0}
+#opening-stage .concept-scroll-cue {bottom:5svh}
+#opening-stage .concept-scroll-cue:focus-visible {opacity:1!important}
+@media(prefers-reduced-motion:no-preference){
+ .plate-frame img {height:108%;max-height:none}
+ .concept-nav .concept-header-resource,.concept-nav .concept-sign-in {position:relative}
+ .concept-nav :is(.concept-header-resource,.concept-sign-in):after {content:"";position:absolute;inset:auto 6px 4px;height:1px;transform:scaleX(0);transform-origin:left;background:currentColor;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+ .concept-nav :is(.concept-header-resource,.concept-sign-in):is(:hover,:focus-visible):after {transform:scaleX(1)}
+}
+.landscape-concept .concept-button[data-magnetic] {transition-property:color,background,box-shadow,translate}
+@media(prefers-reduced-motion:no-preference){
+ .concept-scroll-cue svg {transition:translate .4s cubic-bezier(.16,.7,.25,1)}
+ .concept-scroll-cue:is(:hover,:focus-visible) svg {translate:0 5px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .camera-moving .folio-camera,.plate-moving .plate-frame,.plate-moving .plate-frame img {will-change:transform}
 }

@@ -108,7 +108,7 @@ export function QuestionDeck() {
         {questions.map(([name], i) => <button key={name} aria-pressed={active === i} onClick={() => choose(i)}>{name}</button>)}
       </div>
       <div aria-live="polite"><p key={active} className="field-answer">{questions[active][1]}</p></div>
-      <Link className="concept-button" to="/app?draft=prepared" onClick={event => {
+      <Link data-magnetic className="concept-button" to="/app?draft=prepared" onClick={event => {
         try { sessionStorage.setItem("evidenceledger:prepared-question", questions[active][1]); }
         catch { event.preventDefault(); setFailed(true); }
       }}>Open draft <ArrowUpRight aria-hidden="true" size={17} /></Link>
